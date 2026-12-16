@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/quest_row.dart';
+import 'settings_screen.dart';
 import 'share_screen.dart';
 
 /// The room you open first: who you are, what is left, and one tap to start.
@@ -65,8 +66,16 @@ class _TodayScreenState extends State<TodayScreen> {
         Text('SOLORISE', style: AppType.wordmark.copyWith(fontSize: 12)),
         const Spacer(),
         IconButton(
-          onPressed: () => _rename(store),
-          icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.inkSoft),
+          onPressed: () => Navigator.of(context).push(
+            PageRouteBuilder(
+              transitionDuration: pageDuration,
+              pageBuilder: (_, animation, __) => FadeTransition(
+                opacity: animation,
+                child: const SettingsScreen(),
+              ),
+            ),
+          ),
+          icon: const Icon(Icons.tune_rounded, size: 18, color: AppColors.inkSoft),
         ),
         IconButton(
           onPressed: () => Navigator.of(context).push(
