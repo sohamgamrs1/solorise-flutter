@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/pine_bar.dart';
 import 'gates_screen.dart';
+import 'plan_screen.dart';
 import 'scan_screen.dart';
 import 'today_screen.dart';
 import 'workout_screen.dart';
@@ -41,7 +42,7 @@ class _HomeShellState extends State<HomeShell> {
           TodayScreen(),
           GatesScreen(),
           WorkoutScreen(),
-          _Soon(title: 'Plan', line: 'Targets, the kitchen, and the plate scan.'),
+          PlanScreen(),
         ],
       ),
       bottomNavigationBar: PineBar(
