@@ -1,0 +1,46 @@
+import '../models/food.dart';
+
+/// Deshi portions: one roti, one katori, one glass.
+const foods = <Food>[
+  Food(name: 'Roti (whole wheat)', serving: '1 medium', kcal: 104, protein: 3, carbs: 20, fat: 1.5, group: 'Roti & rice'),
+  Food(name: 'Chapati with ghee', serving: '1 medium', kcal: 140, protein: 3, carbs: 20, fat: 5, group: 'Roti & rice'),
+  Food(name: 'Paratha', serving: '1 medium', kcal: 260, protein: 5, carbs: 36, fat: 10, group: 'Roti & rice'),
+  Food(name: 'Rice, cooked', serving: '1 katori', kcal: 200, protein: 4, carbs: 44, fat: 0.5, group: 'Roti & rice'),
+  Food(name: 'Poha', serving: '1 bowl', kcal: 250, protein: 5, carbs: 45, fat: 6, group: 'Breakfast'),
+  Food(name: 'Upma', serving: '1 bowl', kcal: 210, protein: 6, carbs: 34, fat: 5, group: 'Breakfast'),
+  Food(name: 'Idli', serving: '2 pieces', kcal: 140, protein: 4, carbs: 28, fat: 1, group: 'Breakfast'),
+  Food(name: 'Dosa', serving: '1 medium', kcal: 168, protein: 4, carbs: 29, fat: 4, group: 'Breakfast'),
+  Food(name: 'Dal (toor)', serving: '1 katori', kcal: 150, protein: 9, carbs: 20, fat: 4, group: 'Dal & sabzi'),
+  Food(name: 'Rajma', serving: '1 katori', kcal: 210, protein: 11, carbs: 30, fat: 5, group: 'Dal & sabzi'),
+  Food(name: 'Chole', serving: '1 katori', kcal: 245, protein: 11, carbs: 32, fat: 8, group: 'Dal & sabzi'),
+  Food(name: 'Mixed veg sabzi', serving: '1 katori', kcal: 130, protein: 4, carbs: 14, fat: 7, group: 'Dal & sabzi'),
+  Food(name: 'Palak paneer', serving: '1 katori', kcal: 280, protein: 14, carbs: 12, fat: 20, group: 'Dal & sabzi'),
+  Food(name: 'Paneer', serving: '100 g', kcal: 265, protein: 18, carbs: 4, fat: 20, group: 'Protein'),
+  Food(name: 'Egg, boiled', serving: '1 large', kcal: 78, protein: 6.3, carbs: 0.6, fat: 5.3, group: 'Protein'),
+  Food(name: 'Chicken breast', serving: '100 g', kcal: 165, protein: 31, carbs: 0, fat: 3.6, group: 'Protein'),
+  Food(name: 'Soya chunks', serving: '1 katori', kcal: 180, protein: 22, carbs: 12, fat: 2, group: 'Protein'),
+  Food(name: 'Curd (dahi)', serving: '1 katori', kcal: 98, protein: 5, carbs: 7, fat: 5, group: 'Protein'),
+  Food(name: 'Whey scoop', serving: '1 scoop', kcal: 120, protein: 24, carbs: 3, fat: 1.5, group: 'Protein'),
+  Food(name: 'Milk (toned)', serving: '1 glass', kcal: 120, protein: 6, carbs: 10, fat: 5, group: 'Drinks'),
+  Food(name: 'Chai with sugar', serving: '1 cup', kcal: 105, protein: 3, carbs: 12, fat: 4, group: 'Drinks'),
+  Food(name: 'Black coffee', serving: '1 cup', kcal: 5, protein: 0.3, carbs: 0.6, fat: 0, group: 'Drinks'),
+  Food(name: 'Buttermilk', serving: '1 glass', kcal: 60, protein: 3, carbs: 5, fat: 3, group: 'Drinks'),
+  Food(name: 'Samosa', serving: '1', kcal: 262, protein: 4, carbs: 30, fat: 14, group: 'Snacks'),
+  Food(name: 'Peanuts, roasted', serving: '30 g', kcal: 170, protein: 7, carbs: 6, fat: 14, group: 'Snacks'),
+  Food(name: 'Almonds', serving: '10 pieces', kcal: 70, protein: 2.6, carbs: 2.4, fat: 6, group: 'Snacks'),
+  Food(name: 'Banana', serving: '1 medium', kcal: 105, protein: 1.3, carbs: 27, fat: 0.4, group: 'Fruit'),
+  Food(name: 'Apple', serving: '1 medium', kcal: 95, protein: 0.5, carbs: 25, fat: 0.3, group: 'Fruit'),
+  Food(name: 'Papaya', serving: '1 bowl', kcal: 62, protein: 0.7, carbs: 16, fat: 0.2, group: 'Fruit'),
+  Food(name: 'Guava', serving: '1 medium', kcal: 68, protein: 2.6, carbs: 14, fat: 1, group: 'Fruit'),
+];
+
+const foodGroups = <String>[
+  'All',
+  'Roti & rice',
+  'Breakfast',
+  'Dal & sabzi',
+  'Protein',
+  'Drinks',
+  'Snacks',
+  'Fruit',
+];
