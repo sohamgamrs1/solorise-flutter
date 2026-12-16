@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/gate.dart';
 import '../models/quest.dart';
 
 /// Everything the app knows, in one place, saved as it changes.
@@ -15,6 +16,7 @@ class Store extends ChangeNotifier {
   static const _keyProfile = 'solorise-profile';
   static const _keyQuests = 'solorise-quests';
   static const _keyStats = 'solorise-stats';
+  static const _keyGates = 'solorise-gates';
 
   final SharedPreferences _prefs;
 
@@ -27,6 +29,7 @@ class Store extends ChangeNotifier {
   int gates = 0;
   int questsTotal = 0;
   List<Quest> quests = const [];
+  List<Gate> gatesList = const [];
 
   bool get ready => name.isNotEmpty;
   int get cleared => quests.where((q) => q.cleared).length;
@@ -55,6 +58,18 @@ class Store extends ChangeNotifier {
             .toList(growable: false);
       } catch (_) {
         quests = List<Quest>.from(starterQuests);
+      }
+    }
+
+    final rawGates = _prefs.getString(_keyGates);
+    if (rawGates != null && rawGates.isNotEmpty) {
+      try {
+        final list = jsonDecode(rawGates) as List<dynamic>;
+        gatesList = list
+            .map((item) => Gate.fromJson(item as Map<String, dynamic>))
+            .toList(growable: false);
+      } catch (_) {
+        gatesList = const [];
       }
     }
 
@@ -129,8 +144,47 @@ class Store extends ChangeNotifier {
     await _persist();
   }
 
+  Future<void> addGate(String title, int days) async {
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) return;
+    gatesList = [
+      ...gatesList,
+      Gate(
+        id: 'g-${DateTime.now().microsecondsSinceEpoch}',
+        title: trimmed,
+        days: days,
+        done: 0,
+      ),
+    ];
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> tickGate(String id) async {
+    gatesList = gatesList.map((gate) {
+      if (gate.id != id) return gate;
+      if (gate.done >= gate.days) return gate.copyWith(closed: true);
+      return gate.copyWith(done: gate.done + 1);
+    }).toList(growable: false);
+
+    final gate = gatesList.firstWhere((item) => item.id == id);
+    if (gate.closed) {
+      gates += 1;
+      xp += 500;
+    }
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> removeGate(String id) async {
+    gatesList = gatesList.where((gate) => gate.id != id).toList(growable: false);
+    notifyListeners();
+    await _persist();
+  }
+
   Future<void> _persist() async {
     await _prefs.setString(_keyQuests, jsonEncode(quests.map((q) => q.toJson()).toList()));
+    await _prefs.setString(_keyGates, jsonEncode(gatesList.map((g) => g.toJson()).toList()));
     await _prefs.setString(
       _keyStats,
       jsonEncode({
