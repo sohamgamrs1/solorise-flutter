@@ -1,1 +1,159 @@
+import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/quest.dart';
+
+/// Everything the app knows, in one place, saved as it changes.
+///
+/// One [ChangeNotifier] for the whole record keeps rebuilds cheap: a screen
+/// listens only to what it draws.
+class Store extends ChangeNotifier {
+  Store._(this._prefs);
+
+  static const _keyProfile = 'solorise-profile';
+  static const _keyQuests = 'solorise-quests';
+  static const _keyStats = 'solorise-stats';
+
+  final SharedPreferences _prefs;
+
+  String name = '';
+  int level = 1;
+  int xp = 0;
+  int streak = 0;
+  int longest = 0;
+  int days = 0;
+  int gates = 0;
+  int questsTotal = 0;
+  List<Quest> quests = const [];
+
+  bool get ready => name.isNotEmpty;
+  int get cleared => quests.where((q) => q.cleared).length;
+  int get total => quests.length;
+  double get dayProgress => total == 0 ? 0 : cleared / total;
+
+  static Future<Store> open() async {
+    final prefs = await SharedPreferences.getInstance();
+    final store = Store._(prefs);
+    store._load();
+    return store;
+  }
+
+  void _load() {
+    name = _prefs.getString(_keyProfile) ?? '';
+
+    final rawQuests = _prefs.getString(_keyQuests);
+    if (rawQuests == null || rawQuests.isEmpty) {
+      quests = List<Quest>.from(starterQuests);
+    } else {
+      try {
+        final list = jsonDecode(rawQuests) as List<dynamic>;
+        quests = list
+            .map((item) => Quest.fromJson(item as Map<String, dynamic>))
+            .where((quest) => quest.title.trim().isNotEmpty)
+            .toList(growable: false);
+      } catch (_) {
+        quests = List<Quest>.from(starterQuests);
+      }
+    }
+
+    final rawStats = _prefs.getString(_keyStats);
+    if (rawStats != null && rawStats.isNotEmpty) {
+      try {
+        final map = jsonDecode(rawStats) as Map<String, dynamic>;
+        level = (map['level'] as num?)?.toInt() ?? 1;
+        xp = (map['xp'] as num?)?.toInt() ?? 0;
+        streak = (map['streak'] as num?)?.toInt() ?? 0;
+        longest = (map['longest'] as num?)?.toInt() ?? 0;
+        days = (map['days'] as num?)?.toInt() ?? 0;
+        gates = (map['gates'] as num?)?.toInt() ?? 0;
+        questsTotal = (map['quests'] as num?)?.toInt() ?? 0;
+      } catch (_) {
+        // a broken record is not a reason to lose the day
+      }
+    }
+  }
+
+  Future<void> saveName(String value) async {
+    name = value.trim();
+    await _prefs.setString(_keyProfile, name);
+    notifyListeners();
+  }
+
+  Future<void> toggle(String id) async {
+    quests = quests
+        .map((quest) => quest.id == id ? quest.copyWith(cleared: !quest.cleared) : quest)
+        .toList(growable: false);
+
+    final done = quests.firstWhere((quest) => quest.id == id);
+    if (done.cleared) {
+      questsTotal += 1;
+      xp += done.xp;
+      while (xp >= 1000) {
+        xp -= 1000;
+        level += 1;
+      }
+      if (cleared == total) {
+        streak += 1;
+        if (streak > longest) longest = streak;
+        days += 1;
+      }
+    } else {
+      xp = (xp - done.xp).clamp(0, 100000);
+    }
+
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> addQuest(String title, String difficulty, int target) async {
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) return;
+    quests = [
+      ...quests,
+      Quest(
+        id: 'q-${DateTime.now().microsecondsSinceEpoch}',
+        title: trimmed,
+        difficulty: difficulty,
+        target: target,
+      ),
+    ];
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> removeQuest(String id) async {
+    quests = quests.where((quest) => quest.id != id).toList(growable: false);
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> _persist() async {
+    await _prefs.setString(_keyQuests, jsonEncode(quests.map((q) => q.toJson()).toList()));
+    await _prefs.setString(
+      _keyStats,
+      jsonEncode({
+        'level': level,
+        'xp': xp,
+        'streak': streak,
+        'longest': longest,
+        'days': days,
+        'gates': gates,
+        'quests': questsTotal,
+      }),
+    );
+  }
+}
+
+/// Hands the store to every screen without a package.
+class StoreScope extends InheritedNotifier<Store> {
+  const StoreScope({super.key, required Store store, required super.child})
+      : super(notifier: store);
+
+  static Store of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<StoreScope>();
+    assert(scope?.notifier != null, 'StoreScope is missing above this widget');
+    return scope!.notifier!;
+  }
+}
