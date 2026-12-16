@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/quest_row.dart';
+import 'coach_screen.dart';
 import 'settings_screen.dart';
 import 'share_screen.dart';
 
@@ -31,6 +32,8 @@ class _TodayScreenState extends State<TodayScreen> {
                 _clock(),
                 const SizedBox(height: 14),
                 _stats(store),
+                const SizedBox(height: 12),
+                _coachDoor(context),
                 const SizedBox(height: 22),
                 _questsHeader(store),
                 const SizedBox(height: 12),
@@ -214,6 +217,41 @@ class _TodayScreenState extends State<TodayScreen> {
             style: AppType.small.copyWith(fontSize: 9.5, color: AppColors.inkFaint),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _coachDoor(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.of(context).push(
+        PageRouteBuilder(
+          transitionDuration: pageDuration,
+          pageBuilder: (_, animation, __) => FadeTransition(
+            opacity: animation,
+            child: const CoachScreen(),
+          ),
+        ),
+      ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: AppColors.accent.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.accent.withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.auto_awesome_rounded, size: 18, color: AppColors.accent),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Ask the coach',
+                style: AppType.body.copyWith(fontSize: 13.5, fontWeight: FontWeight.w600),
+              ),
+            ),
+            const Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.accent),
+          ],
+        ),
       ),
     );
   }
