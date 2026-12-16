@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:solorise/data/kitchen_store.dart';
 import 'package:solorise/data/store.dart';
 import 'package:solorise/data/workout_store.dart';
 import 'package:solorise/main.dart';
@@ -14,7 +15,8 @@ void main() {
   testWidgets('a first run opens the landing screen', (WidgetTester tester) async {
     final store = await Store.open();
     final workout = await WorkoutStore.open();
-    await tester.pumpWidget(SoloriseApp(store: store, workout: workout));
+    final kitchen = await KitchenStore.open();
+    await tester.pumpWidget(SoloriseApp(store: store, workout: workout, kitchen: kitchen));
     await tester.pumpAndSettle();
 
     expect(find.text('Rise quietly.\nLevel up daily.'), findsOneWidget);
@@ -25,7 +27,8 @@ void main() {
     SharedPreferences.setMockInitialValues({'solorise-profile': 'Apex'});
     final store = await Store.open();
     final workout = await WorkoutStore.open();
-    await tester.pumpWidget(SoloriseApp(store: store, workout: workout));
+    final kitchen = await KitchenStore.open();
+    await tester.pumpWidget(SoloriseApp(store: store, workout: workout, kitchen: kitchen));
     await tester.pumpAndSettle();
 
     expect(find.text('DAILY QUESTS'), findsOneWidget);
