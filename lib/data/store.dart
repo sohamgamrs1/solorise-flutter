@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/gate.dart';
@@ -202,8 +202,11 @@ class Store extends ChangeNotifier {
 
 /// Hands the store to every screen without a package.
 class StoreScope extends InheritedNotifier<Store> {
-  const StoreScope({super.key, required Store store, required super.child})
-      : super(notifier: store);
+  const StoreScope({
+    super.key,
+    required Store store,
+    required Widget child,
+  }) : super(notifier: store, child: child);
 
   static Store of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<StoreScope>();
