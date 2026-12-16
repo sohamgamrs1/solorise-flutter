@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'data/store.dart';
+import 'data/workout_store.dart';
 import 'screens/landing_screen.dart';
 import 'screens/home_shell.dart';
 import 'theme/app_theme.dart';
@@ -9,6 +10,7 @@ import 'theme/app_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final store = await Store.open();
+  final workout = await WorkoutStore.open();
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -17,19 +19,22 @@ Future<void> main() async {
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
-  runApp(SoloriseApp(store: store));
+  runApp(SoloriseApp(store: store, workout: workout));
 }
 
 class SoloriseApp extends StatelessWidget {
-  const SoloriseApp({super.key, required this.store});
+  const SoloriseApp({super.key, required this.store, required this.workout});
 
   final Store store;
+  final WorkoutStore workout;
 
   @override
   Widget build(BuildContext context) {
     return StoreScope(
       store: store,
-      child: MaterialApp(
+      child: WorkoutScope(
+        store: workout,
+        child: MaterialApp(
         title: 'Solorise',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.build(),
@@ -43,6 +48,7 @@ class SoloriseApp extends StatelessWidget {
             child: child ?? const SizedBox.shrink(),
           );
         },
+        ),
       ),
     );
   }
