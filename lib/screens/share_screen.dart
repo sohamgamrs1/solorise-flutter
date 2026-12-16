@@ -66,9 +66,7 @@ class _ShareScreenState extends State<ShareScreen> {
       await file.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
 
       if (share) {
-        await SharePlus.instance.share(
-          ShareParams(files: [XFile(file.path)], text: 'Solorise'),
-        );
+        await Share.shareXFiles([XFile(file.path)], text: 'Solorise');
         if (mounted) setState(() => _note = 'Shared');
       } else {
         if (mounted) setState(() => _note = 'Saved to ${file.path.split('/').last}');

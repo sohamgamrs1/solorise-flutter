@@ -54,38 +54,3 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
-/// A room that is not built yet. It says so plainly.
-class _Soon extends StatelessWidget {
-  const _Soon({required this.title, required this.line});
-
-  final String title;
-  final String line;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                title.toUpperCase(),
-                style: AppType.small.copyWith(fontSize: 10, letterSpacing: 2),
-              ),
-              const SizedBox(height: 10),
-              Text(title, style: AppType.display.copyWith(fontSize: 28)),
-              const SizedBox(height: 8),
-              Text(
-                line,
-                textAlign: TextAlign.center,
-                style: AppType.body.copyWith(fontSize: 13, color: AppColors.inkSoft),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
