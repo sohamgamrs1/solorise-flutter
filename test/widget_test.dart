@@ -1,1 +1,43 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:solorise/data/store.dart';
+import 'package:solorise/main.dart';
+
+void main() {
+  setUp(() {
+    // a fresh install: no name, no record
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('a first run opens the landing screen', (WidgetTester tester) async {
+    final store = await Store.open();
+    await tester.pumpWidget(SoloriseApp(store: store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rise quietly.\nLevel up daily.'), findsOneWidget);
+    expect(find.text('Begin'), findsOneWidget);
+  });
+
+  testWidgets('a saved name opens the home shell', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({'solorise-profile': 'Apex'});
+    final store = await Store.open();
+    await tester.pumpWidget(SoloriseApp(store: store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('DAILY QUESTS'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
+  });
+
+  testWidgets('ticking a quest adds its xp', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({'solorise-profile': 'Apex'});
+    final store = await Store.open();
+    final before = store.xp;
+
+    await store.toggle(store.quests.first.id);
+
+    expect(store.xp, greaterThan(before));
+    expect(store.cleared, 1);
+  });
+}
