@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/quest_row.dart';
+import 'share_screen.dart';
 
 /// The room you open first: who you are, what is left, and one tap to start.
 class TodayScreen extends StatefulWidget {
@@ -68,8 +69,16 @@ class _TodayScreenState extends State<TodayScreen> {
           icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.inkSoft),
         ),
         IconButton(
-          onPressed: () {},
-          icon: const Icon(Icons.tune_rounded, size: 18, color: AppColors.inkSoft),
+          onPressed: () => Navigator.of(context).push(
+            PageRouteBuilder(
+              transitionDuration: pageDuration,
+              pageBuilder: (_, animation, __) => FadeTransition(
+                opacity: animation,
+                child: const ShareScreen(),
+              ),
+            ),
+          ),
+          icon: const Icon(Icons.ios_share_rounded, size: 18, color: AppColors.inkSoft),
         ),
       ],
     );
