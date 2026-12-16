@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/store.dart';
 import '../theme/app_theme.dart';
+import 'home_shell.dart';
 
 /// Three questions, one at a time, with a bar that fills as you go.
 class OnboardingScreen extends StatefulWidget {
@@ -38,7 +39,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         transitionDuration: pageDuration,
         pageBuilder: (_, animation, __) => FadeTransition(
           opacity: animation,
-          child: const TodayScreen(),
+          child: const HomeShell(),
         ),
       ),
       (route) => false,

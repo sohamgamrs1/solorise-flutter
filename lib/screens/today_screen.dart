@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../data/store.dart';
 import '../theme/app_theme.dart';
-import '../widgets/pine_bar.dart';
 import '../widgets/quest_row.dart';
 
 /// The room you open first: who you are, what is left, and one tap to start.
@@ -14,19 +13,13 @@ class TodayScreen extends StatefulWidget {
 }
 
 class _TodayScreenState extends State<TodayScreen> {
-  int _tab = 0;
-
   @override
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
 
-    return Scaffold(
-      backgroundColor: AppColors.canvas,
-      body: SafeArea(
-        bottom: false,
-        child: Stack(
-          children: [
-            ListView(
+    return SafeArea(
+      bottom: false,
+      child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 120),
               children: [
                 _header(store),
@@ -48,20 +41,8 @@ class _TodayScreenState extends State<TodayScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                _addButton(store),
-              ],
-            ),
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: PineBar(
-                index: _tab,
-                onSelect: (next) => setState(() => _tab = next),
-                onScan: () => _openScan(context),
-              ),
-            ),
-          ],
-        ),
-      ),
+        _addButton(store),
+      ],
     );
   }
 
