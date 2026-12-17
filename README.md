@@ -38,3 +38,37 @@ flutter run
 | `lib/screens/today_screen.dart` | the room you open first |
 
 Next: gates, workout player, plan and kitchen, share cards, settings.
+
+## The mark
+
+One file, `assets/icon/icon.png`, is the launcher icon, the splash and the header
+mark. `lib/widgets/mark.dart` draws the same shape in the app, so the icon on the
+home screen and the icon in the header can never drift apart.
+
+Regenerate the platform icons after changing it:
+
+```bash
+dart run flutter_launcher_icons
+dart run flutter_native_splash:create
+```
+
+## Release build
+
+The Play Store wants a signed bundle:
+
+```bash
+keytool -genkeypair -v -keystore solorise-release.jks -alias solorise \
+  -keyalg RSA -keysize 4096 -validity 10950 -storetype JKS \
+  -dname "CN=Apex, O=Solorise, C=IN"
+
+# android/key.properties
+storeFile=../../solorise-release.jks
+storePassword=...
+keyAlias=solorise
+keyPassword=...
+
+flutter build appbundle --release
+```
+
+The CI workflow builds both the APK and the bundle and attaches them to a
+Release, so a phone can install either.

@@ -21,9 +21,31 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.1
+  flutter_native_splash: ^2.4.1
+
+# the launcher icon: the same mark as the header, one file, every density
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/icon.png"
+  adaptive_icon_background: "#3F7D5A"
+  adaptive_icon_foreground: "assets/icon/icon.png"
+  min_sdk_android: 23
+
+# the splash: the mark on white, no text, no delay
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: "assets/icon/splash.png"
+  android_12:
+    color: "#FFFFFF"
+    image: "assets/icon/splash.png"
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/icon/
 
   fonts:
     - family: Clash
