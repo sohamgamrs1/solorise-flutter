@@ -6,6 +6,7 @@ class Quest {
     required this.difficulty,
     required this.target,
     this.cleared = false,
+    this.image,
   });
 
   final String id;
@@ -13,6 +14,9 @@ class Quest {
   final String difficulty; // E D C B A S
   final int target;
   final bool cleared;
+
+  /// A bundled picture, or a photo the person picked from their phone.
+  final String? image;
 
   int get xp {
     switch (difficulty) {
@@ -29,12 +33,14 @@ class Quest {
     }
   }
 
-  Quest copyWith({bool? cleared}) => Quest(
+  Quest copyWith({bool? cleared, String? title, String? difficulty, int? target, String? image}) =>
+      Quest(
         id: id,
-        title: title,
-        difficulty: difficulty,
-        target: target,
+        title: title ?? this.title,
+        difficulty: difficulty ?? this.difficulty,
+        target: target ?? this.target,
         cleared: cleared ?? this.cleared,
+        image: image ?? this.image,
       );
 
   Map<String, dynamic> toJson() => {
@@ -43,6 +49,7 @@ class Quest {
         'difficulty': difficulty,
         'target': target,
         'cleared': cleared,
+        'image': image,
       };
 
   factory Quest.fromJson(Map<String, dynamic> json) => Quest(
@@ -51,14 +58,17 @@ class Quest {
         difficulty: json['difficulty'] as String? ?? 'D',
         target: (json['target'] as num?)?.toInt() ?? 1,
         cleared: json['cleared'] as bool? ?? false,
+        image: json['image'] as String?,
       );
 }
 
 const starterQuests = <Quest>[
-  Quest(id: 'q1', title: 'Deep Work', difficulty: 'B', target: 90),
-  Quest(id: 'q2', title: 'Water', difficulty: 'D', target: 4),
-  Quest(id: 'q3', title: 'Eat healthy', difficulty: 'D', target: 3),
-  Quest(id: 'q4', title: 'Meditation', difficulty: 'C', target: 10),
-  Quest(id: 'q5', title: 'Sleep by 11', difficulty: 'B', target: 8),
-  Quest(id: 'q6', title: 'No distractions', difficulty: 'C', target: 1),
+  Quest(id: 'q1', title: 'Deep Work', difficulty: 'B', target: 90, image: 'assets/quests/deep-work.webp'),
+  Quest(id: 'q2', title: 'Water', difficulty: 'D', target: 4, image: 'assets/quests/water.webp'),
+  Quest(id: 'q3', title: 'Eat healthy', difficulty: 'D', target: 3, image: 'assets/quests/eat-healthy.webp'),
+  Quest(id: 'q4', title: 'Meditation', difficulty: 'C', target: 10, image: 'assets/quests/meditation.webp'),
+  Quest(id: 'q5', title: 'Sleep by 11', difficulty: 'B', target: 8, image: 'assets/quests/sleep.webp'),
+  Quest(id: 'q6', title: 'No distractions', difficulty: 'C', target: 1, image: 'assets/quests/no-distractions.webp'),
+  Quest(id: 'q7', title: 'Read at night', difficulty: 'C', target: 20, image: 'assets/quests/read-at-night.webp'),
+  Quest(id: 'q8', title: '10,000 steps', difficulty: 'D', target: 10000, image: 'assets/quests/steps.webp'),
 ];
