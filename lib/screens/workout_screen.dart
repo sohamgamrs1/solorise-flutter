@@ -1,16 +1,41 @@
 import 'package:flutter/material.dart';
 
+import '../data/move_art.dart';
 import '../data/workout_data.dart';
 import '../data/store.dart';
 import '../data/workout_store.dart';
 import '../models/workout.dart';
 import '../theme/app_theme.dart';
+import '../widgets/body_focus.dart';
 import '../widgets/section_label.dart';
+import 'add_exercises_sheet.dart';
 import 'workout_player_screen.dart';
 
 /// The plans, and the days inside them.
-class WorkoutScreen extends StatelessWidget {
+class WorkoutScreen extends StatefulWidget {
   const WorkoutScreen({super.key});
+
+  @override
+  State<WorkoutScreen> createState() => _WorkoutScreenState();
+}
+
+class _WorkoutScreenState extends State<WorkoutScreen> {
+  String _focus = '';
+
+  static const _words = <String, List<String>>{
+    'abs': ['abs', 'core'],
+    'arm': ['arm', 'bicep', 'tricep', 'forearm'],
+    'butt-leg': ['leg', 'glute', 'lower', 'booty'],
+    'chest': ['chest', 'push'],
+    'shoulder': ['shoulder', 'back', 'neck'],
+  };
+
+  bool _keeps(Plan plan) {
+    if (_focus.isEmpty) return true;
+    final words = _words[_focus] ?? const [];
+    final name = plan.name.toLowerCase();
+    return words.any(name.contains);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,6 +43,7 @@ class WorkoutScreen extends StatelessWidget {
     if (!store.planReady) return const _LockedWorkout();
 
     final workout = WorkoutScope.of(context);
+    final shown = plans.where(_keeps).toList(growable: false);
 
     return SafeArea(
       bottom: false,
@@ -32,8 +58,54 @@ class WorkoutScreen extends StatelessWidget {
             'A floor, a chair, a backpack. One session a day, then rest.',
             style: AppType.body.copyWith(fontSize: 13.5, height: 1.5, color: AppColors.inkSoft),
           ),
+          const SizedBox(height: 14),
+          GestureDetector(
+            onTap: () => showAddExercises(context),
+            child: Container(
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: AppColors.line),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.add_rounded, size: 16, color: AppColors.accent),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Add exercises',
+                    style: AppType.body.copyWith(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.accent,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          BodyFocusRail(
+            selected: _focus,
+            onPick: (value) => setState(() => _focus = value),
+          ),
+          const SizedBox(height: 18),
+          _ChallengeCard(),
+          const SizedBox(height: 12),
+          _CustomCard(
+            onTap: () => Navigator.of(context).push(
+              PageRouteBuilder(
+                transitionDuration: pageDuration,
+                pageBuilder: (_, animation, __) => FadeTransition(
+                  opacity: animation,
+                  child: WorkoutPlayerScreen(plan: plans.first, dayIndex: 0),
+                ),
+              ),
+            ),
+          ),
           const SizedBox(height: 20),
-          ...plans.map((plan) => _PlanCard(
+          ...shown.map((plan) => _PlanCard(
                 key: ValueKey(plan.id),
                 plan: plan,
                 done: workout.progress[plan.id]?.done ?? 0,
@@ -82,7 +154,7 @@ class _PlanCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.asset('assets/quests/workout.webp', fit: BoxFit.cover),
+                    Image.asset(plan.image ?? 'assets/quests/workout.webp', fit: BoxFit.cover),
                     DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -194,6 +266,7 @@ class PlanDetailScreen extends StatelessWidget {
               day: day,
               locked: locked,
               open: open,
+              cover: dayCover(plan, index),
               onStart: locked
                   ? null
                   : () async {
@@ -220,12 +293,127 @@ class PlanDetailScreen extends StatelessWidget {
   }
 }
 
+class _ChallengeCard extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          Image.asset('assets/challenge/massive-body.webp', fit: BoxFit.cover, height: 168, width: double.infinity),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [
+                    Colors.black.withValues(alpha: 0.72),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '28 DAYS',
+                  style: AppType.small.copyWith(fontSize: 9.5, letterSpacing: 1.4, color: Colors.white70),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Massive\nbody',
+                  style: AppType.display.copyWith(fontSize: 22, height: 1.06, color: Colors.white),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    'Start day 1',
+                    style: AppType.body.copyWith(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CustomCard extends StatelessWidget {
+  const _CustomCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 96,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.line),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset('assets/workout/custom-card.webp', fit: BoxFit.cover),
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'CUSTOM WORKOUT',
+                    style: AppType.small.copyWith(
+                      fontSize: 9.5,
+                      letterSpacing: 1.4,
+                      color: Colors.white70,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Create your own',
+                    style: AppType.display.copyWith(fontSize: 17, color: Colors.white),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _DayCard extends StatelessWidget {
   const _DayCard({
     required this.index,
     required this.day,
     required this.locked,
     required this.open,
+    required this.cover,
     required this.onStart,
   });
 
@@ -233,6 +421,7 @@ class _DayCard extends StatelessWidget {
   final PlanDay day;
   final bool locked;
   final bool open;
+  final String cover;
   final VoidCallback? onStart;
 
   @override
@@ -240,7 +429,7 @@ class _DayCard extends StatelessWidget {
     return RepaintBoundary(
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.line),
@@ -250,6 +439,15 @@ class _DayCard extends StatelessWidget {
           children: [
             Row(
               children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: SizedBox(
+                    width: 42,
+                    height: 42,
+                    child: Image.asset(cover, fit: BoxFit.cover),
+                  ),
+                ),
+                const SizedBox(width: 10),
                 Text(
                   'DAY ${index + 1}',
                   style: AppType.small.copyWith(fontSize: 9.5, color: AppColors.inkFaint),
@@ -263,6 +461,25 @@ class _DayCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(day.title, style: AppType.title.copyWith(fontSize: 15)),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 34,
+              child: Row(
+                children: day.moves.take(4).map((move) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: SizedBox(
+                        width: 34,
+                        height: 34,
+                        child: Image.asset(moveArt(move.name), fit: BoxFit.cover),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
             const SizedBox(height: 8),
             Text(
               day.moves.map((move) => move.name).join(' · '),

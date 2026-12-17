@@ -37,7 +37,7 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.canvas,
-      drawer: SideMenu(onPick: (index) => setState(() => _index = index)),
+      endDrawer: SideMenu(onPick: (index) => setState(() => _index = index)),
       body: IndexedStack(
         index: _index,
         children: const [

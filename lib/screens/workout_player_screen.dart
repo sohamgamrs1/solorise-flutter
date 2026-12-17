@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../data/settings_store.dart';
+import '../data/move_art.dart';
 import '../data/voice.dart';
 import '../data/workout_store.dart';
 import '../models/workout.dart';
@@ -153,7 +154,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset('assets/quests/workout.webp', fit: BoxFit.cover),
+          Image.asset(widget.plan.image ?? 'assets/quests/workout.webp', fit: BoxFit.cover),
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -178,6 +179,50 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
     );
   }
 
+  Future<void> _showAnatomy() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.canvas,
+      isScrollControlled: true,
+      builder: (context) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(_day.moves[_step].name, style: AppType.display.copyWith(fontSize: 22)),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: Image.asset('assets/anatomy/front.webp', fit: BoxFit.contain, height: 220),
+                ),
+                Expanded(
+                  child: Image.asset('assets/anatomy/back.webp', fit: BoxFit.contain, height: 220),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text('COMMON MISTAKES', style: AppType.small.copyWith(fontSize: 10, letterSpacing: 1.2, color: AppColors.inkFaint)),
+            const SizedBox(height: 8),
+            ...['Rushing the movement', 'Letting the shoulders shrug up', 'Holding your breath'].map(
+              (line) => Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  children: [
+                    Icon(Icons.circle, size: 5, color: AppColors.accent),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(line, style: AppType.body.copyWith(fontSize: 12.5))),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _playing() {
     final phase = _resting ? 'REST' : 'NOW';
     final phaseColour = _resting ? AppColors.warn : AppColors.accent;
@@ -198,7 +243,19 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: SizedBox(
+            height: 96,
+            width: double.infinity,
+            child: Image.asset(
+              'assets/workout/day-hero-${widget.dayIndex % 2 + 1}.webp',
+              fit: BoxFit.cover,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
         Text(
           phase,
           style: AppType.small.copyWith(fontSize: 10, letterSpacing: 2.4, color: phaseColour),
@@ -239,6 +296,18 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: SizedBox(
+                            width: 96,
+                            height: 96,
+                            child: Image.asset(
+                              moveArt(_day.moves[_step].name),
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
                         Text(
                           _waiting ? '$_gap' : '$_left',
                           style: AppType.display.copyWith(fontSize: 64, height: 1),

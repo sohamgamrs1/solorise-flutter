@@ -125,7 +125,7 @@ class _CoachScreenState extends State<CoachScreen> {
       backgroundColor: AppColors.canvas,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
+          icon: Icon(Icons.arrow_back_rounded, color: AppColors.ink),
           onPressed: () => Navigator.pop(context),
         ),
         title: Row(

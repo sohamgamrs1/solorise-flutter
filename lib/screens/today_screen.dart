@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../data/settings_store.dart';
 import '../data/store.dart';
 import '../models/quest.dart';
 import '../theme/app_theme.dart';
@@ -80,6 +81,7 @@ class _TodayScreenState extends State<TodayScreen> {
                     onToggle: () => store.toggle(quest.id),
                     onRemove: () => store.removeQuest(quest.id),
                     onEdit: () => _editQuest(store, quest),
+                    showImage: SettingsScope.of(context).questPictures,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -120,7 +122,7 @@ class _TodayScreenState extends State<TodayScreen> {
         ),
         Builder(
           builder: (context) => IconButton(
-            onPressed: () => Scaffold.of(context).openDrawer(),
+            onPressed: () => Scaffold.of(context).openEndDrawer(),
             icon: Icon(Icons.menu_rounded, size: 20, color: AppColors.inkSoft),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
