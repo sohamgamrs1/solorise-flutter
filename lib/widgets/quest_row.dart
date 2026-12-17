@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../models/quest.dart';
@@ -57,6 +59,19 @@ class QuestRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
+            if (quest.image != null && quest.image!.isNotEmpty) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: SizedBox(
+                  width: 42,
+                  height: 42,
+                  child: quest.image!.startsWith('assets/')
+                      ? Image.asset(quest.image!, fit: BoxFit.cover)
+                      : Image.file(File(quest.image!), fit: BoxFit.cover),
+                ),
+              ),
+              const SizedBox(width: 10),
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
