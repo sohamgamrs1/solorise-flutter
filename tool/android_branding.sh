@@ -14,6 +14,11 @@ if [ ! -d "$RES" ]; then
   exit 1
 fi
 
+if [ ! -f "$ICON" ] || [ ! -f "$SPLASH" ]; then
+  echo "assets/icon/icon.png or splash.png is missing: keeping what is there"
+  exit 0
+fi
+
 if ! command -v convert >/dev/null 2>&1; then
   echo "imagemagick is not here: the dart packages already did the work"
   exit 0
