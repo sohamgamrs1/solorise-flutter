@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../data/ai.dart';
+import '../data/food_data.dart';
 import '../data/kitchen_store.dart';
 import '../data/settings_store.dart';
 import '../models/food.dart';
@@ -80,9 +81,17 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
+  String _group = 'All';
+  String _query = '';
+
   @override
   Widget build(BuildContext context) {
     final kitchen = KitchenScope.of(context);
+    final shown = foods
+        .where((food) => _group == 'All' ? true : food.group == _group)
+        .where((food) => _query.isEmpty ? true : food.name.toLowerCase().contains(_query.toLowerCase()))
+        .take(24)
+        .toList(growable: false);
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
@@ -195,13 +204,121 @@ class _ScanScreenState extends State<ScanScreen> {
                   ),
                 )),
           ],
-          const SizedBox(height: 18),
-          Text(
-            'Without a connected model, use the kitchen list on the Plan tab. '
-            'The photo still counts as one scan.',
-            style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkFaint),
+          const SizedBox(height: 22),
+          const SectionLabel('Food library'),
+          const SizedBox(height: 10),
+          TextField(
+            onChanged: (value) => setState(() => _query = value),
+            style: AppType.body.copyWith(fontSize: 13.5),
+            decoration: InputDecoration(
+              hintText: 'Roti, dal, paneer, chai…',
+              hintStyle: AppType.body.copyWith(fontSize: 13, color: AppColors.inkFaint),
+              prefixIcon: const Icon(Icons.search_rounded, size: 18, color: AppColors.inkFaint),
+              filled: true,
+              fillColor: AppColors.panel2,
+              contentPadding: const EdgeInsets.symmetric(vertical: 14),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: AppColors.line),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: AppColors.line),
+              ),
+            ),
           ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 34,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: foodGroups.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final group = foodGroups[index];
+                final active = _group == group;
+                return GestureDetector(
+                  onTap: () => setState(() => _group = group),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: active ? AppColors.accent.withValues(alpha: 0.12) : Colors.transparent,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: active ? AppColors.accent : AppColors.line),
+                    ),
+                    child: Text(
+                      group,
+                      style: AppType.body.copyWith(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: active ? AppColors.accent : AppColors.inkSoft,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 10),
+          ...shown.map((food) => _FoodRow(
+                key: ValueKey(food.name),
+                food: food,
+                onAdd: (portions) => kitchen.add(food, portions: portions),
+              )),
         ],
+      ),
+    );
+  }
+}
+
+
+class _FoodRow extends StatelessWidget {
+  const _FoodRow({super.key, required this.food, required this.onAdd});
+
+  final Food food;
+  final ValueChanged<int> onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: BoxDecoration(
+          color: AppColors.panel2,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.line),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(food.name, style: AppType.body.copyWith(fontSize: 12.5)),
+                  Text(
+                    '${food.serving} · ${food.kcal} kcal',
+                    style: AppType.small.copyWith(fontSize: 9.5, color: AppColors.inkFaint),
+                  ),
+                ],
+              ),
+            ),
+            GestureDetector(
+              onTap: () => onAdd(1),
+              child: Container(
+                width: 30,
+                height: 30,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.accent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: AppColors.accent),
+                ),
+                child: const Icon(Icons.add_rounded, size: 16, color: AppColors.accent),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

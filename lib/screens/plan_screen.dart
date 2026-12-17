@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../data/food_data.dart';
 import '../data/kitchen_store.dart';
 import '../models/food.dart';
 import '../theme/app_theme.dart';
+import 'scan_screen.dart';
 import '../widgets/section_label.dart';
 
 /// Targets on top, the plate underneath. One room, two halves.
@@ -15,8 +15,6 @@ class PlanScreen extends StatefulWidget {
 }
 
 class _PlanScreenState extends State<PlanScreen> {
-  String _group = 'All';
-  String _query = '';
 
   @override
   Widget build(BuildContext context) {
@@ -24,12 +22,6 @@ class _PlanScreenState extends State<PlanScreen> {
     final totals = kitchen.totals;
     final target = 2470;
     final percent = ((totals.kcal / target) * 100).clamp(0, 100).toDouble();
-
-    final shown = foods
-        .where((food) => _group == 'All' ? true : food.group == _group)
-        .where((food) => _query.isEmpty ? true : food.name.toLowerCase().contains(_query.toLowerCase()))
-        .take(24)
-        .toList(growable: false);
 
     return SafeArea(
       bottom: false,
@@ -101,65 +93,41 @@ class _PlanScreenState extends State<PlanScreen> {
                 )),
           ],
 
-          const SizedBox(height: 18),
-          TextField(
-            onChanged: (value) => setState(() => _query = value),
-            style: AppType.body.copyWith(fontSize: 13.5),
-            decoration: InputDecoration(
-              hintText: 'Roti, dal, paneer, chai…',
-              hintStyle: AppType.body.copyWith(fontSize: 13, color: AppColors.inkFaint),
-              prefixIcon: const Icon(Icons.search_rounded, size: 18, color: AppColors.inkFaint),
-              filled: true,
-              fillColor: AppColors.panel2,
-              contentPadding: const EdgeInsets.symmetric(vertical: 14),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.line),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.line),
+          const SizedBox(height: 16),
+          GestureDetector(
+            onTap: () => Navigator.of(context).push(
+              PageRouteBuilder(
+                transitionDuration: pageDuration,
+                pageBuilder: (_, animation, __) => FadeTransition(
+                  opacity: animation,
+                  child: const ScanScreen(),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 10),
-          SizedBox(
-            height: 34,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: foodGroups.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final group = foodGroups[index];
-                final active = _group == group;
-                return GestureDetector(
-                  onTap: () => setState(() => _group = group),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: active ? AppColors.accent.withValues(alpha: 0.12) : Colors.transparent,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: active ? AppColors.accent : AppColors.line),
-                    ),
-                    child: Text(
-                      group,
-                      style: AppType.body.copyWith(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: active ? AppColors.accent : AppColors.inkSoft,
-                      ),
+            child: Container(
+              height: 48,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: AppColors.accent),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.qr_code_scanner_rounded, size: 17, color: AppColors.accent),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Log food in Scan',
+                    style: AppType.body.copyWith(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.accent,
                     ),
                   ),
-                );
-              },
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 10),
-          ...shown.map((food) => _FoodRow(
-                key: ValueKey(food.name),
-                food: food,
-                onAdd: (portions) => kitchen.add(food, portions: portions),
-              )),
         ],
       ),
     );
@@ -245,54 +213,3 @@ class _MealRow extends StatelessWidget {
   }
 }
 
-class _FoodRow extends StatelessWidget {
-  const _FoodRow({super.key, required this.food, required this.onAdd});
-
-  final Food food;
-  final ValueChanged<int> onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        decoration: BoxDecoration(
-          color: AppColors.panel2,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.line),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(food.name, style: AppType.body.copyWith(fontSize: 12.5)),
-                  Text(
-                    '${food.serving} · ${food.kcal} kcal',
-                    style: AppType.small.copyWith(fontSize: 9.5, color: AppColors.inkFaint),
-                  ),
-                ],
-              ),
-            ),
-            GestureDetector(
-              onTap: () => onAdd(1),
-              child: Container(
-                width: 30,
-                height: 30,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(9),
-                  border: Border.all(color: AppColors.accent),
-                ),
-                child: const Icon(Icons.add_rounded, size: 16, color: AppColors.accent),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../data/backup.dart';
 import '../data/pro_code.dart';
 import '../data/settings_store.dart';
 import '../data/store.dart';
 import '../theme/app_theme.dart';
+import 'pro_sheet.dart';
 
 /// The switches, the backup, and the door to Pro.
 class SettingsScreen extends StatefulWidget {
@@ -16,45 +16,7 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  final _code = TextEditingController();
-  String? _note;
   String? _backupNote;
-  int _triesLeft = ProCode.maxTries;
-  Duration _cooldownLeft = Duration.zero;
-
-  @override
-  void initState() {
-    super.initState();
-    _refreshTries();
-  }
-
-  @override
-  void dispose() {
-    _code.dispose();
-    super.dispose();
-  }
-
-  Future<void> _refreshTries() async {
-    final state = await ProCode.state();
-    if (!mounted) return;
-    setState(() {
-      _triesLeft = state.triesLeft;
-      _cooldownLeft = state.cooldownLeft;
-    });
-  }
-
-  Future<void> _redeem(SettingsStore settings) async {
-    final error = await ProCode.redeem(_code.text);
-    await _refreshTries();
-    if (!mounted) return;
-    if (error == null) {
-      await settings.set(pro: true);
-      setState(() => _note = 'Pro is open. Welcome in.');
-      _code.clear();
-    } else {
-      setState(() => _note = error);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +62,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
           ]),
           _section('Solorise Pro', [
-            _action('Unlock with a code', '₹${ProCode.price}/month · message @${ProCode.handle}', () => _openPro()),
+            _action('Unlock with a code', '₹${ProCode.price}/month · message @${ProCode.handle}', () => showProSheet(context)),
             if (settings.pro)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -252,121 +214,4 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  Future<void> _openPro() async {
-    final settings = SettingsScope.of(context);
-    final controller = TextEditingController();
-
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppColors.canvas,
-      isScrollControlled: true,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setSheet) => Padding(
-          padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text('Solorise Pro', style: AppType.display.copyWith(fontSize: 22)),
-                  const Spacer(),
-                  Text('₹${ProCode.price}/month', style: AppType.small.copyWith(fontSize: 12, color: AppColors.inkSoft)),
-                ],
-              ),
-              const SizedBox(height: 10),
-              ...['Unlimited quests', 'Cloud backup', '10 AI calorie scans a day', 'AI coach'].map(
-                (line) => Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.check_rounded, size: 14, color: AppColors.ok),
-                      const SizedBox(width: 6),
-                      Text(line, style: AppType.body.copyWith(fontSize: 12.5, color: AppColors.inkSoft)),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.accent,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                  ),
-                  onPressed: () => launchUrl(Uri.parse(ProCode.dm), mode: LaunchMode.externalApplication),
-                  child: Text(
-                    'Message @${ProCode.handle}',
-                    style: AppType.body.copyWith(fontWeight: FontWeight.w600, color: Colors.white),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: controller,
-                style: AppType.body.copyWith(fontSize: 14),
-                decoration: InputDecoration(
-                  hintText: 'Your code — letters and numbers',
-                  hintStyle: AppType.body.copyWith(fontSize: 12.5, color: AppColors.inkFaint),
-                  filled: true,
-                  fillColor: AppColors.panel2,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppColors.line),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.lineStrong),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                  ),
-                  onPressed: () async {
-                    final error = await ProCode.redeem(controller.text);
-                    await _refreshTries();
-                    if (!context.mounted) return;
-                    if (error == null) {
-                      await settings.set(pro: true);
-                      Navigator.pop(context);
-                      if (!mounted) return;
-                      setState(() => _note = 'Pro is open. Welcome in.');
-                    } else {
-                      setSheet(() {});
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
-                    }
-                  },
-                  child: Text(
-                    'Unlock',
-                    style: AppType.body.copyWith(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.ink,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _cooldownLeft > Duration.zero
-                    ? 'Too many tries. Try again in ${_cooldownLeft.inMinutes}:${(_cooldownLeft.inSeconds % 60).toString().padLeft(2, '0')}.'
-                    : '$_triesLeft of ${ProCode.maxTries} tries left. No symbols, no spaces.',
-                style: AppType.small.copyWith(fontSize: 11, color: AppColors.inkFaint),
-              ),
-              if (_note != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(_note!, style: AppType.small.copyWith(fontSize: 11, color: AppColors.accent)),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
