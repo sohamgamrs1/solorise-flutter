@@ -9,8 +9,15 @@ import '../theme/app_theme.dart';
 import '../widgets/section_label.dart';
 
 /// The roads: each one a run of days, with its own picture and its own quests.
-class GatesScreen extends StatelessWidget {
+class GatesScreen extends StatefulWidget {
   const GatesScreen({super.key});
+
+  @override
+  State<GatesScreen> createState() => _GatesScreenState();
+}
+
+class _GatesScreenState extends State<GatesScreen> {
+  int _tab = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -23,14 +30,26 @@ class GatesScreen extends StatelessWidget {
         children: [
           const SectionLabel('Gates'),
           const SizedBox(height: 10),
-          Text('A road of days,\nthen a boss.', style: AppType.display.copyWith(fontSize: 32, height: 1.08)),
+          Text(
+            _tab == 0 ? 'A road of days,\nthen a boss.' : 'Dungeons\nworth taking.',
+            style: AppType.display.copyWith(fontSize: 32, height: 1.08),
+          ),
           const SizedBox(height: 10),
           Text(
-            'Every gate is a run of days you keep, and the quests that carry it. '
-            'Miss one and it resets — that is the point.',
+            _tab == 0
+                ? 'Every gate is a run of days you keep, and the quests that carry it.'
+                : 'Ready-made roads. Take one up and its quests join Today.',
             style: AppType.body.copyWith(fontSize: 13.5, height: 1.5, color: AppColors.inkSoft),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              _pill('My gates', _tab == 0, () => setState(() => _tab = 0)),
+              const SizedBox(width: 8),
+              _pill('Explore', _tab == 1, () => setState(() => _tab = 1)),
+            ],
+          ),
+          const SizedBox(height: 16),
           GestureDetector(
             onTap: () => _forge(context, store),
             child: Container(
@@ -58,13 +77,33 @@ class GatesScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
+          if (_tab == 0)
           ...store.gatesList.map((gate) => _GateCard(
                 key: ValueKey(gate.id),
                 gate: gate,
                 onTick: () => store.tickGate(gate.id),
                 onRemove: () => store.removeGate(gate.id),
                 onAddQuests: () => _pushQuests(store, gate),
+                onOpen: () => _openGate(context, store, gate),
               )),
+          if (_tab == 1)
+            ...starterGates
+                .where((gate) => !store.gatesList.any((mine) => mine.id == gate.id))
+                .map((gate) => _GateCard(
+                      key: ValueKey(gate.id),
+                      gate: gate,
+                      onTick: () => store.addGate(
+                        gate.title,
+                        gate.days,
+                        line: gate.line,
+                        rank: gate.rank,
+                        image: gate.image,
+                        tasks: gate.tasks,
+                      ),
+                      onRemove: () {},
+                      onAddQuests: () {},
+                      onOpen: () => _openGate(context, store, gate),
+                    )),
         ],
       ),
     );
@@ -268,6 +307,28 @@ class GatesScreen extends StatelessWidget {
     }
   }
 
+  Widget _pill(String label, bool active, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(
+          color: active ? AppColors.accent.withValues(alpha: 0.12) : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: active ? AppColors.accent : AppColors.line),
+        ),
+        child: Text(
+          label,
+          style: AppType.body.copyWith(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: active ? AppColors.accent : AppColors.inkSoft,
+          ),
+        ),
+      ),
+    );
+  }
+
   InputDecoration _field(String hint) => InputDecoration(
         hintText: hint,
         hintStyle: AppType.body.copyWith(fontSize: 12.5, color: AppColors.inkFaint),
@@ -309,12 +370,14 @@ class _GateCard extends StatelessWidget {
     required this.onTick,
     required this.onRemove,
     required this.onAddQuests,
+    required this.onOpen,
   });
 
   final Gate gate;
   final VoidCallback onTick;
   final VoidCallback onRemove;
   final VoidCallback onAddQuests;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -322,7 +385,9 @@ class _GateCard extends StatelessWidget {
     final ready = gate.bossOpen;
 
     return RepaintBoundary(
-      child: Container(
+      child: GestureDetector(
+        onTap: onOpen,
+        child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(22),
@@ -463,6 +528,7 @@ class _GateCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

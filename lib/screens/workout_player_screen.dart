@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../data/settings_store.dart';
+import '../data/voice.dart';
 import '../data/workout_store.dart';
 import '../models/workout.dart';
 import '../theme/app_theme.dart';
@@ -28,6 +30,8 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
   bool _resting = false;
   bool _paused = false;
   bool _finished = false;
+  int _gap = 0;
+  bool _waiting = false;
   int _left = 0;
   int _total = 1;
 
@@ -43,8 +47,18 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
   @override
   void dispose() {
     _second?.cancel();
+    Voice.stop();
     _ticker.dispose();
     super.dispose();
+  }
+
+  void _speak(bool resting, Move move) {
+    if (!SettingsScope.of(context).voiceCoach) return;
+    if (resting) {
+      Voice.rest();
+    } else {
+      Voice.move(move.name);
+    }
   }
 
   void _startStep(int index, {required bool resting}) {
@@ -61,6 +75,8 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
       ..value = 0
       ..forward();
 
+    _speak(resting, _day.moves[index]);
+
     _second?.cancel();
     _second = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_paused) return;
@@ -72,27 +88,48 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
     });
   }
 
+  void _pauseThen(VoidCallback next) {
+    setState(() {
+      _waiting = true;
+      _gap = 5;
+    });
+    _second?.cancel();
+    _second = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      setState(() => _gap -= 1);
+      if (_gap <= 0) {
+        timer.cancel();
+        if (!mounted) return;
+        setState(() => _waiting = false);
+        next();
+      }
+    });
+  }
+
   void _advance() {
+    if (_waiting) return;
     if (_resting) {
-      // rest is over: next movement
       if (_isLast) {
         _finish();
         return;
       }
-      _startStep(_step + 1, resting: false);
+      _pauseThen(() => _startStep(_step + 1, resting: false));
       return;
     }
-    // a movement is over: rest, unless it is the last one
     if (_isLast) {
       _finish();
       return;
     }
-    _startStep(_step, resting: true);
+    _pauseThen(() => _startStep(_step, resting: true));
   }
 
   Future<void> _finish() async {
     _second?.cancel();
     _ticker.stop();
+    Voice.done();
     final workout = WorkoutScope.of(context);
     final now = DateTime.now();
     await workout.finishDay(widget.plan.id, '${now.year}-${now.month}-${now.day}');
@@ -113,11 +150,30 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.canvas,
-      body: SafeArea(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset('assets/quests/workout.webp', fit: BoxFit.cover),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  AppColors.canvas.withValues(alpha: 0.82),
+                  AppColors.canvas.withValues(alpha: 0.94),
+                  AppColors.canvas,
+                ],
+              ),
+            ),
+          ),
+          SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
           child: _finished ? _done() : _playing(),
         ),
+      ),
+        ],
       ),
     );
   }
@@ -184,11 +240,11 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          '$_left',
+                          _waiting ? '$_gap' : '$_left',
                           style: AppType.display.copyWith(fontSize: 64, height: 1),
                         ),
                         Text(
-                          'seconds',
+                          _waiting ? 'get ready' : 'seconds',
                           style: AppType.small.copyWith(fontSize: 11, color: AppColors.inkFaint),
                         ),
                       ],
@@ -233,10 +289,16 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
                   ),
                   onPressed: () {
                     _second?.cancel();
+                    if (!_resting) {
+                      // skipping the work still earns the rest, plus twenty seconds
+                      setState(() => _total = _move.rest + 20);
+                      _startStep(_step, resting: true);
+                      return;
+                    }
                     _advance();
                   },
                   child: Text(
-                    _resting ? 'Skip rest' : 'Next',
+                    _resting ? 'Skip rest' : 'Skip · +20s rest',
                     style: AppType.body.copyWith(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -259,10 +321,12 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
         children: [
           Icon(Icons.check_circle_rounded, size: 64, color: AppColors.ok),
           const SizedBox(height: 16),
-          Text('Session done', style: AppType.display.copyWith(fontSize: 26)),
+          Text('Day ${widget.dayIndex + 1} done', style: AppType.display.copyWith(fontSize: 26)),
           const SizedBox(height: 8),
           Text(
-            'Tomorrow opens after midnight.',
+            '${_day.moves.length} movements, ${_day.minutes} minutes. '
+            'Day ${widget.dayIndex + 2} opens tomorrow.',
+            textAlign: TextAlign.center,
             style: AppType.body.copyWith(fontSize: 13, color: AppColors.inkSoft),
           ),
           const SizedBox(height: 24),
