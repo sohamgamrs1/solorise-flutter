@@ -21,6 +21,7 @@ class Store extends ChangeNotifier {
   final SharedPreferences _prefs;
 
   String name = '';
+  String avatar = '01';
   int level = 1;
   int xp = 0;
   int streak = 0;
@@ -45,6 +46,7 @@ class Store extends ChangeNotifier {
 
   void _load() {
     name = _prefs.getString(_keyProfile) ?? '';
+    avatar = _prefs.getString('solorise-avatar') ?? '01';
 
     final rawQuests = _prefs.getString(_keyQuests);
     if (rawQuests == null || rawQuests.isEmpty) {
@@ -95,6 +97,12 @@ class Store extends ChangeNotifier {
   Future<void> saveName(String value) async {
     name = value.trim();
     await _prefs.setString(_keyProfile, name);
+    notifyListeners();
+  }
+
+  Future<void> saveAvatar(String value) async {
+    avatar = value;
+    await _prefs.setString('solorise-avatar', value);
     notifyListeners();
   }
 
