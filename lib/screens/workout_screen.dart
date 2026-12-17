@@ -193,6 +193,7 @@ class PlanDetailScreen extends StatelessWidget {
               index: index,
               day: day,
               locked: locked,
+              open: open,
               onStart: locked
                   ? null
                   : () async {
@@ -224,12 +225,14 @@ class _DayCard extends StatelessWidget {
     required this.index,
     required this.day,
     required this.locked,
+    required this.open,
     required this.onStart,
   });
 
   final int index;
   final PlanDay day;
   final bool locked;
+  final bool open;
   final VoidCallback? onStart;
 
   @override

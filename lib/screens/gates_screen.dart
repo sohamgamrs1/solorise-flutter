@@ -117,6 +117,78 @@ class _GatesScreenState extends State<GatesScreen> {
     if (store.quests.isEmpty) return;
   }
 
+  Future<void> _openGate(BuildContext context, Store store, Gate gate) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.canvas,
+      isScrollControlled: true,
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(gate.title, style: AppType.display.copyWith(fontSize: 24)),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.accent,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    gate.rank,
+                    style: AppType.display.copyWith(fontSize: 12, color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(gate.line, style: AppType.body.copyWith(fontSize: 12.5, color: AppColors.inkSoft)),
+            const SizedBox(height: 12),
+            Text(
+              '${gate.done} of ${gate.days} days · ${gate.tasks.length} quests',
+              style: AppType.small.copyWith(fontSize: 11, color: AppColors.inkFaint),
+            ),
+            const SizedBox(height: 14),
+            ...gate.tasks.map((task) => Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      Icon(Icons.circle, size: 6, color: AppColors.accent),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(task, style: AppType.body.copyWith(fontSize: 13))),
+                    ],
+                  ),
+                )),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.accent,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+                ),
+                onPressed: () async {
+                  await _pushQuests(store, gate);
+                  if (sheetContext.mounted) Navigator.pop(sheetContext);
+                },
+                child: Text(
+                  gate.tasks.isEmpty ? 'No quests on this gate' : 'Add its quests to Today',
+                  style: AppType.body.copyWith(fontWeight: FontWeight.w600, color: Colors.white),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _forge(BuildContext context, Store store) async {
     final title = TextEditingController();
     final line = TextEditingController();
