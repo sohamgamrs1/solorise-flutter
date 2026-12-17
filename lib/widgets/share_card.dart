@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'rank_badge.dart';
 
 /// The six cards, drawn rather than photographed: no images, no loading, no
 /// waiting for a picture before the card can be saved.
@@ -54,7 +55,16 @@ class ShareCard extends StatelessWidget {
       aspectRatio: 4 / 5,
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.canvas,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              AppColors.canvas,
+              AppColors.accent.withValues(alpha: 0.10),
+              AppColors.accent.withValues(alpha: 0.03),
+            ],
+            stops: const [0.0, 0.55, 1.0],
+          ),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: AppColors.line),
         ),
@@ -103,7 +113,7 @@ class ShareCard extends StatelessWidget {
       children: [
         _top('Rank'),
         const SizedBox(height: 8),
-        _RankDisc(rank: data.rank, size: 118),
+        RankBadge(rank: data.rank, size: 118),
         const SizedBox(height: 12),
         _name(24),
         const SizedBox(height: 4),
@@ -240,7 +250,7 @@ class ShareCard extends StatelessWidget {
         Text('${data.streak}', style: AppType.display.copyWith(fontSize: 72, height: 1)),
         Text('days in a row', style: AppType.body.copyWith(fontSize: 12, color: AppColors.inkSoft)),
         const SizedBox(height: 14),
-        _RankDisc(rank: data.rank, size: 64),
+        RankBadge(rank: data.rank, size: 64),
         const SizedBox(height: 10),
         Text(
           'longest ${data.longest}',
@@ -287,44 +297,3 @@ class ShareCard extends StatelessWidget {
   }
 }
 
-/// The rank mark, drawn: a shape per rank, no image to load.
-class _RankDisc extends StatelessWidget {
-  const _RankDisc({required this.rank, required this.size});
-
-  final String rank;
-  final double size;
-
-  Color get _colour => switch (rank) {
-        'S' => const Color(0xFF7A5BD6),
-        'A' => const Color(0xFFB4402F),
-        'B' => const Color(0xFFC08A22),
-        'C' => const Color(0xFF1F7A78),
-        'D' => const Color(0xFF4A5568),
-        _ => const Color(0xFF6B7280),
-      };
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [_colour.withValues(alpha: 0.9), _colour.withValues(alpha: 0.55)],
-        ),
-        border: Border.all(color: Colors.white, width: size * 0.03),
-        boxShadow: [
-          BoxShadow(color: _colour.withValues(alpha: 0.28), blurRadius: size * 0.22, offset: const Offset(0, 8)),
-        ],
-      ),
-      child: Text(
-        rank,
-        style: AppType.display.copyWith(fontSize: size * 0.42, color: Colors.white),
-      ),
-    );
-  }
-}
