@@ -143,6 +143,7 @@ class Store extends ChangeNotifier {
     String? title,
     String? difficulty,
     int? target,
+    String? image,
   }) async {
     quests = quests.map((quest) {
       if (quest.id != id) return quest;
@@ -152,6 +153,7 @@ class Store extends ChangeNotifier {
         difficulty: difficulty ?? quest.difficulty,
         target: target ?? quest.target,
         cleared: quest.cleared,
+        image: image ?? quest.image,
       );
     }).toList(growable: false);
     notifyListeners();
