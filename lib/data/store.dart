@@ -69,8 +69,10 @@ class Store extends ChangeNotifier {
             .map((item) => Gate.fromJson(item as Map<String, dynamic>))
             .toList(growable: false);
       } catch (_) {
-        gatesList = const [];
+        gatesList = List<Gate>.from(starterGates);
       }
+    } else {
+      gatesList = List<Gate>.from(starterGates);
     }
 
     final rawStats = _prefs.getString(_keyStats);
@@ -166,7 +168,14 @@ class Store extends ChangeNotifier {
     await _persist();
   }
 
-  Future<void> addGate(String title, int days) async {
+  Future<void> addGate(
+    String title,
+    int days, {
+    String line = '',
+    String rank = 'D',
+    String? image,
+    List<String> tasks = const [],
+  }) async {
     final trimmed = title.trim();
     if (trimmed.isEmpty) return;
     gatesList = [
@@ -174,8 +183,12 @@ class Store extends ChangeNotifier {
       Gate(
         id: 'g-${DateTime.now().microsecondsSinceEpoch}',
         title: trimmed,
+        line: line,
         days: days,
         done: 0,
+        rank: rank,
+        image: image,
+        tasks: tasks,
       ),
     ];
     notifyListeners();
