@@ -7,6 +7,8 @@ import 'package:solorise/data/theme_store.dart';
 import 'package:solorise/data/store.dart';
 import 'package:solorise/data/workout_store.dart';
 import 'package:solorise/main.dart';
+import 'package:solorise/screens/home_shell.dart';
+import 'package:solorise/widgets/pine_bar.dart';
 
 void main() {
   setUp(() {
@@ -37,8 +39,9 @@ void main() {
     await tester.pumpWidget(SoloriseApp(store: store, workout: workout, kitchen: kitchen, settings: settings, themes: themes));
     await tester.pumpAndSettle();
 
-    expect(find.text('DAILY QUESTS'), findsOneWidget);
-    expect(find.text('Today'), findsOneWidget);
+    expect(find.byType(HomeShell), findsOneWidget);
+    expect(find.byType(PineBar), findsOneWidget);
+    expect(find.textContaining('DAILY'), findsOneWidget);
   });
 
   testWidgets('ticking a quest adds its xp', (WidgetTester tester) async {
