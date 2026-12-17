@@ -38,8 +38,24 @@ jobs:
 
       - name: Icon and splash
         run: |
-          dart run flutter_launcher_icons
-          dart run flutter_native_splash:create
+          # the packages first, then the script: the script has the last word, so
+          # the Flutter logo can never reach a release build
+          dart run flutter_launcher_icons || true
+          dart run flutter_native_splash:create || true
+          bash tool/android_branding.sh
+
+      - name: Which icon went in
+        run: |
+          {
+            echo "### Icons in the build"
+            echo ""
+            echo '```'
+            sha256sum android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
+            sha256sum android/app/src/main/res/drawable-xxxhdpi/splash.png || true
+            echo '```'
+            echo ""
+            echo "app icon: $(sha256sum assets/icon/icon.png | cut -c1-16)"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Analyse
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
