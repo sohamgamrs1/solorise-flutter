@@ -47,11 +47,12 @@ flutter:
 
   assets:
     - assets/quests/
+    - assets/avatars/
 
   fonts:
     - family: Clash
       fonts:
-        - asset: assets/fonts/ClashDisplay-SemiBold.woff2
+        - asset: assets/fonts/ClashDisplay-SemiBold.ttf
           weight: 600
     - family: Montserrat
       fonts:
