@@ -32,33 +32,33 @@ class AppColors {
 class AppType {
   const AppType._();
 
-  static const display = TextStyle(
+  static TextStyle get display => TextStyle(
     fontFamily: 'Clash',
     fontWeight: FontWeight.w600,
     letterSpacing: -0.6,
     color: AppColors.ink,
   );
 
-  static const title = TextStyle(
+  static TextStyle get title => TextStyle(
     fontFamily: 'Montserrat',
     fontWeight: FontWeight.w600,
     color: AppColors.ink,
   );
 
-  static const body = TextStyle(
+  static TextStyle get body => TextStyle(
     fontFamily: 'Quicksand',
     fontWeight: FontWeight.w500,
     color: AppColors.ink,
   );
 
-  static const small = TextStyle(
+  static TextStyle get small => TextStyle(
     fontFamily: 'Inter',
     fontWeight: FontWeight.w400,
     color: AppColors.inkSoft,
     fontFeatures: [FontFeature.tabularFigures()],
   );
 
-  static const wordmark = TextStyle(
+  static TextStyle get wordmark => TextStyle(
     fontFamily: 'Michroma',
     letterSpacing: 2.4,
     color: AppColors.ink,
