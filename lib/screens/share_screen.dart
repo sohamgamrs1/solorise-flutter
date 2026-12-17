@@ -91,9 +91,14 @@ class _ShareScreenState extends State<ShareScreen> {
         await Share.shareXFiles([XFile(file.path)], text: 'Solorise');
         if (mounted) setState(() => _note = 'Shared');
       } else {
-        // into the gallery, where the phone can find it again
-        await Gal.putImage(file.path, album: 'Solorise');
-        if (mounted) setState(() => _note = 'Saved to your gallery');
+        try {
+          await Gal.putImage(file.path, album: 'Solorise');
+          if (mounted) setState(() => _note = 'Saved to your gallery');
+        } catch (_) {
+          // no gallery permission: the share sheet can still save it
+          await Share.shareXFiles([XFile(file.path)], text: 'Solorise');
+          if (mounted) setState(() => _note = 'Save it from the sheet');
+        }
       }
     } catch (error) {
       if (mounted) setState(() => _note = 'Could not save: $error');

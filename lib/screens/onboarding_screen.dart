@@ -17,6 +17,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final _age = TextEditingController();
   final _weight = TextEditingController();
   int _step = 0;
+  String _avatar = '01';
 
   @override
   void dispose() {
@@ -27,12 +28,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _next() async {
-    if (_step < 2) {
+    if (_step < 3) {
       setState(() => _step += 1);
       return;
     }
     final store = StoreScope.of(context);
     await store.saveName(_name.text);
+    await store.saveAvatar(_avatar);
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       PageRouteBuilder(
@@ -48,9 +50,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final titles = ['What do they call you?', 'How old are you?', 'What do you weigh?'];
-    final hints = ['Apex', '24', '72'];
-    final controllers = [_name, _age, _weight];
+    final titles = ['What do they call you?', 'Pick your face', 'How old are you?', 'What do you weigh?'];
+    final hints = ['Apex', '', '24', '72'];
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
@@ -71,7 +72,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(8),
                       child: TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0, end: (_step + 1) / 3),
+                        tween: Tween(begin: 0, end: (_step + 1) / 4),
                         duration: const Duration(milliseconds: 420),
                         curve: Curves.easeOutCubic,
                         builder: (context, value, _) => LinearProgressIndicator(
@@ -108,30 +109,57 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       style: AppType.display.copyWith(fontSize: 30, height: 1.1),
                     ),
                     const SizedBox(height: 18),
-                    TextField(
-                      controller: controllers[_step],
-                      autofocus: true,
-                      keyboardType: _step == 0 ? TextInputType.text : TextInputType.number,
-                      style: AppType.body.copyWith(fontSize: 17),
-                      decoration: InputDecoration(
-                        hintText: hints[_step],
-                        hintStyle: AppType.body.copyWith(color: AppColors.inkFaint),
-                        filled: true,
-                        fillColor: AppColors.panel2,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: AppColors.line),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: AppColors.line),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: AppColors.accent, width: 1.6),
+                    if (_step == 1)
+                      GridView.count(
+                        crossAxisCount: 4,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        mainAxisSpacing: 10,
+                        crossAxisSpacing: 10,
+                        children: List.generate(12, (index) {
+                          final id = (index + 1).toString().padLeft(2, '0');
+                          final active = _avatar == id;
+                          return GestureDetector(
+                            onTap: () => setState(() => _avatar = id),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: active ? AppColors.accent : AppColors.line,
+                                  width: active ? 2 : 1,
+                                ),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: Image.asset('assets/avatars/$id.webp', fit: BoxFit.cover),
+                            ),
+                          );
+                        }),
+                      )
+                    else
+                      TextField(
+                        controller: _step == 0 ? _name : (_step == 2 ? _age : _weight),
+                        autofocus: true,
+                        keyboardType: _step == 0 ? TextInputType.text : TextInputType.number,
+                        style: AppType.body.copyWith(fontSize: 17),
+                        decoration: InputDecoration(
+                          hintText: hints[_step],
+                          hintStyle: AppType.body.copyWith(color: AppColors.inkFaint),
+                          filled: true,
+                          fillColor: AppColors.panel2,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: const BorderSide(color: AppColors.line),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: const BorderSide(color: AppColors.line),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: const BorderSide(color: AppColors.accent, width: 1.6),
+                          ),
                         ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -146,7 +174,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   onPressed: _next,
                   child: Text(
-                    _step == 2 ? 'Enter Solorise' : 'Continue',
+                    _step == 3 ? 'Enter Solorise' : 'Continue',
                     style: AppType.body.copyWith(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
