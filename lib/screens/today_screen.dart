@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data/store.dart';
+import '../models/quest.dart';
 import '../theme/app_theme.dart';
+import '../widgets/section_label.dart';
 import '../widgets/mark.dart';
 import '../widgets/quest_row.dart';
 import 'coach_screen.dart';
@@ -17,6 +21,35 @@ class TodayScreen extends StatefulWidget {
 }
 
 class _TodayScreenState extends State<TodayScreen> {
+  Timer? _tick;
+  String _left = '--:--:--';
+
+  @override
+  void initState() {
+    super.initState();
+    _left = _untilMidnight();
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      final next = _untilMidnight();
+      if (next != _left && mounted) setState(() => _left = next);
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  static String _untilMidnight() {
+    final now = DateTime.now();
+    final midnight = DateTime(now.year, now.month, now.day).add(const Duration(days: 1));
+    final gap = midnight.difference(now);
+    final hours = gap.inHours.toString().padLeft(2, '0');
+    final minutes = (gap.inMinutes % 60).toString().padLeft(2, '0');
+    final seconds = (gap.inSeconds % 60).toString().padLeft(2, '0');
+    return '$hours:$minutes:$seconds';
+  }
+
   @override
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
@@ -44,6 +77,7 @@ class _TodayScreenState extends State<TodayScreen> {
                     quest: quest,
                     onToggle: () => store.toggle(quest.id),
                     onRemove: () => store.removeQuest(quest.id),
+                    onEdit: () => _editQuest(store, quest),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -196,9 +230,9 @@ class _TodayScreenState extends State<TodayScreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('RESETS IN', style: AppType.small.copyWith(fontSize: 9.5, color: AppColors.inkFaint)),
+              const SectionLabel('Resets in'),
               const SizedBox(height: 4),
-              Text('00:00:00', style: AppType.display.copyWith(fontSize: 22, color: AppColors.accent)),
+              Text(_left, style: AppType.display.copyWith(fontSize: 22, color: AppColors.accent)),
             ],
           ),
           const Spacer(),
@@ -247,17 +281,108 @@ class _TodayScreenState extends State<TodayScreen> {
   }
 
   Widget _stats(Store store) {
-    return Row(
+    final battery = _battery(store);
+    final gauntlet = store.total == 0 ? 0 : ((store.cleared / store.total) * 100).round();
+
+    return Column(
       children: [
-        Expanded(child: _stat('BATTERY', '${(75 + store.streak).clamp(0, 100)}%', 'STEADY')),
-        const SizedBox(width: 12),
-        Expanded(child: _stat('THE GAUNTLET', '${(store.cleared * 10).clamp(0, 100)}%', '${store.cleared}/${store.total}')),
+        Row(
+          children: [
+            Expanded(
+              child: _stat('BATTERY', '$battery%', _batteryWord(battery), onTap: () => _askSleep(store)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _stat('THE GAUNTLET', '$gauntlet%', '${store.cleared}/${store.total}'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            _sleep == null ? 'Tap battery to say how you slept' : 'Slept $_sleep hours',
+            style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkFaint),
+          ),
+        ),
       ],
     );
   }
 
-  Widget _stat(String label, String value, String foot) {
-    return Container(
+  int? _sleep;
+
+  int _battery(Store store) {
+    final sleepPart = _sleep == null ? 20 : ((_sleep! / 8) * 40).clamp(0, 40);
+    final streakPart = (store.streak * 3).clamp(0, 30);
+    final platePart = store.total == 0 ? 0 : ((store.cleared / store.total) * 30).round();
+    return (sleepPart + streakPart + platePart).clamp(0, 100).round();
+  }
+
+  String _batteryWord(int value) {
+    if (value >= 75) return 'FULL';
+    if (value >= 50) return 'STEADY';
+    if (value >= 30) return 'LOW';
+    return 'EMPTY';
+  }
+
+  Future<void> _askSleep(Store store) async {
+    final choice = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: AppColors.canvas,
+      builder: (context) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('How did you sleep?', style: AppType.display.copyWith(fontSize: 22)),
+            const SizedBox(height: 6),
+            Text(
+              'The battery is sleep, streak and the plate together.',
+              style: AppType.body.copyWith(fontSize: 12, color: AppColors.inkSoft),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [5, 6, 7, 8, 9].map((hours) {
+                final active = _sleep == hours;
+                return Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: GestureDetector(
+                      onTap: () => Navigator.pop(context, hours),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: active ? AppColors.accent.withValues(alpha: 0.12) : Colors.transparent,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: active ? AppColors.accent : AppColors.line),
+                        ),
+                        child: Text(
+                          '${hours}h',
+                          style: AppType.body.copyWith(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: active ? AppColors.accent : AppColors.inkSoft,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (choice != null && mounted) setState(() => _sleep = choice);
+  }
+
+  Widget _stat(String label, String value, String foot, {VoidCallback? onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.panel,
@@ -274,6 +399,7 @@ class _TodayScreenState extends State<TodayScreen> {
           Text(foot, style: AppType.small.copyWith(fontSize: 10, color: AppColors.accent)),
         ],
       ),
+      ),
     );
   }
 
@@ -284,7 +410,7 @@ class _TodayScreenState extends State<TodayScreen> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('DAILY QUESTS', style: AppType.display.copyWith(fontSize: 20)),
+            const SectionLabel('Daily quests'),
             const SizedBox(height: 4),
             Text(
               '${store.cleared} OF ${store.total} CLEARED',

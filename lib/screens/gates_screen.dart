@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/store.dart';
 import '../models/gate.dart';
 import '../theme/app_theme.dart';
+import '../widgets/section_label.dart';
 
 /// The roads: each one a run of days with a boss at the end.
 class GatesScreen extends StatelessWidget {
@@ -17,7 +18,7 @@ class GatesScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 130),
         children: [
-          Text('GATES', style: AppType.small.copyWith(fontSize: 10, letterSpacing: 2, color: AppColors.inkFaint)),
+          const SectionLabel('Gates'),
           const SizedBox(height: 8),
           Text('A road of days,\nthen a boss.', style: AppType.display.copyWith(fontSize: 32, height: 1.08)),
           const SizedBox(height: 10),

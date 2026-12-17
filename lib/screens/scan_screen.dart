@@ -8,6 +8,7 @@ import '../data/kitchen_store.dart';
 import '../data/settings_store.dart';
 import '../models/food.dart';
 import '../theme/app_theme.dart';
+import '../widgets/section_label.dart';
 
 /// The plate: a picture, then the closest food in the list.
 ///
@@ -95,7 +96,7 @@ class _ScanScreenState extends State<ScanScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
         children: [
-          Text('THE PLATE', style: AppType.small.copyWith(fontSize: 10, letterSpacing: 2, color: AppColors.inkFaint)),
+          const SectionLabel('The plate'),
           const SizedBox(height: 8),
           Text('A photo,\nthen the food.', style: AppType.display.copyWith(fontSize: 30, height: 1.08)),
           const SizedBox(height: 16),

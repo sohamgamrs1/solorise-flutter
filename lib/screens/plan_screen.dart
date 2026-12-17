@@ -4,6 +4,7 @@ import '../data/food_data.dart';
 import '../data/kitchen_store.dart';
 import '../models/food.dart';
 import '../theme/app_theme.dart';
+import '../widgets/section_label.dart';
 
 /// Targets on top, the plate underneath. One room, two halves.
 class PlanScreen extends StatefulWidget {
@@ -35,7 +36,7 @@ class _PlanScreenState extends State<PlanScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 130),
         children: [
-          Text('THE KITCHEN', style: AppType.small.copyWith(fontSize: 10, letterSpacing: 2, color: AppColors.inkFaint)),
+          const SectionLabel('The kitchen'),
           const SizedBox(height: 8),
           Text('What you ate,\ncounted.', style: AppType.display.copyWith(fontSize: 32, height: 1.08)),
           const SizedBox(height: 18),
@@ -53,7 +54,7 @@ class _PlanScreenState extends State<PlanScreen> {
               children: [
                 Row(
                   children: [
-                    Text('TODAY', style: AppType.small.copyWith(fontSize: 9.5, color: AppColors.inkFaint)),
+                    const SectionLabel('Today'),
                     const Spacer(),
                     Text(
                       '${totals.kcal} / $target kcal',

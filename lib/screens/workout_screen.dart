@@ -4,6 +4,7 @@ import '../data/workout_data.dart';
 import '../data/workout_store.dart';
 import '../models/workout.dart';
 import '../theme/app_theme.dart';
+import '../widgets/section_label.dart';
 import 'workout_player_screen.dart';
 
 /// The plans, and the days inside them.
@@ -19,7 +20,7 @@ class WorkoutScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 130),
         children: [
-          Text('TRAIN', style: AppType.small.copyWith(fontSize: 10, letterSpacing: 2, color: AppColors.inkFaint)),
+          const SectionLabel('Train'),
           const SizedBox(height: 8),
           Text('Seven plans.\nNo gym.', style: AppType.display.copyWith(fontSize: 32, height: 1.08)),
           const SizedBox(height: 10),

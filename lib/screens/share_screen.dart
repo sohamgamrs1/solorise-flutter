@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import '../data/store.dart';
 import '../data/workout_store.dart';
 import '../theme/app_theme.dart';
+import '../widgets/section_label.dart';
 import '../widgets/share_card.dart';
 
 /// The cards: one at a time, drifting on their own, saved straight from the
@@ -95,7 +96,7 @@ class _ShareScreenState extends State<ShareScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
         children: [
-          Text('THE CARDS', style: AppType.small.copyWith(fontSize: 10, letterSpacing: 2, color: AppColors.inkFaint)),
+          const SectionLabel('The cards'),
           const SizedBox(height: 8),
           Text('Six ways\nto say it.', style: AppType.display.copyWith(fontSize: 30, height: 1.08)),
           const SizedBox(height: 16),
