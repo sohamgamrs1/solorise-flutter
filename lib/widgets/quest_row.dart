@@ -11,11 +11,13 @@ class QuestRow extends StatelessWidget {
     required this.quest,
     required this.onToggle,
     required this.onRemove,
+    this.onEdit,
   });
 
   final Quest quest;
   final VoidCallback onToggle;
   final VoidCallback onRemove;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +92,14 @@ class QuestRow extends StatelessWidget {
               style: AppType.small.copyWith(fontSize: 17, color: AppColors.ink),
             ),
             const SizedBox(width: 10),
+            if (onEdit != null)
+              GestureDetector(
+                onTap: onEdit,
+                child: const Padding(
+                  padding: EdgeInsets.only(right: 10),
+                  child: Icon(Icons.edit_outlined, size: 17, color: AppColors.inkFaint),
+                ),
+              ),
             GestureDetector(
               onTap: onRemove,
               child: const Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.inkFaint),

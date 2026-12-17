@@ -74,33 +74,33 @@ class PineBar extends StatelessWidget {
               color: active ? Colors.white : Colors.transparent,
               borderRadius: BorderRadius.circular(30),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  item.icon,
-                  size: 20,
-                  color: active ? AppColors.accent : Colors.white70,
-                ),
-                // the label only takes room when the room is open
-                AnimatedSize(
-                  duration: pageDuration,
-                  curve: pageCurve,
-                  child: active
-                      ? Padding(
-                          padding: const EdgeInsets.only(left: 6),
-                          child: Text(
-                            item.label,
-                            style: AppType.body.copyWith(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.ink,
-                            ),
-                          ),
-                        )
-                      : const SizedBox.shrink(),
-                ),
-              ],
+            child: SizedBox(
+              height: 22,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(
+                    item.icon,
+                    size: 19,
+                    color: active ? AppColors.accent : Colors.white70,
+                  ),
+                  if (active)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 6),
+                      child: Text(
+                        item.label,
+                        textAlign: TextAlign.center,
+                        style: AppType.body.copyWith(
+                          fontSize: 12,
+                          height: 1,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
