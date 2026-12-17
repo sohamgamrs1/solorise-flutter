@@ -37,7 +37,7 @@ class _LandingScreenState extends State<LandingScreen> with SingleTickerProvider
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset('assets/onboarding/slide-1.webp', fit: BoxFit.cover),
+          Image.asset('assets/opening.webp', fit: BoxFit.cover, gaplessPlayback: true),
           // the picture fades into the page instead of ending on a hard line
           DecoratedBox(
             decoration: BoxDecoration(
