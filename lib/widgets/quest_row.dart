@@ -110,14 +110,14 @@ class QuestRow extends StatelessWidget {
             if (onEdit != null)
               GestureDetector(
                 onTap: onEdit,
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.only(right: 10),
                   child: Icon(Icons.edit_outlined, size: 17, color: AppColors.inkFaint),
                 ),
               ),
             GestureDetector(
               onTap: onRemove,
-              child: const Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.inkFaint),
+              child: Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.inkFaint),
             ),
           ],
         ),

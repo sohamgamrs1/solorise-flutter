@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../screens/coach_screen.dart';
 import '../screens/pro_sheet.dart';
 import '../screens/settings_screen.dart';
+import '../screens/themes_screen.dart';
 import '../screens/share_screen.dart';
 import '../theme/app_theme.dart';
 import 'mark.dart';
@@ -27,7 +28,7 @@ class SideMenu extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
               child: const SoloriseWordmark(markSize: 26, fontSize: 13),
             ),
-            const Divider(height: 1, color: AppColors.line),
+            Divider(height: 1, color: AppColors.line),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -48,7 +49,7 @@ class SideMenu extends StatelessWidget {
                     Navigator.pop(context);
                     onPick(3);
                   }),
-                  const Divider(height: 20, color: AppColors.line),
+                  Divider(height: 20, color: AppColors.line),
                   _room(context, Icons.ios_share_rounded, 'Share cards', () {
                     Navigator.pop(context);
                     _push(context, const ShareScreen());
@@ -57,11 +58,15 @@ class SideMenu extends StatelessWidget {
                     Navigator.pop(context);
                     _push(context, const CoachScreen());
                   }),
+                  _room(context, Icons.palette_outlined, 'Themes', () {
+                    Navigator.pop(context);
+                    _push(context, const ThemesScreen());
+                  }),
                   _room(context, Icons.tune_rounded, 'Settings', () {
                     Navigator.pop(context);
                     _push(context, const SettingsScreen());
                   }),
-                  const Divider(height: 20, color: AppColors.line),
+                  Divider(height: 20, color: AppColors.line),
                   _room(context, Icons.workspace_premium_rounded, 'Solorise Pro', () {
                     Navigator.pop(context);
                     showProSheet(context);

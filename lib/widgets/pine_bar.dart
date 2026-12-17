@@ -127,7 +127,7 @@ class PineBar extends StatelessWidget {
                   BoxShadow(color: Color(0x332C4A38), blurRadius: 16, offset: Offset(0, 8)),
                 ],
               ),
-              child: const Icon(Icons.qr_code_scanner_rounded, size: 26, color: AppColors.accent),
+              child: Icon(Icons.qr_code_scanner_rounded, size: 26, color: AppColors.accent),
             ),
           ),
         ),

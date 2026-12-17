@@ -279,7 +279,7 @@ class ShareCard extends StatelessWidget {
         const SizedBox(height: 10),
         ...rows.map((row) => Container(
               padding: const EdgeInsets.symmetric(vertical: 7),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: AppColors.line)),
               ),
               child: Row(
