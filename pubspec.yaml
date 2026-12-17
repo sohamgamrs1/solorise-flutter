@@ -50,6 +50,12 @@ flutter:
     - assets/opening.webp
     - assets/icon/
     - assets/onboarding/
+    - assets/focus/
+    - assets/anatomy/
+    - assets/challenge/
+    - assets/moves/
+    - assets/plans/
+    - assets/workout/
     - assets/quests/
     - assets/avatars/
 
