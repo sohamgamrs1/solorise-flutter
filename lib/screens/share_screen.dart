@@ -212,7 +212,7 @@ class _ShareScreenState extends State<ShareScreen> {
                   height: 50,
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: AppColors.accent),
+                      side: BorderSide(color: AppColors.accent),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
                     ),
                     onPressed: _busy ? null : () => _save(share: true),

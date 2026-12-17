@@ -40,7 +40,7 @@ Future<void> showProSheet(BuildContext context) async {
                 padding: const EdgeInsets.only(bottom: 5),
                 child: Row(
                   children: [
-                    const Icon(Icons.check_rounded, size: 14, color: AppColors.ok),
+                    Icon(Icons.check_rounded, size: 14, color: AppColors.ok),
                     const SizedBox(width: 6),
                     Text(line, style: AppType.body.copyWith(fontSize: 12.5, color: AppColors.inkSoft)),
                   ],
@@ -74,7 +74,7 @@ Future<void> showProSheet(BuildContext context) async {
                 fillColor: AppColors.panel2,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.line),
+                  borderSide: BorderSide(color: AppColors.line),
                 ),
               ),
             ),
@@ -84,7 +84,7 @@ Future<void> showProSheet(BuildContext context) async {
               height: 48,
               child: OutlinedButton(
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: AppColors.lineStrong),
+                  side: BorderSide(color: AppColors.lineStrong),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                 ),
                 onPressed: () async {

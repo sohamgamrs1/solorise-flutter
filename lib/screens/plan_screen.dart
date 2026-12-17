@@ -65,7 +65,7 @@ class _PlanScreenState extends State<PlanScreen> {
                       value: value,
                       minHeight: 7,
                       backgroundColor: AppColors.panel3,
-                      valueColor: const AlwaysStoppedAnimation(AppColors.accent),
+                      valueColor: AlwaysStoppedAnimation(AppColors.accent),
                     ),
                   ),
                 ),
@@ -114,7 +114,7 @@ class _PlanScreenState extends State<PlanScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.qr_code_scanner_rounded, size: 17, color: AppColors.accent),
+                  Icon(Icons.qr_code_scanner_rounded, size: 17, color: AppColors.accent),
                   const SizedBox(width: 8),
                   Text(
                     'Log food in Scan',

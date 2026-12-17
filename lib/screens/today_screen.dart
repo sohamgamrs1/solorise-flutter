@@ -104,7 +104,7 @@ class _TodayScreenState extends State<TodayScreen> {
               ),
             ),
           ),
-          icon: const Icon(Icons.tune_rounded, size: 18, color: AppColors.inkSoft),
+          icon: Icon(Icons.tune_rounded, size: 18, color: AppColors.inkSoft),
         ),
         IconButton(
           onPressed: () => Navigator.of(context).push(
@@ -116,12 +116,12 @@ class _TodayScreenState extends State<TodayScreen> {
               ),
             ),
           ),
-          icon: const Icon(Icons.ios_share_rounded, size: 18, color: AppColors.inkSoft),
+          icon: Icon(Icons.ios_share_rounded, size: 18, color: AppColors.inkSoft),
         ),
         Builder(
           builder: (context) => IconButton(
             onPressed: () => Scaffold.of(context).openDrawer(),
-            icon: const Icon(Icons.menu_rounded, size: 20, color: AppColors.inkSoft),
+            icon: Icon(Icons.menu_rounded, size: 20, color: AppColors.inkSoft),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
           ),
@@ -218,7 +218,7 @@ class _TodayScreenState extends State<TodayScreen> {
                 value: value,
                 minHeight: 6,
                 backgroundColor: AppColors.panel3,
-                valueColor: const AlwaysStoppedAnimation(AppColors.accent),
+                valueColor: AlwaysStoppedAnimation(AppColors.accent),
               ),
             ),
           ),
@@ -275,7 +275,7 @@ class _TodayScreenState extends State<TodayScreen> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.auto_awesome_rounded, size: 18, color: AppColors.accent),
+            Icon(Icons.auto_awesome_rounded, size: 18, color: AppColors.accent),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -283,7 +283,7 @@ class _TodayScreenState extends State<TodayScreen> {
                 style: AppType.body.copyWith(fontSize: 13.5, fontWeight: FontWeight.w600),
               ),
             ),
-            const Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.accent),
+            Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.accent),
           ],
         ),
       ),
@@ -494,7 +494,7 @@ class _TodayScreenState extends State<TodayScreen> {
                 fillColor: AppColors.panel2,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.line),
+                  borderSide: BorderSide(color: AppColors.line),
                 ),
               ),
             ),
@@ -588,7 +588,7 @@ class _TodayScreenState extends State<TodayScreen> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.image_outlined, size: 15, color: AppColors.inkSoft),
+                            Icon(Icons.image_outlined, size: 15, color: AppColors.inkSoft),
                             const SizedBox(width: 6),
                             Text('Picture', style: AppType.body.copyWith(fontSize: 12)),
                           ],

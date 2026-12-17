@@ -6,6 +6,7 @@ import '../data/settings_store.dart';
 import '../data/store.dart';
 import '../theme/app_theme.dart';
 import 'pro_sheet.dart';
+import 'themes_screen.dart';
 
 /// The switches, the backup, and the door to Pro.
 class SettingsScreen extends StatefulWidget {
@@ -37,6 +38,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
         children: [
           _section('You', [
             _row('Name', store.name.isEmpty ? 'Unnamed' : store.name, trailing: Icons.edit_outlined, onTap: () => _rename(store)),
+          ]),
+          _section('Appearance', [
+            _action('Themes', 'Seven rooms. Some open with rank.', () {
+              Navigator.of(context).push(
+                PageRouteBuilder(
+                  transitionDuration: pageDuration,
+                  pageBuilder: (_, animation, __) => FadeTransition(
+                    opacity: animation,
+                    child: const ThemesScreen(),
+                  ),
+                ),
+              );
+            }),
           ]),
           _section('Preferences', [
             _switchRow('Quest pictures', 'Show the art behind each quest.', settings.questPictures, (value) => settings.set(questPictures: value)),
@@ -165,7 +179,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.inkFaint),
+            Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.inkFaint),
           ],
         ),
       ),

@@ -65,7 +65,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   IconButton(
                     onPressed: () => _step == 0 ? Navigator.pop(context) : setState(() => _step -= 1),
-                    icon: const Icon(Icons.arrow_back_rounded, color: AppColors.ink),
+                    icon: Icon(Icons.arrow_back_rounded, color: AppColors.ink),
                   ),
                   const SizedBox(width: 4),
                   Expanded(
@@ -79,7 +79,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           value: value,
                           minHeight: 6,
                           backgroundColor: AppColors.panel3,
-                          valueColor: const AlwaysStoppedAnimation(AppColors.accent),
+                          valueColor: AlwaysStoppedAnimation(AppColors.accent),
                         ),
                       ),
                     ),
@@ -148,15 +148,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           fillColor: AppColors.panel2,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(color: AppColors.line),
+                            borderSide: BorderSide(color: AppColors.line),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(color: AppColors.line),
+                            borderSide: BorderSide(color: AppColors.line),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(color: AppColors.accent, width: 1.6),
+                            borderSide: BorderSide(color: AppColors.accent, width: 1.6),
                           ),
                         ),
                       ),

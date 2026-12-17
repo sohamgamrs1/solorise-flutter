@@ -207,7 +207,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
                 height: 54,
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.lineStrong),
+                    side: BorderSide(color: AppColors.lineStrong),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(27)),
                   ),
                   onPressed: _togglePause,
@@ -257,7 +257,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.check_circle_rounded, size: 64, color: AppColors.ok),
+          Icon(Icons.check_circle_rounded, size: 64, color: AppColors.ok),
           const SizedBox(height: 16),
           Text('Session done', style: AppType.display.copyWith(fontSize: 26)),
           const SizedBox(height: 8),

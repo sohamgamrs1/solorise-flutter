@@ -164,7 +164,7 @@ class GatesScreen extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.image_outlined, size: 15, color: AppColors.inkSoft),
+                            Icon(Icons.image_outlined, size: 15, color: AppColors.inkSoft),
                             const SizedBox(width: 6),
                             Text('Background', style: AppType.body.copyWith(fontSize: 12)),
                           ],
@@ -213,7 +213,7 @@ class GatesScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: AppColors.accent),
                         ),
-                        child: const Icon(Icons.add_rounded, size: 18, color: AppColors.accent),
+                        child: Icon(Icons.add_rounded, size: 18, color: AppColors.accent),
                       ),
                     ),
                   ],
@@ -228,7 +228,7 @@ class GatesScreen extends StatelessWidget {
                           ),
                           GestureDetector(
                             onTap: () => setSheet(() => tasks.removeAt(entry.key)),
-                            child: const Icon(Icons.close_rounded, size: 15, color: AppColors.inkFaint),
+                            child: Icon(Icons.close_rounded, size: 15, color: AppColors.inkFaint),
                           ),
                         ],
                       ),
@@ -276,11 +276,11 @@ class GatesScreen extends StatelessWidget {
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.line),
+          borderSide: BorderSide(color: AppColors.line),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.line),
+          borderSide: BorderSide(color: AppColors.line),
         ),
       );
 
@@ -451,7 +451,7 @@ class _GateCard extends StatelessWidget {
                         ),
                       GestureDetector(
                         onTap: onRemove,
-                        child: const Padding(
+                        child: Padding(
                           padding: EdgeInsets.only(left: 10),
                           child: Icon(Icons.delete_outline_rounded, size: 17, color: AppColors.inkFaint),
                         ),

@@ -119,7 +119,7 @@ class _ScanScreenState extends State<ScanScreen> {
             clipBehavior: Clip.antiAlias,
             child: _photo != null
                 ? Image.file(_photo!, fit: BoxFit.cover)
-                : const Center(
+                : Center(
                     child: Icon(Icons.qr_code_scanner_rounded, size: 40, color: AppColors.inkFaint),
                   ),
           ),
@@ -213,17 +213,17 @@ class _ScanScreenState extends State<ScanScreen> {
             decoration: InputDecoration(
               hintText: 'Roti, dal, paneer, chai…',
               hintStyle: AppType.body.copyWith(fontSize: 13, color: AppColors.inkFaint),
-              prefixIcon: const Icon(Icons.search_rounded, size: 18, color: AppColors.inkFaint),
+              prefixIcon: Icon(Icons.search_rounded, size: 18, color: AppColors.inkFaint),
               filled: true,
               fillColor: AppColors.panel2,
               contentPadding: const EdgeInsets.symmetric(vertical: 14),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.line),
+                borderSide: BorderSide(color: AppColors.line),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.line),
+                borderSide: BorderSide(color: AppColors.line),
               ),
             ),
           ),
@@ -314,7 +314,7 @@ class _FoodRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(9),
                   border: Border.all(color: AppColors.accent),
                 ),
-                child: const Icon(Icons.add_rounded, size: 16, color: AppColors.accent),
+                child: Icon(Icons.add_rounded, size: 16, color: AppColors.accent),
               ),
             ),
           ],

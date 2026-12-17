@@ -130,7 +130,7 @@ class _CoachScreenState extends State<CoachScreen> {
         ),
         title: Row(
           children: [
-            const Icon(Icons.auto_awesome_rounded, size: 18, color: AppColors.accent),
+            Icon(Icons.auto_awesome_rounded, size: 18, color: AppColors.accent),
             const SizedBox(width: 8),
             Text('The coach', style: AppType.display.copyWith(fontSize: 20)),
           ],
@@ -162,7 +162,7 @@ class _CoachScreenState extends State<CoachScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.auto_awesome_rounded, size: 40, color: AppColors.accent),
+            Icon(Icons.auto_awesome_rounded, size: 40, color: AppColors.accent),
             const SizedBox(height: 14),
             Text('The coach is part of Pro', style: AppType.display.copyWith(fontSize: 22), textAlign: TextAlign.center),
             const SizedBox(height: 8),
@@ -293,11 +293,11 @@ class _CoachScreenState extends State<CoachScreen> {
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(color: AppColors.line),
+                    borderSide: BorderSide(color: AppColors.line),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(color: AppColors.line),
+                    borderSide: BorderSide(color: AppColors.line),
                   ),
                 ),
               ),
@@ -308,7 +308,7 @@ class _CoachScreenState extends State<CoachScreen> {
               child: Container(
                 width: 46,
                 height: 46,
-                decoration: const BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
                 child: const Icon(Icons.arrow_upward_rounded, size: 20, color: Colors.white),
               ),
             ),
