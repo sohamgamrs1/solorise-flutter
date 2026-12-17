@@ -27,30 +27,42 @@ jobs:
 
       - name: Ensure the Android project
         run: |
-          # the android/ folder is generated, not committed: make it if it is missing
+          # the android/ folder is generated, never committed. Create it, then
+          # say plainly whether it worked, instead of failing three steps later.
+          flutter create . --platforms=android --project-name solorise --org com.solorise
           if [ ! -f android/app/build.gradle ]; then
-            flutter create . --platforms=android --project-name solorise --org com.solorise
+            echo "flutter create did not produce android/app/build.gradle" >&2
+            ls -la . >&2
+            exit 1
           fi
           ls -la android/app | head -5
 
       - name: Relax release lint
         run: |
           # image_picker_android's lint crashes on this JDK ("List.removeLast()"),
-          # and a lint crash must never block a release build
+          # and a lint tweak must never be the reason a build stops
           python3 - <<'PY'
-          import pathlib
+          import pathlib, sys
+
           path = pathlib.Path("android/app/build.gradle")
+          if not path.exists():
+              print("no build.gradle yet: nothing to relax")
+              sys.exit(0)
+
           text = path.read_text()
-          if "checkReleaseBuilds false" not in text:
-              text = text.replace(
-                  "android {",
-                  "android {\n    lint {\n        checkReleaseBuilds false\n        abortOnError false\n    }",
-                  1,
-              )
-              path.write_text(text)
+          if "checkReleaseBuilds false" in text:
+              print("already relaxed")
+              sys.exit(0)
+
+          text = text.replace(
+              "android {",
+              "android {\n    lint {\n        checkReleaseBuilds false\n        abortOnError false\n    }",
+              1,
+          )
+          path.write_text(text)
           print("lint relaxed")
           PY
-          grep -A 4 "lint {" android/app/build.gradle | head -8
+          grep -A 4 "lint {" android/app/build.gradle | head -8 || true
 
       - name: Install
         run: flutter pub get
