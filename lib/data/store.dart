@@ -22,6 +22,12 @@ class Store extends ChangeNotifier {
 
   String name = '';
   String avatar = '01';
+  int age = 21;
+  int heightCm = 172;
+  int weightKg = 70;
+  String experience = 'Beginner';
+  int daysPerWeek = 3;
+  String focus = 'Full body';
   int level = 1;
   int xp = 0;
   int streak = 0;
@@ -47,6 +53,12 @@ class Store extends ChangeNotifier {
   void _load() {
     name = _prefs.getString(_keyProfile) ?? '';
     avatar = _prefs.getString('solorise-avatar') ?? '01';
+    age = _prefs.getInt('solorise-age') ?? 21;
+    heightCm = _prefs.getInt('solorise-height') ?? 172;
+    weightKg = _prefs.getInt('solorise-weight') ?? 70;
+    experience = _prefs.getString('solorise-experience') ?? 'Beginner';
+    daysPerWeek = _prefs.getInt('solorise-days') ?? 3;
+    focus = _prefs.getString('solorise-focus') ?? 'Full body';
 
     final rawQuests = _prefs.getString(_keyQuests);
     if (rawQuests == null || rawQuests.isEmpty) {
@@ -98,6 +110,29 @@ class Store extends ChangeNotifier {
     name = value.trim();
     await _prefs.setString(_keyProfile, name);
     notifyListeners();
+  }
+
+  Future<void> saveBody({
+    required int age,
+    required int heightCm,
+    required int weightKg,
+    required String experience,
+    required int daysPerWeek,
+    required String focus,
+  }) async {
+    this.age = age;
+    this.heightCm = heightCm;
+    this.weightKg = weightKg;
+    this.experience = experience;
+    this.daysPerWeek = daysPerWeek;
+    this.focus = focus;
+    notifyListeners();
+    await _prefs.setInt('solorise-age', age);
+    await _prefs.setInt('solorise-height', heightCm);
+    await _prefs.setInt('solorise-weight', weightKg);
+    await _prefs.setString('solorise-experience', experience);
+    await _prefs.setInt('solorise-days', daysPerWeek);
+    await _prefs.setString('solorise-focus', focus);
   }
 
   Future<void> saveAvatar(String value) async {
