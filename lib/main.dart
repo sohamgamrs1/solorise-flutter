@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'data/kitchen_store.dart';
 import 'data/settings_store.dart';
+import 'data/theme_store.dart';
 import 'data/store.dart';
 import 'data/workout_store.dart';
 import 'screens/landing_screen.dart';
@@ -15,15 +16,22 @@ Future<void> main() async {
   final workout = await WorkoutStore.open();
   final kitchen = await KitchenStore.open();
   final settings = await SettingsStore.open();
+  final themes = await ThemeStore.open();
   SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
+    SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.dark,
       systemNavigationBarColor: AppColors.canvas,
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
-  runApp(SoloriseApp(store: store, workout: workout, kitchen: kitchen, settings: settings));
+  runApp(SoloriseApp(
+    store: store,
+    workout: workout,
+    kitchen: kitchen,
+    settings: settings,
+    themes: themes,
+  ));
 }
 
 class SoloriseApp extends StatelessWidget {
@@ -33,16 +41,22 @@ class SoloriseApp extends StatelessWidget {
     required this.workout,
     required this.kitchen,
     required this.settings,
+    required this.themes,
   });
 
   final Store store;
   final WorkoutStore workout;
   final KitchenStore kitchen;
   final SettingsStore settings;
+  final ThemeStore themes;
 
   @override
   Widget build(BuildContext context) {
-    return StoreScope(
+    return ThemeScope(
+      store: themes,
+      child: ListenableBuilder(
+        listenable: themes,
+        builder: (context, _) => StoreScope(
       store: store,
       child: WorkoutScope(
         store: workout,
@@ -67,6 +81,7 @@ class SoloriseApp extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }
