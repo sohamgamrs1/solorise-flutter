@@ -20,7 +20,7 @@ class _PlanScreenState extends State<PlanScreen> {
   Widget build(BuildContext context) {
     final kitchen = KitchenScope.of(context);
     final totals = kitchen.totals;
-    final target = 2470;
+    const target = 2470;
     final percent = ((totals.kcal / target) * 100).clamp(0, 100).toDouble();
 
     return SafeArea(
