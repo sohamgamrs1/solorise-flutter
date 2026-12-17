@@ -162,6 +162,9 @@ jobs:
           dart run flutter_native_splash:create || true
           bash tool/android_branding.sh
 
+      - name: Home screen widget
+        run: bash tool/android_widget.sh
+
       - name: Which icon went in
         run: |
           {
