@@ -30,12 +30,13 @@ jobs:
           # the android/ folder is generated, never committed. Create it, then
           # say plainly whether it worked, instead of failing three steps later.
           flutter create . --platforms=android --project-name solorise --org com.solorise
-          if [ ! -f android/app/build.gradle ]; then
-            echo "flutter create did not produce android/app/build.gradle" >&2
-            ls -la . >&2
+          # newer Flutter writes build.gradle.kts, older writes build.gradle: either is fine
+          if [ ! -f android/app/build.gradle ] && [ ! -f android/app/build.gradle.kts ]; then
+            echo "flutter create produced no app gradle file" >&2
+            ls -la android/app >&2
             exit 1
           fi
-          ls -la android/app | head -5
+          ls -la android/app | head -8
 
       - name: Relax release lint
         run: |
@@ -44,25 +45,38 @@ jobs:
           python3 - <<'PY'
           import pathlib, sys
 
-          path = pathlib.Path("android/app/build.gradle")
-          if not path.exists():
-              print("no build.gradle yet: nothing to relax")
+          groovy = pathlib.Path("android/app/build.gradle")
+          kotlin = pathlib.Path("android/app/build.gradle.kts")
+          path = groovy if groovy.exists() else (kotlin if kotlin.exists() else None)
+
+          if path is None:
+              print("no app gradle file yet: nothing to relax")
               sys.exit(0)
 
           text = path.read_text()
-          if "checkReleaseBuilds false" in text:
+          if "checkReleaseBuilds" in text:
               print("already relaxed")
               sys.exit(0)
 
-          text = text.replace(
-              "android {",
-              "android {\n    lint {\n        checkReleaseBuilds false\n        abortOnError false\n    }",
-              1,
-          )
-          path.write_text(text)
-          print("lint relaxed")
+          if path.suffix == ".kts":
+              block = (
+                  "android {\n    lint {\n"
+                  "        checkReleaseBuilds = false\n"
+                  "        abortOnError = false\n"
+                  "    }"
+              )
+          else:
+              block = (
+                  "android {\n    lint {\n"
+                  "        checkReleaseBuilds false\n"
+                  "        abortOnError false\n"
+                  "    }"
+              )
+
+          path.write_text(text.replace("android {", block, 1))
+          print("lint relaxed in", path.name)
           PY
-          grep -A 4 "lint {" android/app/build.gradle | head -8 || true
+          grep -A 4 "lint {" android/app/build.gradle* 2>/dev/null | head -8 || true
 
       - name: Install
         run: flutter pub get
