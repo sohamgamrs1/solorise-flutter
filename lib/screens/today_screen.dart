@@ -151,11 +151,19 @@ class _TodayScreenState extends State<TodayScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.panel3,
                   borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.line),
                 ),
+                clipBehavior: Clip.antiAlias,
                 alignment: Alignment.center,
-                child: Text(
-                  store.name.isEmpty ? '?' : store.name.characters.first.toUpperCase(),
-                  style: AppType.display.copyWith(fontSize: 22),
+                child: Image.asset(
+                  'assets/avatars/${store.avatar}.webp',
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stack) => Center(
+                    child: Text(
+                      store.name.isEmpty ? '?' : store.name.characters.first.toUpperCase(),
+                      style: AppType.display.copyWith(fontSize: 22),
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 14),
