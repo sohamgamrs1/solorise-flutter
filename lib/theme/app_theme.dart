@@ -1,23 +1,32 @@
 import 'package:flutter/material.dart';
 
+import 'palettes.dart';
+
 /// The room: white, pine green, and four voices of type.
 class AppColors {
   const AppColors._();
 
-  static const canvas = Color(0xFFFFFFFF);
-  static const panel = Color(0xFFFFFFFF);
-  static const panel2 = Color(0xFFF4F9F3);
-  static const panel3 = Color(0xFFE8F2E6);
-  static const line = Color(0x1F1A4A2C);
-  static const lineStrong = Color(0x421A4A2C);
-  static const ink = Color(0xFF10261A);
-  static const inkSoft = Color(0xFF41624E);
-  static const inkFaint = Color(0xFF78917F);
-  static const accent = Color(0xFF2C8A4E);
-  static const pine = Color(0xFF3F7D5A);
-  static const ok = Color(0xFF2F9D5C);
-  static const warn = Color(0xFFB07A24);
-  static const danger = Color(0xFFBB4740);
+  static Palette _palette = meadow;
+
+  /// Called once when the app starts, and again whenever the room changes.
+  static void apply(Palette palette) => _palette = palette;
+
+  static Palette get palette => _palette;
+
+  static Color get canvas => _palette.canvas;
+  static Color get panel => _palette.panel;
+  static Color get panel2 => _palette.panel2;
+  static Color get panel3 => _palette.panel3;
+  static Color get line => _palette.border;
+  static Color get lineStrong => _palette.borderStrong;
+  static Color get ink => _palette.ink;
+  static Color get inkSoft => _palette.inkSoft;
+  static Color get inkFaint => _palette.inkFaint;
+  static Color get accent => _palette.accent;
+  static Color get pine => _palette.pine;
+  static Color get ok => _palette.ok;
+  static Color get warn => _palette.warn;
+  static Color get danger => _palette.danger;
 }
 
 class AppType {
@@ -80,13 +89,13 @@ class AppTheme {
         bodyColor: AppColors.ink,
         displayColor: AppColors.ink,
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.canvas,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
       ),
-      dividerTheme: const DividerThemeData(color: AppColors.line, thickness: 1, space: 1),
+      dividerTheme: DividerThemeData(color: AppColors.line, thickness: 1, space: 1),
     );
   }
 }
