@@ -36,6 +36,11 @@ jobs:
       - name: Install
         run: flutter pub get
 
+      - name: Icon and splash
+        run: |
+          dart run flutter_launcher_icons
+          dart run flutter_native_splash:create
+
       - name: Analyse
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
@@ -43,7 +48,9 @@ jobs:
         run: flutter test
 
       - name: Build
-        run: flutter build apk --release
+        run: |
+          flutter build apk --release
+          flutter build appbundle --release
 
       - name: Publish
         env:
@@ -52,6 +59,7 @@ jobs:
           ls -la build/app/outputs/flutter-apk/
           gh release create "flutter-${{ github.run_number }}" \
             build/app/outputs/flutter-apk/app-release.apk \
+            build/app/outputs/bundle/release/app-release.aab \
             --title "Solorise Flutter ${{ github.run_number }}" \
             --notes "Built from ${{ github.sha }}" \
             --prerelease
