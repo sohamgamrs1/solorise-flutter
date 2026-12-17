@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'onboarding_screen.dart';
+import 'intro_slides.dart';
 import '../theme/app_theme.dart';
 import '../widgets/mark.dart';
 
@@ -34,7 +34,26 @@ class _LandingScreenState extends State<LandingScreen> with SingleTickerProvider
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.canvas,
-      body: SafeArea(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset('assets/onboarding/slide-1.webp', fit: BoxFit.cover),
+          // the picture fades into the page instead of ending on a hard line
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  AppColors.canvas.withValues(alpha: 0.30),
+                  AppColors.canvas.withValues(alpha: 0.72),
+                  AppColors.canvas,
+                ],
+                stops: const [0.0, 0.62, 0.94],
+              ),
+            ),
+          ),
+          SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
           child: Column(
@@ -85,7 +104,7 @@ class _LandingScreenState extends State<LandingScreen> with SingleTickerProvider
                         transitionDuration: pageDuration,
                         pageBuilder: (_, animation, __) => FadeTransition(
                           opacity: animation,
-                          child: const OnboardingScreen(),
+                          child: const IntroSlides(),
                         ),
                       ),
                     ),
@@ -121,6 +140,8 @@ class _LandingScreenState extends State<LandingScreen> with SingleTickerProvider
           ),
         ),
       ),
+    ],
+    ),
     );
   }
 

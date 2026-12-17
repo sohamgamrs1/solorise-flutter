@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/workout_data.dart';
+import '../data/store.dart';
 import '../data/workout_store.dart';
 import '../models/workout.dart';
 import '../theme/app_theme.dart';
@@ -13,6 +14,9 @@ class WorkoutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final store = StoreScope.of(context);
+    if (!store.planReady) return const _LockedWorkout();
+
     final workout = WorkoutScope.of(context);
 
     return SafeArea(
@@ -63,15 +67,42 @@ class _PlanCard extends StatelessWidget {
         onTap: onOpen,
         child: Container(
           margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: AppColors.panel2,
             borderRadius: BorderRadius.circular(22),
             border: Border.all(color: AppColors.line),
           ),
+          clipBehavior: Clip.antiAlias,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              SizedBox(
+                height: 96,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset('assets/quests/workout.webp', fit: BoxFit.cover),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.transparent,
+                            AppColors.panel2.withValues(alpha: 0.95),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
               Row(
                 children: [
                   Container(
@@ -110,6 +141,9 @@ class _PlanCard extends StatelessWidget {
                   style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.accent),
                 ),
               ],
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -126,9 +160,14 @@ class PlanDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final store = StoreScope.of(context);
+    if (!store.planReady) return const _LockedWorkout();
+
     final workout = WorkoutScope.of(context);
     final progress = workout.progress[plan.id];
     final today = _dayKey();
+    final doneDays = progress?.done ?? 0;
+    final trainedToday = progress != null && progress.lastDay == today;
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
@@ -147,7 +186,9 @@ class PlanDetailScreen extends StatelessWidget {
           ...plan.days.asMap().entries.map((entry) {
             final index = entry.key;
             final day = entry.value;
-            final locked = progress != null && progress.lastDay == today && progress.done > 0;
+            // a day opens when the one before it is done, and only one a day
+            final open = index <= doneDays;
+            final locked = !open || (trainedToday && index == doneDays);
             return _DayCard(
               index: index,
               day: day,
@@ -237,12 +278,67 @@ class _DayCard extends StatelessWidget {
                 ),
                 onPressed: onStart,
                 child: Text(
-                  locked ? 'Done for today' : 'Start',
+                  locked
+                      ? (open ? 'Done for today' : 'Finish day ${index} first')
+                      : 'Start',
                   style: AppType.body.copyWith(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                     color: locked ? AppColors.inkFaint : Colors.white,
                   ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+/// Until a plan exists there is nothing to train, and the page says so.
+class _LockedWorkout extends StatelessWidget {
+  const _LockedWorkout();
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.lock_outline_rounded, size: 36, color: AppColors.accent),
+            const SizedBox(height: 16),
+            Text(
+              'Build your plan first',
+              textAlign: TextAlign.center,
+              style: AppType.display.copyWith(fontSize: 26),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Answer three questions in Plan. The days open here once the plan exists.',
+              textAlign: TextAlign.center,
+              style: AppType.body.copyWith(fontSize: 13, color: AppColors.inkSoft),
+            ),
+            const SizedBox(height: 20),
+            Container(
+              width: double.infinity,
+              height: 50,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppColors.accent.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(25),
+                border: Border.all(color: AppColors.accent),
+              ),
+              child: Text(
+                'Open Plan from the bar below',
+                style: AppType.body.copyWith(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.accent,
                 ),
               ),
             ),

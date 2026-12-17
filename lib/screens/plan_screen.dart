@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/kitchen_store.dart';
 import '../models/food.dart';
 import '../theme/app_theme.dart';
+import 'plan_questions.dart';
 import 'scan_screen.dart';
 import '../widgets/section_label.dart';
 
@@ -18,7 +19,19 @@ class _PlanScreenState extends State<PlanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final store = StoreScope.of(context);
     final kitchen = KitchenScope.of(context);
+
+    // the plan is built once, from three answers
+    if (!store.planReady) {
+      return SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 130),
+          child: PlanQuestions(onDone: () => setState(() {})),
+        ),
+      );
+    }
     final totals = kitchen.totals;
     const target = 2470;
     final percent = ((totals.kcal / target) * 100).clamp(0, 100).toDouble();
