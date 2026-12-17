@@ -14,12 +14,14 @@ class QuestRow extends StatelessWidget {
     required this.onToggle,
     required this.onRemove,
     this.onEdit,
+    this.showImage = false,
   });
 
   final Quest quest;
   final VoidCallback onToggle;
   final VoidCallback onRemove;
   final VoidCallback? onEdit;
+  final bool showImage;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +61,7 @@ class QuestRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            if (quest.image != null && quest.image!.isNotEmpty) ...[
+            if (showImage && quest.image != null && quest.image!.isNotEmpty) ...[
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: SizedBox(

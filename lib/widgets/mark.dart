@@ -16,20 +16,17 @@ class SoloriseMark extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: filled ? AppColors.pine : Colors.transparent,
+        color: filled ? Colors.white : Colors.transparent,
         borderRadius: BorderRadius.circular(size * 0.30),
-        border: filled ? null : Border.all(color: AppColors.ink, width: size * 0.07),
+        border: Border.all(
+          color: filled ? AppColors.accent.withValues(alpha: 0.35) : AppColors.ink,
+          width: size * 0.06,
+        ),
       ),
       alignment: Alignment.center,
-      child: Text(
-        'S',
-        style: AppTheme.build().textTheme.titleMedium?.copyWith(
-              fontFamily: 'Montserrat',
-              fontWeight: FontWeight.w600,
-              fontSize: size * 0.56,
-              height: 1,
-              color: filled ? Colors.white : AppColors.ink,
-            ),
+      child: Padding(
+        padding: EdgeInsets.all(size * 0.12),
+        child: Image.asset('assets/icon/mark.png', fit: BoxFit.contain),
       ),
     );
   }
