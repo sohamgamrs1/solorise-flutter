@@ -38,6 +38,20 @@ jobs:
           fi
           ls -la android/app | head -8
 
+      - name: Steady the gradle downloads
+        run: |
+          # Maven Central answers 429 under load; ask gradle to wait and retry
+          # instead of failing the build, and keep the cache between runs
+          cat >> android/gradle.properties <<'PROPS'
+
+          org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G
+          org.gradle.parallel=true
+          org.gradle.caching=true
+          org.gradle.internal.repository.max.retries=8
+          org.gradle.internal.repository.initial.backoff=1000
+          PROPS
+          tail -8 android/gradle.properties
+
       - name: Relax release lint
         run: |
           # image_picker_android's lint crashes on this JDK ("List.removeLast()"),
