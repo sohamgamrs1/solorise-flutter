@@ -18,28 +18,28 @@ class _IntroSlidesState extends State<IntroSlides> {
   static const _slides = <({String image, String title, String line})>[
     (
       image: 'assets/onboarding/slide-1.webp',
+      title: 'Lost potential',
+      line: 'Your ideal physique and confidence wait behind inaction.',
+    ),
+    (
+      image: 'assets/onboarding/slide-2.webp',
       title: 'Mental decline',
       line: 'Low mood and anxiety grow in physical stagnation.',
     ),
     (
-      image: 'assets/onboarding/slide-2.webp',
+      image: 'assets/onboarding/slide-3.webp',
       title: 'Heart health risk',
       line: 'Cardiovascular disease builds quietly in a still body.',
     ),
     (
-      image: 'assets/onboarding/slide-3.webp',
-      title: 'Sleep breaks first',
-      line: 'The body keeps score of every short night.',
+      image: 'assets/onboarding/slide-5.webp',
+      title: 'Chronic fatigue',
+      line: 'Untapped energy fades a little with every inactive day.',
     ),
     (
       image: 'assets/onboarding/slide-4.webp',
-      title: 'Discipline is a muscle',
-      line: 'Small kept promises are what make it stronger.',
-    ),
-    (
-      image: 'assets/onboarding/slide-5.webp',
-      title: 'One month',
-      line: 'Thirty days of kept quests, and the record shows it.',
+      title: 'Time to change',
+      line: 'Every journey begins with one step. Take yours now.',
     ),
   ];
 
@@ -155,7 +155,7 @@ class _IntroSlidesState extends State<IntroSlides> {
                       ),
                       onPressed: _next,
                       child: Text(
-                        _page == _slides.length - 1 ? 'Begin' : 'Next',
+                        _page == _slides.length - 1 ? 'Get started' : 'Next',
                         style: AppType.body.copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
