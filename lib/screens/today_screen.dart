@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/store.dart';
 import '../theme/app_theme.dart';
+import '../widgets/mark.dart';
 import '../widgets/quest_row.dart';
 import 'coach_screen.dart';
 import 'settings_screen.dart';
@@ -55,18 +56,7 @@ class _TodayScreenState extends State<TodayScreen> {
   Widget _header(Store store) {
     return Row(
       children: [
-        Container(
-          width: 24,
-          height: 24,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(7),
-            border: Border.all(color: AppColors.ink, width: 1.8),
-          ),
-          alignment: Alignment.center,
-          child: Text('S', style: AppType.display.copyWith(fontSize: 14, height: 1)),
-        ),
-        const SizedBox(width: 9),
-        Text('SOLORISE', style: AppType.wordmark.copyWith(fontSize: 12)),
+        const SoloriseWordmark(),
         const Spacer(),
         IconButton(
           onPressed: () => Navigator.of(context).push(

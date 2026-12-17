@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'onboarding_screen.dart';
 import '../theme/app_theme.dart';
+import '../widgets/mark.dart';
 
 /// The first screen: one promise, one button. Everything fades up on its own
 /// beat, once, and never again while the app is open.
@@ -141,32 +142,9 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const _Sigil(),
-        const SizedBox(width: 10),
-        Text('SOLORISE', style: AppType.wordmark.copyWith(fontSize: 15)),
+        const SoloriseWordmark(markSize: 26, fontSize: 15),
       ],
     );
   }
 }
 
-/// The mark: an S in a rounded square, drawn, not an image.
-class _Sigil extends StatelessWidget {
-  const _Sigil();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 26,
-      height: 26,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.ink, width: 1.8),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        'S',
-        style: AppType.display.copyWith(fontSize: 15, height: 1, color: AppColors.ink),
-      ),
-    );
-  }
-}
