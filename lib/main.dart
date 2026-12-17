@@ -57,31 +57,28 @@ class SoloriseApp extends StatelessWidget {
       child: ListenableBuilder(
         listenable: themes,
         builder: (context, _) => StoreScope(
-      store: store,
-      child: WorkoutScope(
-        store: workout,
-        child: KitchenScope(
-          store: kitchen,
-          child: SettingsScope(
-            store: settings,
-            child: MaterialApp(
-        title: 'Solorise',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.build(),
-        // the first screen depends on whether a name already exists
-        home: store.ready ? const HomeShell() : const LandingScreen(),
-        builder: (context, child) {
-          // one text scale for the whole app: layout stays as designed
-          return MediaQuery.withClampedTextScaling(
-            minScaleFactor: 0.9,
-            maxScaleFactor: 1.15,
-            child: child ?? const SizedBox.shrink(),
-              );
-            },
+          store: store,
+          child: WorkoutScope(
+            store: workout,
+            child: KitchenScope(
+              store: kitchen,
+              child: SettingsScope(
+                store: settings,
+                child: MaterialApp(
+                  title: 'Solorise',
+                  debugShowCheckedModeBanner: false,
+                  theme: AppTheme.build(),
+                  home: store.ready ? const HomeShell() : const LandingScreen(),
+                  builder: (context, child) => MediaQuery.withClampedTextScaling(
+                    minScaleFactor: 0.9,
+                    maxScaleFactor: 1.15,
+                    child: child ?? const SizedBox.shrink(),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
-      ),
       ),
     );
   }
