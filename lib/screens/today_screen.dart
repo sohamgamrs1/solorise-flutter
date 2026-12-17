@@ -527,152 +527,21 @@ class _TodayScreenState extends State<TodayScreen> {
     }
   }
 
-  Future<void> _editQuest(Store store, Quest quest) async {
-    final title = TextEditingController(text: quest.title);
-    final target = TextEditingController(text: '${quest.target}');
-    var difficulty = quest.difficulty;
-    var picture = quest.image;
-
-    final saved = await showModalBottomSheet<bool>(
+  Future<void> _rename(Store store) async {
+    final controller = TextEditingController(text: store.name);
+    final value = await showDialog<String>(
       context: context,
-      backgroundColor: AppColors.canvas,
-      isScrollControlled: true,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setSheet) => Padding(
-          padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 24),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Edit the quest', style: AppType.display.copyWith(fontSize: 22)),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: title,
-                  style: AppType.body.copyWith(fontSize: 16),
-                  decoration: InputDecoration(
-                    labelText: 'Name',
-                    filled: true,
-                    fillColor: AppColors.panel2,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: target,
-                  keyboardType: TextInputType.number,
-                  style: AppType.body.copyWith(fontSize: 16),
-                  decoration: InputDecoration(
-                    labelText: 'Target',
-                    filled: true,
-                    fillColor: AppColors.panel2,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () async {
-                        final picked = await ImagePicker().pickImage(
-                          source: ImageSource.gallery,
-                          maxWidth: 900,
-                          imageQuality: 70,
-                        );
-                        if (picked != null) setSheet(() => picture = picked.path);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: AppColors.line),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.image_outlined, size: 15, color: AppColors.inkSoft),
-                            const SizedBox(width: 6),
-                            Text('Picture', style: AppType.body.copyWith(fontSize: 12)),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    if (picture != null)
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: SizedBox(
-                          width: 34,
-                          height: 34,
-                          child: picture!.startsWith('assets/')
-                              ? Image.asset(picture!, fit: BoxFit.cover)
-                              : Image.file(File(picture!), fit: BoxFit.cover),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Text('Rank', style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkFaint)),
-                const SizedBox(height: 8),
-                Row(
-                  children: ['E', 'D', 'C', 'B', 'A', 'S'].map((rank) {
-                    final active = difficulty == rank;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: GestureDetector(
-                        onTap: () => setSheet(() => difficulty = rank),
-                        child: Container(
-                          width: 40,
-                          height: 40,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: active ? AppColors.accent : Colors.transparent,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: active ? AppColors.accent : AppColors.line),
-                          ),
-                          child: Text(
-                            rank,
-                            style: AppType.display.copyWith(
-                              fontSize: 14,
-                              color: active ? Colors.white : AppColors.inkSoft,
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 18),
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.accent,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-                    ),
-                    onPressed: () => Navigator.pop(context, true),
-                    child: Text(
-                      'Save',
-                      style: AppType.body.copyWith(fontWeight: FontWeight.w600, color: Colors.white),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.canvas,
+        title: Text('Your name', style: AppType.display.copyWith(fontSize: 20)),
+        content: TextField(controller: controller, style: AppType.body),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context, controller.text), child: const Text('Save')),
+        ],
       ),
     );
-
-    if (saved == true) {
-      await store.updateQuest(
-        quest.id,
-        title: title.text,
-        difficulty: difficulty,
-        target: int.tryParse(target.text) ?? quest.target,
-        image: picture,
-      );
-    }
+    if (value != null) await store.saveName(value);
   }
 
 

@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -29,8 +31,27 @@ class _ShareScreenState extends State<ShareScreen> {
   bool _busy = false;
   String? _note;
 
+  Timer? _autoScroll;
+
+  @override
+  void initState() {
+    super.initState();
+    _autoScroll = Timer.periodic(const Duration(milliseconds: 3200), (_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final index = ShareVariant.values.indexOf(_variant);
+      final next = ShareVariant.values[(index + 1) % ShareVariant.values.length];
+      setState(() => _variant = next);
+      _scroll.animateTo(
+        (index + 1) * 92.0,
+        duration: const Duration(milliseconds: 420),
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
+
   @override
   void dispose() {
+    _autoScroll?.cancel();
     _scroll.dispose();
     super.dispose();
   }
@@ -70,7 +91,9 @@ class _ShareScreenState extends State<ShareScreen> {
         await Share.shareXFiles([XFile(file.path)], text: 'Solorise');
         if (mounted) setState(() => _note = 'Shared');
       } else {
-        if (mounted) setState(() => _note = 'Saved to ${file.path.split('/').last}');
+        // into the gallery, where the phone can find it again
+        await Gal.putImage(file.path, album: 'Solorise');
+        if (mounted) setState(() => _note = 'Saved to your gallery');
       }
     } catch (error) {
       if (mounted) setState(() => _note = 'Could not save: $error');

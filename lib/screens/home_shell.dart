@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import '../widgets/pine_bar.dart';
+import '../widgets/side_menu.dart';
 import 'gates_screen.dart';
 import 'plan_screen.dart';
 import 'scan_screen.dart';
@@ -36,6 +37,7 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.canvas,
+      drawer: SideMenu(onPick: (index) => setState(() => _index = index)),
       body: IndexedStack(
         index: _index,
         children: const [

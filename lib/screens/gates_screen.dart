@@ -1,11 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../data/store.dart';
 import '../models/gate.dart';
 import '../theme/app_theme.dart';
 import '../widgets/section_label.dart';
 
-/// The roads: each one a run of days with a boss at the end.
+/// The roads: each one a run of days, with its own picture and its own quests.
 class GatesScreen extends StatelessWidget {
   const GatesScreen({super.key});
 
@@ -19,22 +22,23 @@ class GatesScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 130),
         children: [
           const SectionLabel('Gates'),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Text('A road of days,\nthen a boss.', style: AppType.display.copyWith(fontSize: 32, height: 1.08)),
           const SizedBox(height: 10),
           Text(
-            'Every gate is a run of days you keep. Miss one and it resets — that is the point.',
+            'Every gate is a run of days you keep, and the quests that carry it. '
+            'Miss one and it resets — that is the point.',
             style: AppType.body.copyWith(fontSize: 13.5, height: 1.5, color: AppColors.inkSoft),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           GestureDetector(
             onTap: () => _forge(context, store),
             child: Container(
-              height: 54,
+              height: 52,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: AppColors.accent,
-                borderRadius: BorderRadius.circular(27),
+                borderRadius: BorderRadius.circular(26),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -53,139 +57,264 @@ class GatesScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 20),
-          if (store.gatesList.isEmpty)
-            _empty()
-          else
-            ...store.gatesList.map((gate) => _GateCard(
-                  key: ValueKey(gate.id),
-                  gate: gate,
-                  onTick: () => store.tickGate(gate.id),
-                  onRemove: () => store.removeGate(gate.id),
-                )),
+          const SizedBox(height: 18),
+          ...store.gatesList.map((gate) => _GateCard(
+                key: ValueKey(gate.id),
+                gate: gate,
+                onTick: () => store.tickGate(gate.id),
+                onRemove: () => store.removeGate(gate.id),
+                onAddQuests: () => _pushQuests(store, gate),
+              )),
         ],
       ),
     );
   }
 
-  Widget _empty() {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.line),
-      ),
-      child: Column(
-        children: [
-          const Icon(Icons.route_rounded, size: 28, color: AppColors.inkFaint),
-          const SizedBox(height: 12),
-          Text('No gates yet', style: AppType.title.copyWith(fontSize: 15)),
-          const SizedBox(height: 6),
-          Text(
-            'Forge one: a name, a number of days, and a boss at the end.',
-            textAlign: TextAlign.center,
-            style: AppType.body.copyWith(fontSize: 12.5, color: AppColors.inkSoft),
-          ),
-        ],
-      ),
-    );
+  Future<void> _pushQuests(Store store, Gate gate) async {
+    if (gate.tasks.isEmpty) return;
+    for (final task in gate.tasks) {
+      await store.addQuest(task, gate.rank, 1);
+    }
+    if (store.quests.isEmpty) return;
   }
 
   Future<void> _forge(BuildContext context, Store store) async {
-    final controller = TextEditingController();
+    final title = TextEditingController();
+    final line = TextEditingController();
+    final task = TextEditingController();
+    final tasks = <String>[];
     var days = 21;
+    var rank = 'D';
+    String? image;
 
-    final result = await showModalBottomSheet<({String title, int days})>(
+    final saved = await showModalBottomSheet<bool>(
       context: context,
       backgroundColor: AppColors.canvas,
       isScrollControlled: true,
       builder: (context) => StatefulBuilder(
-        builder: (context, setState) => Padding(
-          padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Forge a gate', style: AppType.display.copyWith(fontSize: 24)),
-              const SizedBox(height: 14),
-              TextField(
-                controller: controller,
-                autofocus: true,
-                style: AppType.body.copyWith(fontSize: 16),
-                decoration: InputDecoration(
-                  hintText: 'Name — e.g. No sugar',
-                  hintStyle: AppType.body.copyWith(color: AppColors.inkFaint),
-                  filled: true,
-                  fillColor: AppColors.panel2,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppColors.line),
-                  ),
+        builder: (context, setSheet) => Padding(
+          padding: EdgeInsets.fromLTRB(20, 18, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Forge a gate', style: AppType.display.copyWith(fontSize: 24)),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: title,
+                  autofocus: true,
+                  style: AppType.body.copyWith(fontSize: 15),
+                  decoration: _field('Name — e.g. No sugar'),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Text('Days', style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkFaint)),
-              const SizedBox(height: 8),
-              Row(
-                children: [7, 14, 21, 30].map((value) {
-                  final active = days == value;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: GestureDetector(
-                      onTap: () => setState(() => days = value),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: line,
+                  style: AppType.body.copyWith(fontSize: 13.5),
+                  maxLines: 2,
+                  decoration: _field('What is this road about?'),
+                ),
+                const SizedBox(height: 14),
+                Text('Days', style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkFaint)),
+                const SizedBox(height: 8),
+                Row(
+                  children: [7, 14, 21, 30].map((value) {
+                    final active = days == value;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: GestureDetector(
+                        onTap: () => setSheet(() => days = value),
+                        child: _chip('$value', active),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 14),
+                Text('Rank', style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkFaint)),
+                const SizedBox(height: 8),
+                Row(
+                  children: ['E', 'D', 'C', 'B', 'A'].map((value) {
+                    final active = rank == value;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: GestureDetector(
+                        onTap: () => setSheet(() => rank = value),
+                        child: _chip(value, active),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () async {
+                        final picked = await ImagePicker().pickImage(
+                          source: ImageSource.gallery,
+                          maxWidth: 900,
+                          imageQuality: 70,
+                        );
+                        if (picked != null) setSheet(() => image = picked.path);
+                      },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                         decoration: BoxDecoration(
-                          color: active ? AppColors.accent.withValues(alpha: 0.12) : Colors.transparent,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: active ? AppColors.accent : AppColors.line),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColors.line),
                         ),
-                        child: Text(
-                          '$value',
-                          style: AppType.body.copyWith(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: active ? AppColors.accent : AppColors.inkSoft,
-                          ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.image_outlined, size: 15, color: AppColors.inkSoft),
+                            const SizedBox(width: 6),
+                            Text('Background', style: AppType.body.copyWith(fontSize: 12)),
+                          ],
                         ),
                       ),
                     ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.accent,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-                  ),
-                  onPressed: () => Navigator.pop(context, (title: controller.text, days: days)),
-                  child: Text(
-                    'Forge',
-                    style: AppType.body.copyWith(fontWeight: FontWeight.w600, color: Colors.white),
+                    const SizedBox(width: 10),
+                    if (image != null)
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: SizedBox(
+                          width: 34,
+                          height: 34,
+                          child: Image.file(File(image!), fit: BoxFit.cover),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Text('Quests for this gate', style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkFaint)),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: task,
+                        style: AppType.body.copyWith(fontSize: 13.5),
+                        decoration: _field('One line — e.g. No sugar in tea'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    GestureDetector(
+                      onTap: () {
+                        final text = task.text.trim();
+                        if (text.isEmpty) return;
+                        setSheet(() {
+                          tasks.add(text);
+                          task.clear();
+                        });
+                      },
+                      child: Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: AppColors.accent.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.accent),
+                        ),
+                        child: const Icon(Icons.add_rounded, size: 18, color: AppColors.accent),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                ...tasks.asMap().entries.map((entry) => Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(entry.value, style: AppType.body.copyWith(fontSize: 12.5)),
+                          ),
+                          GestureDetector(
+                            onTap: () => setSheet(() => tasks.removeAt(entry.key)),
+                            child: const Icon(Icons.close_rounded, size: 15, color: AppColors.inkFaint),
+                          ),
+                        ],
+                      ),
+                    )),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.accent,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+                    ),
+                    onPressed: () => Navigator.pop(context, true),
+                    child: Text(
+                      'Forge and add its quests',
+                      style: AppType.body.copyWith(fontWeight: FontWeight.w600, color: Colors.white),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
 
-    if (result != null) await store.addGate(result.title, result.days);
+    if (saved == true && title.text.trim().isNotEmpty) {
+      await store.addGate(
+        title.text.trim(),
+        days,
+        line: line.text.trim(),
+        rank: rank,
+        image: image,
+        tasks: tasks,
+      );
+    }
   }
+
+  InputDecoration _field(String hint) => InputDecoration(
+        hintText: hint,
+        hintStyle: AppType.body.copyWith(fontSize: 12.5, color: AppColors.inkFaint),
+        filled: true,
+        fillColor: AppColors.panel2,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.line),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.line),
+        ),
+      );
+
+  Widget _chip(String label, bool active) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: active ? AppColors.accent.withValues(alpha: 0.12) : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: active ? AppColors.accent : AppColors.line),
+        ),
+        child: Text(
+          label,
+          style: AppType.body.copyWith(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: active ? AppColors.accent : AppColors.inkSoft,
+          ),
+        ),
+      );
 }
 
-/// One gate, with its ring and its one button.
 class _GateCard extends StatelessWidget {
-  const _GateCard({super.key, required this.gate, required this.onTick, required this.onRemove});
+  const _GateCard({
+    super.key,
+    required this.gate,
+    required this.onTick,
+    required this.onRemove,
+    required this.onAddQuests,
+  });
 
   final Gate gate;
   final VoidCallback onTick;
   final VoidCallback onRemove;
+  final VoidCallback onAddQuests;
 
   @override
   Widget build(BuildContext context) {
@@ -195,85 +324,141 @@ class _GateCard extends StatelessWidget {
     return RepaintBoundary(
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: closed ? AppColors.panel3 : AppColors.panel2,
           borderRadius: BorderRadius.circular(22),
           border: Border.all(color: ready ? AppColors.accent : AppColors.line),
         ),
-        child: Row(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              width: 54,
-              height: 54,
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: gate.progress),
-                duration: const Duration(milliseconds: 420),
-                curve: Curves.easeOutCubic,
-                builder: (context, value, _) => Stack(
-                  alignment: Alignment.center,
+            if (gate.image != null)
+              SizedBox(
+                height: 110,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    CircularProgressIndicator(
-                      value: value,
-                      strokeWidth: 4,
-                      backgroundColor: AppColors.panel3,
-                      valueColor: AlwaysStoppedAnimation(
-                        closed ? AppColors.ok : AppColors.accent,
+                    gate.image!.startsWith('assets/')
+                        ? Image.asset(gate.image!, fit: BoxFit.cover)
+                        : Image.file(File(gate.image!), fit: BoxFit.cover),
+                    Container(color: Colors.black.withValues(alpha: 0.22)),
+                    Positioned(
+                      left: 14,
+                      bottom: 10,
+                      child: Text(
+                        gate.title,
+                        style: AppType.display.copyWith(fontSize: 20, color: Colors.white),
                       ),
                     ),
-                    Text(
-                      '${gate.done}',
-                      style: AppType.display.copyWith(fontSize: 16),
+                    Positioned(
+                      right: 12,
+                      top: 10,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.4),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          gate.rank,
+                          style: AppType.display.copyWith(fontSize: 12, color: Colors.white),
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
+            Padding(
+              padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    gate.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppType.title.copyWith(fontSize: 15),
+                  if (gate.image == null)
+                    Text(gate.title, style: AppType.title.copyWith(fontSize: 16)),
+                  if (gate.line.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      gate.line,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppType.body.copyWith(fontSize: 11.5, color: AppColors.inkSoft),
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween(begin: 0, end: gate.progress),
+                            duration: const Duration(milliseconds: 420),
+                            curve: Curves.easeOutCubic,
+                            builder: (context, value, _) => LinearProgressIndicator(
+                              value: value,
+                              minHeight: 6,
+                              backgroundColor: AppColors.panel3,
+                              valueColor: AlwaysStoppedAnimation(
+                                closed ? AppColors.ok : AppColors.accent,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        '${gate.done}/${gate.days}',
+                        style: AppType.small.copyWith(fontSize: 11, color: AppColors.inkSoft),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    closed
-                        ? 'Closed · ${gate.days} days kept'
-                        : ready
-                            ? 'The boss is open'
-                            : '${gate.done} of ${gate.days} days',
-                    style: AppType.small.copyWith(fontSize: 11, color: AppColors.inkSoft),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      if (gate.tasks.isNotEmpty)
+                        GestureDetector(
+                          onTap: onAddQuests,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: AppColors.line),
+                            ),
+                            child: Text(
+                              'Add ${gate.tasks.length} quests',
+                              style: AppType.body.copyWith(fontSize: 11, color: AppColors.inkSoft),
+                            ),
+                          ),
+                        ),
+                      const Spacer(),
+                      if (!closed)
+                        GestureDetector(
+                          onTap: onTick,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                            decoration: BoxDecoration(
+                              color: ready ? AppColors.accent : Colors.transparent,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: ready ? AppColors.accent : AppColors.lineStrong),
+                            ),
+                            child: Icon(
+                              ready ? Icons.local_fire_department_rounded : Icons.check_rounded,
+                              size: 16,
+                              color: ready ? Colors.white : AppColors.inkSoft,
+                            ),
+                          ),
+                        ),
+                      GestureDetector(
+                        onTap: onRemove,
+                        child: const Padding(
+                          padding: EdgeInsets.only(left: 10),
+                          child: Icon(Icons.delete_outline_rounded, size: 17, color: AppColors.inkFaint),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
-              ),
-            ),
-            if (!closed)
-              GestureDetector(
-                onTap: onTick,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: ready ? AppColors.accent : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: ready ? AppColors.accent : AppColors.lineStrong),
-                  ),
-                  child: Icon(
-                    ready ? Icons.local_fire_department_rounded : Icons.check_rounded,
-                    size: 16,
-                    color: ready ? Colors.white : AppColors.inkSoft,
-                  ),
-                ),
-              ),
-            GestureDetector(
-              onTap: onRemove,
-              child: const Padding(
-                padding: EdgeInsets.only(left: 10),
-                child: Icon(Icons.delete_outline_rounded, size: 17, color: AppColors.inkFaint),
               ),
             ),
           ],
