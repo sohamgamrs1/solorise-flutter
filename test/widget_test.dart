@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:solorise/data/kitchen_store.dart';
 import 'package:solorise/data/settings_store.dart';
+import 'package:solorise/data/theme_store.dart';
 import 'package:solorise/data/store.dart';
 import 'package:solorise/data/workout_store.dart';
 import 'package:solorise/main.dart';
@@ -18,7 +19,8 @@ void main() {
     final workout = await WorkoutStore.open();
     final kitchen = await KitchenStore.open();
     final settings = await SettingsStore.open();
-    await tester.pumpWidget(SoloriseApp(store: store, workout: workout, kitchen: kitchen, settings: settings));
+    final themes = await ThemeStore.open();
+    await tester.pumpWidget(SoloriseApp(store: store, workout: workout, kitchen: kitchen, settings: settings, themes: themes));
     await tester.pumpAndSettle();
 
     expect(find.text('Rise quietly.\nLevel up daily.'), findsOneWidget);
@@ -31,7 +33,8 @@ void main() {
     final workout = await WorkoutStore.open();
     final kitchen = await KitchenStore.open();
     final settings = await SettingsStore.open();
-    await tester.pumpWidget(SoloriseApp(store: store, workout: workout, kitchen: kitchen, settings: settings));
+    final themes = await ThemeStore.open();
+    await tester.pumpWidget(SoloriseApp(store: store, workout: workout, kitchen: kitchen, settings: settings, themes: themes));
     await tester.pumpAndSettle();
 
     expect(find.text('DAILY QUESTS'), findsOneWidget);
