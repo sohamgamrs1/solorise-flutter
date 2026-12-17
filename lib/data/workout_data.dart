@@ -7,6 +7,7 @@ const plans = <Plan>[
     name: 'Easy Starter',
     rank: 'E',
     line: 'Three days a week. Twenty minutes. No equipment.',
+    image: 'assets/plans/abs-beginner.webp',
     days: [
       PlanDay(title: 'Full body, first steps', moves: [
         Move(name: 'March in place', reps: '40 sec', seconds: 40, rest: 20),
@@ -34,6 +35,7 @@ const plans = <Plan>[
     name: 'Build Muscle',
     rank: 'C',
     line: 'Four days. Push, pull, legs, repeat. A backpack is enough.',
+    image: 'assets/plans/shoulder-back.webp',
     days: [
       PlanDay(title: 'Push', moves: [
         Move(name: 'Push-up', reps: '12', seconds: 45, rest: 25),
@@ -65,6 +67,7 @@ const plans = <Plan>[
     name: 'Hard Beast',
     rank: 'A',
     line: 'Six days. Short rests. You will not enjoy day four.',
+    image: 'assets/plans/hiit-burner.webp',
     days: [
       PlanDay(title: 'Full body, heavy', moves: [
         Move(name: 'Jump squat', reps: '15', seconds: 45, rest: 15),
@@ -88,3 +91,20 @@ const plans = <Plan>[
 ];
 
 Plan planById(String id) => plans.firstWhere((plan) => plan.id == id, orElse: () => plans.first);
+
+
+/// A cover for a day card: the plan's own picture first, then the set.
+const _dayCovers = <String>[
+  'assets/plans/abs-advanced.webp',
+  'assets/plans/chest-advanced.webp',
+  'assets/plans/leg-advanced.webp',
+  'assets/plans/booty-shaping.webp',
+  'assets/plans/dumbbell-back.webp',
+  'assets/plans/bodyweight-burner.webp',
+  'assets/plans/mobility-neck.webp',
+];
+
+String dayCover(Plan plan, int index) {
+  if (index == 0 && plan.image != null) return plan.image!;
+  return _dayCovers[(index + plan.id.length) % _dayCovers.length];
+}
