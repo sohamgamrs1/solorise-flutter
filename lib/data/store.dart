@@ -138,6 +138,26 @@ class Store extends ChangeNotifier {
     await _persist();
   }
 
+  Future<void> updateQuest(
+    String id, {
+    String? title,
+    String? difficulty,
+    int? target,
+  }) async {
+    quests = quests.map((quest) {
+      if (quest.id != id) return quest;
+      return Quest(
+        id: quest.id,
+        title: title?.trim().isNotEmpty == true ? title!.trim() : quest.title,
+        difficulty: difficulty ?? quest.difficulty,
+        target: target ?? quest.target,
+        cleared: quest.cleared,
+      );
+    }).toList(growable: false);
+    notifyListeners();
+    await _persist();
+  }
+
   Future<void> removeQuest(String id) async {
     quests = quests.where((quest) => quest.id != id).toList(growable: false);
     notifyListeners();
