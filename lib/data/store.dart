@@ -28,6 +28,7 @@ class Store extends ChangeNotifier {
   String experience = 'Beginner';
   int daysPerWeek = 3;
   String focus = 'Full body';
+  bool planReady = false;
   int level = 1;
   int xp = 0;
   int streak = 0;
@@ -59,6 +60,7 @@ class Store extends ChangeNotifier {
     experience = _prefs.getString('solorise-experience') ?? 'Beginner';
     daysPerWeek = _prefs.getInt('solorise-days') ?? 3;
     focus = _prefs.getString('solorise-focus') ?? 'Full body';
+    planReady = _prefs.getBool('solorise-plan-ready') ?? false;
 
     final rawQuests = _prefs.getString(_keyQuests);
     if (rawQuests == null || rawQuests.isEmpty) {
@@ -133,6 +135,22 @@ class Store extends ChangeNotifier {
     await _prefs.setString('solorise-experience', experience);
     await _prefs.setInt('solorise-days', daysPerWeek);
     await _prefs.setString('solorise-focus', focus);
+  }
+
+  Future<void> makePlan({
+    required String experience,
+    required int daysPerWeek,
+    required String focus,
+  }) async {
+    this.experience = experience;
+    this.daysPerWeek = daysPerWeek;
+    this.focus = focus;
+    planReady = true;
+    notifyListeners();
+    await _prefs.setString('solorise-experience', experience);
+    await _prefs.setInt('solorise-days', daysPerWeek);
+    await _prefs.setString('solorise-focus', focus);
+    await _prefs.setBool('solorise-plan-ready', true);
   }
 
   Future<void> saveAvatar(String value) async {
