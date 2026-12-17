@@ -35,6 +35,7 @@ class Plan {
     required this.rank,
     required this.days,
     required this.line,
+    this.image,
   });
 
   final String id;
@@ -42,6 +43,9 @@ class Plan {
   final String rank;
   final List<PlanDay> days;
   final String line;
+
+  /// The cover that sits on the plan card.
+  final String? image;
 }
 
 /// What has been finished, by plan.
