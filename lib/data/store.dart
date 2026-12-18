@@ -218,7 +218,13 @@ class Store extends ChangeNotifier {
     await _persist();
   }
 
-  Future<void> addQuest(String title, String difficulty, int target) async {
+  Future<void> addQuest(
+    String title,
+    String difficulty,
+    int target, {
+    String description = '',
+    String category = 'Mind',
+  }) async {
     final trimmed = title.trim();
     if (trimmed.isEmpty) return;
     quests = [
@@ -226,6 +232,8 @@ class Store extends ChangeNotifier {
       Quest(
         id: 'q-${DateTime.now().microsecondsSinceEpoch}',
         title: trimmed,
+        description: description,
+        category: category,
         difficulty: difficulty,
         target: target,
       ),
