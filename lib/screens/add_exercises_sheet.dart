@@ -1,57 +1,43 @@
 import 'package:flutter/material.dart';
 
-import '../data/move_art.dart';
-import '../data/workout_data.dart';
+import '../data/workout_library.dart';
 import '../theme/app_theme.dart';
 
-/// The library: every movement the plans use, with its picture and its time.
+/// The library: every movement the app ships with, with its own picture.
 Future<void> showAddExercises(BuildContext context) async {
-  final seen = <String>{};
-  final library = <({String name, String detail})>[];
-  for (final plan in plans) {
-    for (final day in plan.days) {
-      for (final move in day.moves) {
-        if (seen.add(move.name)) {
-          library.add((name: move.name, detail: move.reps));
-        }
-      }
-    }
-  }
-  library.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-
   await showModalBottomSheet<void>(
     context: context,
     backgroundColor: AppColors.canvas,
     isScrollControlled: true,
-    builder: (context) => _AddExercises(library: library),
+    builder: (context) => const _AddExercises(),
   );
 }
 
 class _AddExercises extends StatefulWidget {
-  const _AddExercises({required this.library});
-
-  final List<({String name, String detail})> library;
+  const _AddExercises();
 
   @override
   State<_AddExercises> createState() => _AddExercisesState();
 }
 
 class _AddExercisesState extends State<_AddExercises> {
+  String _area = 'All';
   String _query = '';
   final _picked = <String>{};
 
   @override
   Widget build(BuildContext context) {
-    final shown = widget.library
+    final shown = workoutLibrary
+        .where((item) => _area == 'All' || item.area == _area)
         .where((item) => _query.isEmpty || item.name.toLowerCase().contains(_query.toLowerCase()))
         .toList(growable: false);
 
     return DraggableScrollableSheet(
       expand: false,
-      initialChildSize: 0.86,
-      maxChildSize: 0.94,
+      initialChildSize: 0.88,
+      maxChildSize: 0.95,
       builder: (context, controller) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+        padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -87,11 +73,44 @@ class _AddExercisesState extends State<_AddExercises> {
               ),
             ),
             const SizedBox(height: 10),
+            SizedBox(
+              height: 32,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: workoutAreas.length + 1,
+                separatorBuilder: (_, __) => const SizedBox(width: 7),
+                itemBuilder: (context, index) {
+                  final area = index == 0 ? 'All' : workoutAreas[index - 1];
+                  final active = _area == area;
+                  return GestureDetector(
+                    onTap: () => setState(() => _area = area),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: active ? AppColors.accent : Colors.transparent,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: active ? AppColors.accent : AppColors.line),
+                      ),
+                      child: Text(
+                        area,
+                        style: AppType.body.copyWith(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: active ? Colors.white : AppColors.inkSoft,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 8),
             Text(
               '${shown.length} movements · ${_picked.length} picked',
               style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkFaint),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Expanded(
               child: ListView.builder(
                 controller: controller,
@@ -105,7 +124,7 @@ class _AddExercisesState extends State<_AddExercises> {
                     }),
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: picked ? AppColors.accent : AppColors.line),
@@ -116,9 +135,9 @@ class _AddExercisesState extends State<_AddExercises> {
                           ClipRRect(
                             borderRadius: BorderRadius.circular(10),
                             child: SizedBox(
-                              width: 46,
-                              height: 46,
-                              child: Image.asset(moveArt(item.name), fit: BoxFit.cover),
+                              width: 52,
+                              height: 52,
+                              child: Image.asset(item.image, fit: BoxFit.cover),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -129,7 +148,7 @@ class _AddExercisesState extends State<_AddExercises> {
                                 Text(item.name, style: AppType.body.copyWith(fontSize: 13.5)),
                                 const SizedBox(height: 2),
                                 Text(
-                                  item.detail,
+                                  item.area,
                                   style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkFaint),
                                 ),
                               ],
@@ -158,7 +177,7 @@ class _AddExercisesState extends State<_AddExercises> {
                 ),
                 onPressed: () => Navigator.pop(context),
                 child: Text(
-                  'Close',
+                  _picked.isEmpty ? 'Close' : 'Add ${_picked.length}',
                   style: AppType.body.copyWith(fontWeight: FontWeight.w600, color: Colors.white),
                 ),
               ),

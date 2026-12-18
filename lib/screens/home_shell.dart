@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/art_backdrop.dart';
 import '../widgets/pine_bar.dart';
 import '../widgets/side_menu.dart';
 import 'gates_screen.dart';
@@ -43,7 +44,10 @@ class _HomeShellState extends State<HomeShell> {
           // the key carries the room's name, so a theme change rebuilds every
           // screen at once instead of on the third tap
           final room = AppColors.palette.id;
-          return IndexedStack(
+          const arts = ['home', 'gate', 'focus', 'progress'];
+          return ArtBackdrop(
+            art: arts[_index % arts.length],
+            child: IndexedStack(
             index: _index,
             children: [
               TodayScreen(key: ValueKey('today-$room')),
@@ -51,6 +55,7 @@ class _HomeShellState extends State<HomeShell> {
               WorkoutScreen(key: ValueKey('workout-$room')),
               PlanScreen(key: ValueKey('plan-$room')),
             ],
+            ),
           );
         },
       ),
