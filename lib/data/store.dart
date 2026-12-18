@@ -85,10 +85,10 @@ class Store extends ChangeNotifier {
             .map((item) => Gate.fromJson(item as Map<String, dynamic>))
             .toList(growable: false);
       } catch (_) {
-        gatesList = List<Gate>.from(starterGates);
+        gatesList = const [];
       }
     } else {
-      gatesList = List<Gate>.from(starterGates);
+      gatesList = const [];
     }
 
     final rawStats = _prefs.getString(_keyStats);
