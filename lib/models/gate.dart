@@ -1,4 +1,4 @@
-/// A road of days with a boss at the end — and the quests that keep it.
+/// A dungeon: a named road of days, with a weight, a reward and its own quests.
 class Gate {
   const Gate({
     required this.id,
@@ -6,10 +6,14 @@ class Gate {
     required this.line,
     required this.days,
     required this.done,
-    this.rank = 'D',
+    this.rank = 'E',
     this.image,
     this.tasks = const [],
     this.closed = false,
+    this.category = 'Mind',
+    this.xp = 0,
+    this.benefits = const [],
+    this.accepted = false,
   });
 
   final String id;
@@ -17,15 +21,23 @@ class Gate {
   final String line;
   final int days;
   final int done;
+
+  /// The weight: E is light, S is the heaviest road.
   final String rank;
   final String? image;
   final List<String> tasks;
   final bool closed;
+  final String category;
+  final int xp;
+  final List<String> benefits;
+
+  /// Accepted roads sit under "My gates"; the rest wait in Explore.
+  final bool accepted;
 
   double get progress => days == 0 ? 0 : (done / days).clamp(0, 1);
   bool get bossOpen => done >= days;
 
-  Gate copyWith({int? done, bool? closed}) => Gate(
+  Gate copyWith({int? done, bool? closed, bool? accepted}) => Gate(
         id: id,
         title: title,
         line: line,
@@ -35,6 +47,10 @@ class Gate {
         image: image,
         tasks: tasks,
         closed: closed ?? this.closed,
+        category: category,
+        xp: xp,
+        benefits: benefits,
+        accepted: accepted ?? this.accepted,
       );
 
   Map<String, dynamic> toJson() => {
@@ -47,6 +63,10 @@ class Gate {
         'image': image,
         'tasks': tasks,
         'closed': closed,
+        'category': category,
+        'xp': xp,
+        'benefits': benefits,
+        'accepted': accepted,
       };
 
   factory Gate.fromJson(Map<String, dynamic> json) => Gate(
@@ -55,55 +75,13 @@ class Gate {
         line: json['line'] as String? ?? '',
         days: (json['days'] as num?)?.toInt() ?? 21,
         done: (json['done'] as num?)?.toInt() ?? 0,
-        rank: json['rank'] as String? ?? 'D',
+        rank: json['rank'] as String? ?? 'E',
         image: json['image'] as String?,
-        tasks: (json['tasks'] as List<dynamic>? ?? const [])
-            .map((item) => item.toString())
-            .toList(growable: false),
+        tasks: (json['tasks'] as List<dynamic>? ?? const []).map((e) => e.toString()).toList(),
         closed: json['closed'] as bool? ?? false,
+        category: json['category'] as String? ?? 'Mind',
+        xp: (json['xp'] as num?)?.toInt() ?? 0,
+        benefits: (json['benefits'] as List<dynamic>? ?? const []).map((e) => e.toString()).toList(),
+        accepted: json['accepted'] as bool? ?? false,
       );
 }
-
-/// The gates the app opens with: real roads, with their quests.
-const starterGates = <Gate>[
-  Gate(
-    id: 'g-no-sugar',
-    title: 'No sugar',
-    line: 'Twenty-one days without the sweet stuff. The boss is day twenty-one.',
-    days: 21,
-    done: 0,
-    rank: 'C',
-    image: 'assets/quests/eat-healthy.webp',
-    tasks: ['No sugar in tea', 'No dessert', 'Fruit only after dinner'],
-  ),
-  Gate(
-    id: 'g-deep-work',
-    title: 'Deep work',
-    line: 'Ninety minutes, five days a week, for two weeks.',
-    days: 14,
-    done: 0,
-    rank: 'B',
-    image: 'assets/quests/deep-work.webp',
-    tasks: ['90 minutes deep work', 'Phone in another room'],
-  ),
-  Gate(
-    id: 'g-first-light',
-    title: 'First light',
-    line: 'Up before six, seven days running.',
-    days: 7,
-    done: 0,
-    rank: 'D',
-    image: 'assets/quests/wake-up.webp',
-    tasks: ['Wake at 5:30', 'No snooze'],
-  ),
-  Gate(
-    id: 'g-quiet-mind',
-    title: 'Quiet mind',
-    line: 'Ten minutes of sitting, every day, for a month.',
-    days: 30,
-    done: 0,
-    rank: 'A',
-    image: 'assets/quests/meditation.webp',
-    tasks: ['10 minutes meditation', 'No phone for the first hour'],
-  ),
-];
