@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
-import 'onboarding_screen.dart';
+import 'notification_screen.dart';
 
 /// The five slides before the questions: why any of this matters.
 class IntroSlides extends StatefulWidget {
@@ -59,7 +59,7 @@ class _IntroSlidesState extends State<IntroSlides> {
         transitionDuration: pageDuration,
         pageBuilder: (_, animation, __) => FadeTransition(
           opacity: animation,
-          child: const OnboardingScreen(),
+          child: const NotificationScreen(),
         ),
       ),
     );

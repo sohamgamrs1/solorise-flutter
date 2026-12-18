@@ -5,8 +5,8 @@ import '../theme/app_theme.dart';
 import '../widgets/wheel.dart';
 import 'home_shell.dart';
 
-/// Eight questions, one at a time. Everything that needs a number uses the
-/// vertical wheel: scroll up and down, the middle line is the answer.
+/// Four questions, one at a time, in the reference's shape: a progress line, a
+/// bold question, and full-width answer cards with a radio circle.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -19,16 +19,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   int _step = 0;
   String _avatar = '01';
+  String _gender = 'Male';
   int _age = 21;
-  int _height = 172;
-  int _weight = 70;
-  String _experience = 'Beginner';
-  int _days = 3;
-  String _focus = 'Full body';
+  String _motivation = 'Health and energy';
 
-  static const _steps = 8;
-  static const _experiences = ['Never trained', 'Beginner', 'Intermediate', 'Advanced'];
-  static const _focuses = ['Full body', 'Upper', 'Lower', 'Core', 'Cardio'];
+  static const _steps = 5;
+  static const _genders = ['Male', 'Female', 'Other'];
+  static const _motivations = [
+    'Health and energy',
+    'Peace of mind',
+    'Achieving what I set out to do',
+    'Freedom and independence',
+    'Faith and purpose',
+    'People and belonging',
+    'Growing as a person',
+  ];
 
   @override
   void dispose() {
@@ -43,15 +48,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
     final store = StoreScope.of(context);
     await store.saveName(_name.text);
-    await store.saveAvatar(_avatar);
     await store.saveBody(
       age: _age,
-      heightCm: _height,
-      weightKg: _weight,
-      experience: _experience,
-      daysPerWeek: _days,
-      focus: _focus,
+      heightCm: store.heightCm,
+      weightKg: store.weightKg,
+      experience: store.experience,
+      daysPerWeek: store.daysPerWeek,
+      focus: store.focus,
     );
+    await store.saveAvatar(_avatar);
+    await store.saveProfileAnswers(gender: _gender, motivation: _motivation);
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       PageRouteBuilder(
@@ -76,10 +82,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: AppColors.panel2,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -92,14 +98,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const SizedBox(width: 4),
                   Expanded(
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(4),
                       child: TweenAnimationBuilder<double>(
                         tween: Tween(begin: 0, end: (_step + 1) / _steps),
                         duration: const Duration(milliseconds: 420),
                         curve: Curves.easeOutCubic,
                         builder: (context, value, _) => LinearProgressIndicator(
                           value: value,
-                          minHeight: 6,
+                          minHeight: 7,
                           backgroundColor: AppColors.panel3,
                           valueColor: AlwaysStoppedAnimation(AppColors.accent),
                         ),
@@ -108,50 +114,37 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 26),
               Expanded(
-                child: AnimatedSwitcher(
-                  duration: pageDuration,
-                  switchInCurve: pageCurve,
-                  transitionBuilder: (child, animation) => FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(
-                      position: Tween<Offset>(
-                        begin: const Offset(0, 0.06),
-                        end: Offset.zero,
-                      ).animate(animation),
-                      child: child,
-                    ),
-                  ),
-                  child: SingleChildScrollView(
-                    key: ValueKey(_step),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(_title(), style: AppType.display.copyWith(fontSize: 30, height: 1.1)),
-                        const SizedBox(height: 18),
-                        _body(),
-                      ],
-                    ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _question(),
+                        style: AppType.display.copyWith(fontSize: 28, height: 1.15),
+                      ),
+                      const SizedBox(height: 22),
+                      ..._answers(),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
-                height: 56,
+                height: 54,
                 child: FilledButton(
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.accent,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+                    backgroundColor: AppColors.accent.withValues(alpha: 0.35),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
                   onPressed: _next,
                   child: Text(
-                    _step == _steps - 1 ? 'Enter Solorise' : 'Continue',
-                    style: AppType.body.copyWith(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                    'Continue',
+                    style: AppType.display.copyWith(
+                      fontSize: 15,
+                      letterSpacing: 0.6,
+                      color: AppColors.ink,
                     ),
                   ),
                 ),
@@ -163,152 +156,160 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  String _title() {
+  String _question() {
     switch (_step) {
       case 0:
         return 'What do they call you?';
       case 1:
         return 'Pick your face';
       case 2:
-        return 'How old are you?';
+        return 'Gender';
       case 3:
-        return 'How tall are you?';
-      case 4:
-        return 'What do you weigh?';
-      case 5:
-        return 'How much have you trained?';
-      case 6:
-        return 'How many days a week?';
+        return 'How old are you?';
       default:
-        return 'What are you training for?';
+        return 'What motivates you?';
     }
   }
 
-  Widget _body() {
-    switch (_step) {
-      case 0:
-        return _field(_name, 'Apex', TextInputType.text);
-      case 1:
-        return _faces();
-      case 2:
-        return Wheel(
+  List<Widget> _answers() {
+    if (_step == 0) {
+      return [
+        TextField(
+          controller: _name,
+          autofocus: true,
+          style: AppType.body.copyWith(fontSize: 17),
+          decoration: InputDecoration(
+            hintText: 'Apex',
+            hintStyle: AppType.body.copyWith(color: AppColors.inkFaint),
+            filled: true,
+            fillColor: AppColors.canvas,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: AppColors.line),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: AppColors.line),
+            ),
+          ),
+        ),
+      ];
+    }
+
+    if (_step == 1) {
+      return [
+        GridView.count(
+          crossAxisCount: 4,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          children: List.generate(12, (index) {
+            final id = (index + 1).toString().padLeft(2, '0');
+            final active = _avatar == id;
+            return GestureDetector(
+              onTap: () => setState(() => _avatar = id),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: active ? AppColors.accent : AppColors.line,
+                          width: active ? 2.4 : 1,
+                        ),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Image.asset('assets/avatars/$id.webp', fit: BoxFit.cover),
+                    ),
+                  ),
+                  if (active)
+                    Positioned(
+                      right: 4,
+                      top: 4,
+                      child: Container(
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          color: AppColors.accent,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                        child: const Icon(Icons.check_rounded, size: 13, color: Colors.white),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          }),
+        ),
+      ];
+    }
+
+    if (_step == 3) {
+      return [
+        Wheel(
           values: List.generate(83, (index) => index + 13),
           value: _age,
           onChanged: (value) => setState(() => _age = value),
           format: (value) => '$value',
-        );
-      case 3:
-        return Wheel(
-          values: List.generate(91, (index) => index + 130),
-          value: _height,
-          onChanged: (value) => setState(() => _height = value),
-          format: (value) => '$value cm',
-        );
-      case 4:
-        return Wheel(
-          values: List.generate(121, (index) => index + 35),
-          value: _weight,
-          onChanged: (value) => setState(() => _weight = value),
-          format: (value) => '$value kg',
-        );
-      case 5:
-        return Wheel(
-          values: List.generate(_experiences.length, (index) => index),
-          value: _experiences.indexOf(_experience),
-          onChanged: (value) => setState(() => _experience = _experiences[value]),
-          format: (value) => _experiences[value],
-        );
-      case 6:
-        return Wheel(
-          values: List.generate(7, (index) => index + 1),
-          value: _days,
-          onChanged: (value) => setState(() => _days = value),
-          format: (value) => '$value days',
-        );
-      default:
-        return Wheel(
-          values: List.generate(_focuses.length, (index) => index),
-          value: _focuses.indexOf(_focus),
-          onChanged: (value) => setState(() => _focus = _focuses[value]),
-          format: (value) => _focuses[value],
-        );
+          height: 260,
+        ),
+      ];
     }
-  }
 
-  Widget _faces() {
-    return GridView.count(
-      crossAxisCount: 4,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
-      children: List.generate(12, (index) {
-        final id = (index + 1).toString().padLeft(2, '0');
-        final active = _avatar == id;
-        return GestureDetector(
-          onTap: () => setState(() => _avatar = id),
-          child: Stack(
+    final options = _step == 2 ? _genders : _motivations;
+    final chosen = _step == 2 ? _gender : _motivation;
+
+    return options.map((option) {
+      final active = option == chosen;
+      return GestureDetector(
+        onTap: () => setState(() {
+          if (_step == 2) {
+            _gender = option;
+          } else {
+            _motivation = option;
+          }
+        }),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+          decoration: BoxDecoration(
+            color: AppColors.canvas,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: active ? AppColors.accent : AppColors.line),
+          ),
+          child: Row(
             children: [
-              Positioned.fill(
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: active ? AppColors.accent : AppColors.line,
-                      width: active ? 2.4 : 1,
-                    ),
+              Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: active ? AppColors.accent : Colors.transparent,
+                  border: Border.all(
+                    color: active ? AppColors.accent : AppColors.lineStrong,
+                    width: 1.4,
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Image.asset('assets/avatars/$id.webp', fit: BoxFit.cover),
+                ),
+                child: active
+                    ? const Icon(Icons.check_rounded, size: 15, color: Colors.white)
+                    : null,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  option,
+                  style: AppType.display.copyWith(fontSize: 15, height: 1.3),
                 ),
               ),
-              // the tick, so a chosen face is never in doubt
-              if (active)
-                Positioned(
-                  right: 4,
-                  top: 4,
-                  child: Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: AppColors.accent,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
-                    ),
-                    child: const Icon(Icons.check_rounded, size: 13, color: Colors.white),
-                  ),
-                ),
+              Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.inkFaint),
             ],
           ),
-        );
-      }),
-    );
-  }
-
-  Widget _field(TextEditingController controller, String hint, TextInputType type) {
-    return TextField(
-      controller: controller,
-      autofocus: true,
-      keyboardType: type,
-      style: AppType.body.copyWith(fontSize: 17),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: AppType.body.copyWith(color: AppColors.inkFaint),
-        filled: true,
-        fillColor: AppColors.panel2,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: AppColors.line),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: AppColors.line),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: AppColors.accent, width: 1.6),
-        ),
-      ),
-    );
+      );
+    }).toList();
   }
 }
