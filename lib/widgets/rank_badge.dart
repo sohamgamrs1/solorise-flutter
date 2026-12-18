@@ -25,15 +25,19 @@ class RankBadge extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: _BadgePainter(rank: rank, colour: _colour),
-        child: Center(
-          child: Text(
-            rank,
-            style: AppType.display.copyWith(
-              fontSize: size * 0.34,
-              color: Colors.white,
-              height: 1,
+      child: Image.asset(
+        'assets/ranks/$rank.webp',
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stack) => CustomPaint(
+          painter: _BadgePainter(rank: rank, colour: _colour),
+          child: Center(
+            child: Text(
+              rank,
+              style: AppType.display.copyWith(
+                fontSize: size * 0.34,
+                color: Colors.white,
+                height: 1,
+              ),
             ),
           ),
         ),
