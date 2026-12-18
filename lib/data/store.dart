@@ -234,6 +234,17 @@ class Store extends ChangeNotifier {
     await _persist();
   }
 
+  /// Drag a quest up or down on the home page.
+  Future<void> reorderQuests(int oldIndex, int newIndex) async {
+    if (newIndex > oldIndex) newIndex -= 1;
+    final list = List<Quest>.from(quests);
+    final item = list.removeAt(oldIndex);
+    list.insert(newIndex, item);
+    quests = list;
+    notifyListeners();
+    await _persist();
+  }
+
   Future<void> updateQuest(
     String id, {
     String? title,
