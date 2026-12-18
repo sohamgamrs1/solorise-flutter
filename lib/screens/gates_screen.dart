@@ -77,6 +77,26 @@ class _GatesScreenState extends State<GatesScreen> {
             ),
           ),
           const SizedBox(height: 18),
+          if (_tab == 0 && store.gatesList.isEmpty)
+            Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.line),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('No gates yet', style: AppType.title.copyWith(fontSize: 15)),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Open Explore and take up a dungeon, or forge one of your own.',
+                    style: AppType.body.copyWith(fontSize: 12.5, color: AppColors.inkSoft),
+                  ),
+                ],
+              ),
+            ),
           if (_tab == 0)
           ...store.gatesList.map((gate) => _GateCard(
                 key: ValueKey(gate.id),

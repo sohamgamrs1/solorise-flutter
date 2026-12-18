@@ -38,14 +38,21 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       backgroundColor: AppColors.canvas,
       endDrawer: SideMenu(onPick: (index) => setState(() => _index = index)),
-      body: IndexedStack(
-        index: _index,
-        children: const [
-          TodayScreen(),
-          GatesScreen(),
-          WorkoutScreen(),
-          PlanScreen(),
-        ],
+      body: Builder(
+        builder: (context) {
+          // the key carries the room's name, so a theme change rebuilds every
+          // screen at once instead of on the third tap
+          final room = AppColors.palette.id;
+          return IndexedStack(
+            index: _index,
+            children: [
+              TodayScreen(key: ValueKey('today-$room')),
+              GatesScreen(key: ValueKey('gates-$room')),
+              WorkoutScreen(key: ValueKey('workout-$room')),
+              PlanScreen(key: ValueKey('plan-$room')),
+            ],
+          );
+        },
       ),
       bottomNavigationBar: PineBar(
         index: _index,

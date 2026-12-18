@@ -32,6 +32,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
   bool _paused = false;
   bool _finished = false;
   int _gap = 0;
+  VoidCallback? _pending;
   bool _waiting = false;
   int _left = 0;
   int _total = 1;
@@ -62,12 +63,14 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
     }
   }
 
-  void _startStep(int index, {required bool resting}) {
+  void _startStep(int index, {required bool resting, int? restSeconds}) {
     setState(() {
       _step = index;
       _resting = resting;
-      _total = resting ? _move.rest : _move.seconds;
+      _total = resting ? (restSeconds ?? _move.rest) : _move.seconds;
+      if (_total < 1) _total = 1;
       _left = _total;
+      _paused = false;
     });
 
     _ticker
@@ -90,6 +93,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
   }
 
   void _pauseThen(VoidCallback next) {
+    _pending = next;
     setState(() {
       _waiting = true;
       _gap = 5;
@@ -105,6 +109,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
         timer.cancel();
         if (!mounted) return;
         setState(() => _waiting = false);
+        _pending = null;
         next();
       }
     });
@@ -139,6 +144,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
   }
 
   void _togglePause() {
+    if (_waiting) return;
     setState(() => _paused = !_paused);
     if (_paused) {
       _ticker.stop();
@@ -357,17 +363,29 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(27)),
                   ),
                   onPressed: () {
+                    // a tap while the five second gap runs means "now"
+                    if (_waiting) {
+                      final next = _pending;
+                      _second?.cancel();
+                      setState(() => _waiting = false);
+                      _pending = null;
+                      if (next != null) {
+                        next();
+                      } else {
+                        _advance();
+                      }
+                      return;
+                    }
                     _second?.cancel();
                     if (!_resting) {
                       // skipping the work still earns the rest, plus twenty seconds
-                      setState(() => _total = _move.rest + 20);
-                      _startStep(_step, resting: true);
+                      _startStep(_step, resting: true, restSeconds: _move.rest + 20);
                       return;
                     }
                     _advance();
                   },
                   child: Text(
-                    _resting ? 'Skip rest' : 'Skip · +20s rest',
+                    _waiting ? 'Now' : (_resting ? 'Skip rest' : 'Skip · +20s rest'),
                     style: AppType.body.copyWith(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
