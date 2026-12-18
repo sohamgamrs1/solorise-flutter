@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/store.dart';
 import '../data/theme_store.dart';
 import '../screens/achievements_screen.dart';
+import '../screens/calendar_screen.dart';
 import '../screens/coach_screen.dart';
 import '../screens/mirror_screen.dart';
 import '../screens/pact_screen.dart';
@@ -115,6 +116,8 @@ class SideMenu extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 children: [
+                  _row(context, Icons.calendar_month_outlined, 'Progress calendar', 'The month, kept',
+                      const CalendarScreen()),
                   _row(context, Icons.verified_user_outlined, 'Penalty', 'What a missed day costs',
                       const PenaltyScreen()),
                   _row(context, Icons.share_outlined, 'Share progress', 'A card for the record',
