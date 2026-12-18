@@ -28,6 +28,9 @@ class Store extends ChangeNotifier {
   String experience = 'Beginner';
   int daysPerWeek = 3;
   String focus = 'Full body';
+  String gender = 'Male';
+  String motivation = 'Health and energy';
+  String goal = 'Keep fit';
   bool planReady = false;
   int level = 1;
   int xp = 0;
@@ -60,6 +63,9 @@ class Store extends ChangeNotifier {
     experience = _prefs.getString('solorise-experience') ?? 'Beginner';
     daysPerWeek = _prefs.getInt('solorise-days') ?? 3;
     focus = _prefs.getString('solorise-focus') ?? 'Full body';
+    gender = _prefs.getString('solorise-gender') ?? 'Male';
+    motivation = _prefs.getString('solorise-motivation') ?? 'Health and energy';
+    goal = _prefs.getString('solorise-goal') ?? 'Keep fit';
     planReady = _prefs.getBool('solorise-plan-ready') ?? false;
 
     final rawQuests = _prefs.getString(_keyQuests);
@@ -137,16 +143,39 @@ class Store extends ChangeNotifier {
     await _prefs.setString('solorise-focus', focus);
   }
 
+  Future<void> saveProfileAnswers({
+    required String gender,
+    required String motivation,
+  }) async {
+    this.gender = gender;
+    this.motivation = motivation;
+    notifyListeners();
+    await _prefs.setString('solorise-gender', gender);
+    await _prefs.setString('solorise-motivation', motivation);
+  }
+
   Future<void> makePlan({
     required String experience,
     required int daysPerWeek,
     required String focus,
+    required int age,
+    required int heightCm,
+    required int weightKg,
+    required String goal,
   }) async {
     this.experience = experience;
     this.daysPerWeek = daysPerWeek;
     this.focus = focus;
+    this.age = age;
+    this.heightCm = heightCm;
+    this.weightKg = weightKg;
+    this.goal = goal;
     planReady = true;
     notifyListeners();
+    await _prefs.setInt('solorise-age', age);
+    await _prefs.setInt('solorise-height', heightCm);
+    await _prefs.setInt('solorise-weight', weightKg);
+    await _prefs.setString('solorise-goal', goal);
     await _prefs.setString('solorise-experience', experience);
     await _prefs.setInt('solorise-days', daysPerWeek);
     await _prefs.setString('solorise-focus', focus);
