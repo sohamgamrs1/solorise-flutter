@@ -17,7 +17,7 @@ class ArtBackdrop extends StatelessWidget {
         Positioned.fill(
           child: IgnorePointer(
             child: Opacity(
-              opacity: 0.07,
+              opacity: 0.68,
               child: Image.asset(
                 'assets/art/$art.webp',
                 fit: BoxFit.cover,
@@ -36,11 +36,11 @@ class ArtBackdrop extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    AppColors.canvas.withValues(alpha: 0.30),
-                    AppColors.canvas.withValues(alpha: 0.78),
-                    AppColors.canvas,
+                    AppColors.canvas.withValues(alpha: 0.18),
+                    AppColors.canvas.withValues(alpha: 0.42),
+                    AppColors.canvas.withValues(alpha: 0.82),
                   ],
-                  stops: const [0.0, 0.55, 0.95],
+                  stops: const [0.0, 0.52, 0.96],
                 ),
               ),
             ),
