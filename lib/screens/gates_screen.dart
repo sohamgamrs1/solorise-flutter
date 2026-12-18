@@ -879,7 +879,7 @@ class _DungeonCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              height: 204,
+              height: 232,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -942,6 +942,7 @@ class _DungeonCard extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -957,7 +958,7 @@ class _DungeonCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppType.body.copyWith(fontSize: 11.5, height: 1.45, color: AppColors.inkSoft),
                     ),
-                    const Spacer(),
+                    const SizedBox(height: 10),
                     Row(
                       children: [
                         Text(

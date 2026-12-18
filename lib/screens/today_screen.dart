@@ -479,13 +479,38 @@ class _TodayScreenState extends State<TodayScreen> {
     );
   }
 
+  Widget _moveButton(String label, IconData icon, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppColors.line),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: AppColors.inkSoft),
+            const SizedBox(width: 5),
+            Text(label, style: AppType.body.copyWith(fontSize: 11.5)),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _addQuest(Store store) async {
     final controller = TextEditingController();
+    final description = TextEditingController();
+    var rank = 'D';
+    var category = 'Mind';
     final title = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: AppColors.canvas,
       isScrollControlled: true,
-      builder: (context) => Padding(
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheet) => Padding(
         padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -498,7 +523,7 @@ class _TodayScreenState extends State<TodayScreen> {
               autofocus: true,
               style: AppType.body.copyWith(fontSize: 16),
               decoration: InputDecoration(
-                hintText: 'One line — e.g. Read 20 pages',
+                hintText: 'Title — e.g. Read 20 pages',
                 hintStyle: AppType.body.copyWith(color: AppColors.inkFaint),
                 filled: true,
                 fillColor: AppColors.panel2,
@@ -507,6 +532,100 @@ class _TodayScreenState extends State<TodayScreen> {
                   borderSide: BorderSide(color: AppColors.line),
                 ),
               ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: description,
+              maxLines: 2,
+              style: AppType.body.copyWith(fontSize: 13.5),
+              decoration: InputDecoration(
+                hintText: 'Description — why this one matters',
+                hintStyle: AppType.body.copyWith(fontSize: 13, color: AppColors.inkFaint),
+                filled: true,
+                fillColor: AppColors.panel2,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: AppColors.line),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text('ORDER', style: AppType.small.copyWith(fontSize: 9.5, letterSpacing: 1.2, color: AppColors.inkFaint)),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                _moveButton('Move up', Icons.arrow_upward_rounded, () {
+                  final index = store.quests.indexWhere((item) => item.id == quest.id);
+                  if (index > 0) store.reorderQuests(index, index - 1);
+                }),
+                const SizedBox(width: 8),
+                _moveButton('Move down', Icons.arrow_downward_rounded, () {
+                  final index = store.quests.indexWhere((item) => item.id == quest.id);
+                  if (index >= 0 && index < store.quests.length - 1) {
+                    store.reorderQuests(index, index + 2);
+                  }
+                }),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text('RANK', style: AppType.small.copyWith(fontSize: 9.5, letterSpacing: 1.2, color: AppColors.inkFaint)),
+            const SizedBox(height: 6),
+            Row(
+              children: ['E', 'D', 'C', 'B', 'A', 'S'].map((letter) {
+                final active = rank == letter;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: GestureDetector(
+                    onTap: () => setSheet(() => rank = letter),
+                    child: Container(
+                      width: 38,
+                      height: 38,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: active ? AppColors.accent : Colors.transparent,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: active ? AppColors.accent : AppColors.line),
+                      ),
+                      child: Text(
+                        letter,
+                        style: AppType.display.copyWith(
+                          fontSize: 12,
+                          color: active ? Colors.white : AppColors.inkSoft,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 12),
+            Text('CATEGORY', style: AppType.small.copyWith(fontSize: 9.5, letterSpacing: 1.2, color: AppColors.inkFaint)),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 7,
+              runSpacing: 7,
+              children: ['Mind', 'Body', 'Money', 'Work', 'People', 'Spirit'].map((item) {
+                final active = category == item;
+                return GestureDetector(
+                  onTap: () => setSheet(() => category = item),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: active ? AppColors.accent : Colors.transparent,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: active ? AppColors.accent : AppColors.line),
+                    ),
+                    child: Text(
+                      item,
+                      style: AppType.body.copyWith(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: active ? Colors.white : AppColors.inkSoft,
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
             ),
             const SizedBox(height: 14),
             SizedBox(
@@ -530,9 +649,16 @@ class _TodayScreenState extends State<TodayScreen> {
           ],
         ),
       ),
+      ),
     );
     if (title != null && title.trim().isNotEmpty) {
-      await store.addQuest(title, 'D', 1);
+      await store.addQuest(
+        title,
+        rank,
+        1,
+        description: description.text.trim(),
+        category: category,
+      );
     }
   }
 

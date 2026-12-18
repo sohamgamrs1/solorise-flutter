@@ -9,6 +9,7 @@ import '../theme/app_theme.dart';
 import '../widgets/body_focus.dart';
 import '../widgets/section_label.dart';
 import 'add_exercises_sheet.dart';
+import 'custom_workout_screen.dart';
 import 'workout_player_screen.dart';
 
 /// The plans, and the days inside them.
@@ -189,7 +190,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                 transitionDuration: pageDuration,
                 pageBuilder: (_, animation, __) => FadeTransition(
                   opacity: animation,
-                  child: WorkoutPlayerScreen(plan: plans.first, dayIndex: 0),
+                  child: const CustomWorkoutScreen(),
                 ),
               ),
             ),
