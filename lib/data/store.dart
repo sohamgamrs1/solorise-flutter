@@ -32,6 +32,8 @@ class Store extends ChangeNotifier {
   String motivation = 'Health and energy';
   String goal = 'Keep fit';
   bool planReady = false;
+  int freezers = 1;
+  int penalties = 0;
   int level = 1;
   int xp = 0;
   int streak = 0;
@@ -67,6 +69,8 @@ class Store extends ChangeNotifier {
     motivation = _prefs.getString('solorise-motivation') ?? 'Health and energy';
     goal = _prefs.getString('solorise-goal') ?? 'Keep fit';
     planReady = _prefs.getBool('solorise-plan-ready') ?? false;
+    freezers = _prefs.getInt('solorise-freezers') ?? 1;
+    penalties = _prefs.getInt('solorise-penalties') ?? 0;
 
     final rawQuests = _prefs.getString(_keyQuests);
     if (rawQuests == null || rawQuests.isEmpty) {
@@ -258,6 +262,46 @@ class Store extends ChangeNotifier {
     await _persist();
   }
 
+  /// A quest missed: a freezer saves the streak, otherwise the record takes a
+  /// penalty. Freezers arrive as rewards, so they are worth keeping.
+  Future<bool> missQuest(String id) async {
+    final saved = freezers > 0;
+    if (saved) {
+      freezers -= 1;
+      await _prefs.setInt('solorise-freezers', freezers);
+    } else {
+      penalties += 1;
+      await _prefs.setInt('solorise-penalties', penalties);
+      xp = (xp - 50).clamp(0, 1 << 30);
+      await _persist();
+    }
+    notifyListeners();
+    return saved;
+  }
+
+  Future<void> addFreezer() async {
+    freezers += 1;
+    await _prefs.setInt('solorise-freezers', freezers);
+    notifyListeners();
+  }
+
+  /// Taking up a road from Explore: it moves into My gates and its quests join
+  /// the home page.
+  Future<void> acceptDungeon(Gate gate) async {
+    if (gatesList.any((item) => item.id == gate.id)) {
+      gatesList = gatesList
+          .map((item) => item.id == gate.id ? item.copyWith(accepted: true) : item)
+          .toList(growable: false);
+    } else {
+      gatesList = [...gatesList, gate.copyWith(accepted: true)];
+    }
+    notifyListeners();
+    await _persist();
+    for (final task in gate.tasks) {
+      await addQuest(task, gate.rank, 1);
+    }
+  }
+
   Future<void> addGate(
     String title,
     int days, {
@@ -279,6 +323,7 @@ class Store extends ChangeNotifier {
         rank: rank,
         image: image,
         tasks: tasks,
+        accepted: true,
       ),
     ];
     notifyListeners();
