@@ -210,7 +210,7 @@ class _GatesScreenState extends State<GatesScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.add_rounded, size: 14, color: AppColors.inkSoft),
+                  Icon(Icons.add_rounded, size: 14, color: AppColors.inkSoft),
                   const SizedBox(width: 4),
                   Text('New', style: AppType.body.copyWith(fontSize: 12)),
                 ],
@@ -625,7 +625,7 @@ class _GatesScreenState extends State<GatesScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.add_rounded, size: 14, color: AppColors.inkSoft),
+                        Icon(Icons.add_rounded, size: 14, color: AppColors.inkSoft),
                         const SizedBox(width: 4),
                         Text('Add benefit', style: AppType.body.copyWith(fontSize: 12)),
                       ],
@@ -678,7 +678,7 @@ class _GatesScreenState extends State<GatesScreen> {
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: AppColors.accent),
                         ),
-                        child: const Icon(Icons.add_rounded, size: 18, color: AppColors.accent),
+                        child: Icon(Icons.add_rounded, size: 18, color: AppColors.accent),
                       ),
                     ),
                   ],
@@ -714,7 +714,7 @@ class _GatesScreenState extends State<GatesScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.image_outlined, size: 15, color: AppColors.inkSoft),
+                        Icon(Icons.image_outlined, size: 15, color: AppColors.inkSoft),
                         const SizedBox(width: 6),
                         Text('Background picture', style: AppType.body.copyWith(fontSize: 12)),
                       ],

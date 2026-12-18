@@ -185,7 +185,7 @@ class _TodayScreenState extends State<TodayScreen> {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        '🔥 ${store.streak} days',
+                        '🔥 ${store.streak} days · 🧊 ${store.freezers}',
                         style: AppType.body.copyWith(fontSize: 11.5, color: AppColors.warn),
                       ),
                     ),
