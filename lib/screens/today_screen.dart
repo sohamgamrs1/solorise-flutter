@@ -550,24 +550,6 @@ class _TodayScreenState extends State<TodayScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            Text('ORDER', style: AppType.small.copyWith(fontSize: 9.5, letterSpacing: 1.2, color: AppColors.inkFaint)),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                _moveButton('Move up', Icons.arrow_upward_rounded, () {
-                  final index = store.quests.indexWhere((item) => item.id == quest.id);
-                  if (index > 0) store.reorderQuests(index, index - 1);
-                }),
-                const SizedBox(width: 8),
-                _moveButton('Move down', Icons.arrow_downward_rounded, () {
-                  final index = store.quests.indexWhere((item) => item.id == quest.id);
-                  if (index >= 0 && index < store.quests.length - 1) {
-                    store.reorderQuests(index, index + 2);
-                  }
-                }),
-              ],
-            ),
-            const SizedBox(height: 12),
             Text('RANK', style: AppType.small.copyWith(fontSize: 9.5, letterSpacing: 1.2, color: AppColors.inkFaint)),
             const SizedBox(height: 6),
             Row(
@@ -691,6 +673,27 @@ class _TodayScreenState extends State<TodayScreen> {
                     fillColor: AppColors.panel2,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                   ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'ORDER',
+                  style: AppType.small.copyWith(fontSize: 9.5, letterSpacing: 1.2, color: AppColors.inkFaint),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    _moveButton('Move up', Icons.arrow_upward_rounded, () {
+                      final index = store.quests.indexWhere((item) => item.id == quest.id);
+                      if (index > 0) store.reorderQuests(index, index - 1);
+                    }),
+                    const SizedBox(width: 8),
+                    _moveButton('Move down', Icons.arrow_downward_rounded, () {
+                      final index = store.quests.indexWhere((item) => item.id == quest.id);
+                      if (index >= 0 && index < store.quests.length - 1) {
+                        store.reorderQuests(index, index + 2);
+                      }
+                    }),
+                  ],
                 ),
                 const SizedBox(height: 10),
                 TextField(
