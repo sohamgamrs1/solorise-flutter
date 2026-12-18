@@ -7,6 +7,8 @@ class Quest {
     required this.target,
     this.cleared = false,
     this.image,
+    this.description = '',
+    this.category = 'Mind',
   });
 
   final String id;
@@ -17,6 +19,8 @@ class Quest {
 
   /// A bundled picture, or a photo the person picked from their phone.
   final String? image;
+  final String description;
+  final String category;
 
   int get xp {
     switch (difficulty) {
@@ -41,6 +45,8 @@ class Quest {
         target: target ?? this.target,
         cleared: cleared ?? this.cleared,
         image: image ?? this.image,
+        description: description ?? this.description,
+        category: category ?? this.category,
       );
 
   Map<String, dynamic> toJson() => {
@@ -50,6 +56,8 @@ class Quest {
         'target': target,
         'cleared': cleared,
         'image': image,
+        'description': description,
+        'category': category,
       };
 
   factory Quest.fromJson(Map<String, dynamic> json) => Quest(
@@ -59,6 +67,8 @@ class Quest {
         target: (json['target'] as num?)?.toInt() ?? 1,
         cleared: json['cleared'] as bool? ?? false,
         image: json['image'] as String?,
+        description: json['description'] as String? ?? '',
+        category: json['category'] as String? ?? 'Mind',
       );
 }
 
