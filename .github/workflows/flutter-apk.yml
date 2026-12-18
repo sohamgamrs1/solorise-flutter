@@ -38,6 +38,38 @@ jobs:
           fi
           ls -la android/app | head -8
 
+      - name: Pin a Kotlin plugin that exists
+        run: |
+          # the template sometimes asks for a Kotlin plugin version that was
+          # never published (2.3.20), and gradle then cannot parse the POM
+          python3 - <<'PY'
+          import pathlib, re, sys
+
+          path = pathlib.Path("android/settings.gradle.kts")
+          if not path.exists():
+              print("no settings.gradle.kts yet")
+              sys.exit(0)
+
+          text = path.read_text()
+          text = re.sub(
+              r'id\("org\.jetbrains\.kotlin\.android"\)\s*version\s*"[^"]*"',
+              'id("org.jetbrains.kotlin.android") version "2.1.0"',
+              text,
+          )
+          if "pluginManagement" not in text:
+              text = (
+                  "pluginManagement {\n"
+                  "    repositories {\n"
+                  "        google()\n"
+                  "        mavenCentral()\n"
+                  "        gradlePluginPortal()\n"
+                  "    }\n"
+                  "}\n\n"
+              ) + text
+          path.write_text(text)
+          print("kotlin plugin pinned:", "2.1.0" in text)
+          PY
+
       - name: Steady the gradle downloads
         run: |
           # Maven Central answers 429 under load; ask gradle to wait and retry
