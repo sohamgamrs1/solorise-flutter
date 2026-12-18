@@ -20,6 +20,54 @@ class WorkoutScreen extends StatefulWidget {
 }
 
 class _WorkoutScreenState extends State<WorkoutScreen> {
+
+  Widget _part(String label, String focus) {
+    final active = _focus == focus;
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: GestureDetector(
+        onTap: () => setState(() => _focus = active ? '' : focus),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: active ? AppColors.accent : Colors.transparent,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: active ? AppColors.accent : AppColors.line),
+          ),
+          child: Text(
+            label,
+            style: AppType.body.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: active ? Colors.white : AppColors.inkSoft,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _chip(IconData icon, String label) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.panel2,
+          borderRadius: BorderRadius.circular(17),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 13, color: AppColors.accent),
+            const SizedBox(width: 5),
+            Text(label, style: AppType.body.copyWith(fontSize: 11.5, color: AppColors.inkSoft)),
+          ],
+        ),
+      ),
+    );
+  }
   String _focus = '';
 
   static const _words = <String, List<String>>{
@@ -100,7 +148,6 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 14),
           const SizedBox(height: 14),
           GestureDetector(
             onTap: () => showAddExercises(context),
