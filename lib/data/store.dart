@@ -279,6 +279,19 @@ class Store extends ChangeNotifier {
     return saved;
   }
 
+  /// Buying a freezer with XP. Returns false when the record cannot pay.
+  Future<bool> buyFreezer({int cost = 250}) async {
+    if (xp < cost) return false;
+    xp -= cost;
+    freezers += 1;
+    await _prefs.setInt('solorise-freezers', freezers);
+    await _persist();
+    notifyListeners();
+    return true;
+  }
+
+  bool canAfford(int cost) => xp >= cost;
+
   Future<void> addFreezer() async {
     freezers += 1;
     await _prefs.setInt('solorise-freezers', freezers);
