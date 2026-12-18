@@ -50,14 +50,57 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 130),
         children: [
-          const SectionLabel('Train'),
-          const SizedBox(height: 8),
-          Text('Seven plans.\nNo gym.', style: AppType.display.copyWith(fontSize: 32, height: 1.08)),
-          const SizedBox(height: 10),
-          Text(
-            'A floor, a chair, a backpack. One session a day, then rest.',
-            style: AppType.body.copyWith(fontSize: 13.5, height: 1.5, color: AppColors.inkSoft),
+          Row(
+            children: [
+              Text(
+                'HOME WORKOUT',
+                style: AppType.display.copyWith(fontSize: 21, letterSpacing: 0.4),
+              ),
+              const Spacer(),
+              Icon(Icons.local_fire_department_rounded, size: 17, color: AppColors.warn),
+              const SizedBox(width: 3),
+              Text('${store.streak}', style: AppType.body.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600)),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppColors.warn.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.workspace_premium_rounded, size: 11, color: AppColors.warn),
+                    const SizedBox(width: 3),
+                    Text(
+                      'PRO',
+                      style: AppType.small.copyWith(
+                        fontSize: 9,
+                        letterSpacing: 0.8,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.warn,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 36,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                _part('Chest', 'chest'),
+                _part('Leg', 'butt-leg'),
+                _part('BUTT', 'butt-leg'),
+                _part('Shoulder & Back', 'shoulder'),
+                _part('Abs', 'abs'),
+                _part('Arm', 'arm'),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
           const SizedBox(height: 14),
           GestureDetector(
             onTap: () => showAddExercises(context),
@@ -104,7 +147,22 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 34,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                _chip(Icons.schedule_rounded, 'Recent'),
+                _chip(Icons.water_drop_outlined, 'Beginner'),
+                _chip(Icons.fitness_center_rounded, 'Build Muscle'),
+                _chip(Icons.timer_outlined, '>15 mins'),
+                _chip(Icons.layers_outlined, 'Advanced'),
+                _chip(Icons.timer_outlined, '<7 mins'),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
           ...shown.map((plan) => _PlanCard(
                 key: ValueKey(plan.id),
                 plan: plan,

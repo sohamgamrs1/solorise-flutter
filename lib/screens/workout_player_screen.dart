@@ -2,15 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../data/settings_store.dart';
 import '../data/move_art.dart';
+import '../data/settings_store.dart';
 import '../data/voice.dart';
 import '../data/workout_store.dart';
 import '../models/workout.dart';
 import '../theme/app_theme.dart';
 
-/// The session: one movement at a time, with rest between. The ring is drawn
-/// from a single animation controller, so the timer costs one repaint a frame.
+/// The session, laid out like the reference app: the movement fills the top,
+/// the name and the clock sit under it, three controls at the bottom, and rest
+/// takes the whole lower half in the accent colour.
 class WorkoutPlayerScreen extends StatefulWidget {
   const WorkoutPlayerScreen({super.key, required this.plan, required this.dayIndex});
 
@@ -39,6 +40,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
 
   Move get _move => _day.moves[_step];
   bool get _isLast => _step == _day.moves.length - 1;
+  Move? get _nextMove => _isLast ? null : _day.moves[_step + 1];
 
   @override
   void initState() {
@@ -84,6 +86,10 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
     _second?.cancel();
     _second = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_paused) return;
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
       setState(() => _left -= 1);
       if (_left <= 0) {
         timer.cancel();
@@ -92,6 +98,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
     });
   }
 
+  /// The five second breath the app has always had, between one step and the next.
   void _pauseThen(VoidCallback next) {
     _pending = next;
     setState(() {
@@ -132,6 +139,18 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
     _pauseThen(() => _startStep(_step, resting: true));
   }
 
+  void _runPendingNow() {
+    final next = _pending;
+    _second?.cancel();
+    setState(() => _waiting = false);
+    _pending = null;
+    if (next != null) {
+      next();
+    } else {
+      _advance();
+    }
+  }
+
   Future<void> _finish() async {
     _second?.cancel();
     _ticker.stop();
@@ -153,36 +172,488 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
     }
   }
 
+  void _previous() {
+    _second?.cancel();
+    if (_step == 0) {
+      _startStep(0, resting: false);
+      return;
+    }
+    _startStep(_step - 1, resting: false);
+  }
+
+  void _next() {
+    if (_waiting) {
+      _runPendingNow();
+      return;
+    }
+    _second?.cancel();
+    if (_resting) {
+      _advance();
+      return;
+    }
+    _advance();
+  }
+
+  Future<void> _editRest() async {
+    final value = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: AppColors.canvas,
+      builder: (context) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 26),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Rest time', style: AppType.display.copyWith(fontSize: 22)),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [10, 15, 20, 30, 45, 60].map((seconds) {
+                return GestureDetector(
+                  onTap: () => Navigator.pop(context, seconds),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: _move.rest == seconds ? AppColors.accent : AppColors.line,
+                      ),
+                    ),
+                    child: Text('$seconds s', style: AppType.body.copyWith(fontSize: 13)),
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (value != null && mounted) {
+      _startStep(_step, resting: true, restSeconds: value);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_finished) return _done();
+    return _resting ? _rest() : _playing();
+  }
+
+  // ── the movement ────────────────────────────────────────────────────────────
+
+  Widget _playing() {
+    final progress = _total == 0 ? 0.0 : (1 - (_left / _total)).clamp(0.0, 1.0);
+
     return Scaffold(
       backgroundColor: AppColors.canvas,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(widget.plan.image ?? 'assets/quests/workout.webp', fit: BoxFit.cover),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  AppColors.canvas.withValues(alpha: 0.82),
-                  AppColors.canvas.withValues(alpha: 0.94),
-                  AppColors.canvas,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Expanded(
+              flex: 46,
+              child: Stack(
+                children: [
+                  Container(
+                    width: double.infinity,
+                    color: AppColors.panel2,
+                    child: Center(
+                      child: Image.asset(moveArt(_move.name), fit: BoxFit.contain),
+                    ),
+                  ),
+                  Positioned(
+                    left: 12,
+                    top: 10,
+                    child: _round(
+                      Icons.arrow_back_rounded,
+                      () => Navigator.pop(context),
+                    ),
+                  ),
+                  Positioned(
+                    right: 12,
+                    top: 10,
+                    child: Row(
+                      children: [
+                        _round(Icons.ondemand_video_rounded, _showAnatomy),
+                        const SizedBox(width: 8),
+                        _round(Icons.music_note_rounded, () {}),
+                        const SizedBox(width: 8),
+                        _round(Icons.settings_rounded, () {}),
+                      ],
+                    ),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      height: 3,
+                      color: AppColors.panel3,
+                      child: FractionallySizedBox(
+                        alignment: Alignment.centerLeft,
+                        widthFactor: progress,
+                        child: Container(color: AppColors.accent),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
-          ),
-          SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-          child: _finished ? _done() : _playing(),
+            Expanded(
+              flex: 54,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 18, 24, 18),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            _move.name.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppType.display.copyWith(fontSize: 17, letterSpacing: 0.4),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        GestureDetector(
+                          onTap: _showAnatomy,
+                          child: Icon(
+                            Icons.help_outline_rounded,
+                            size: 17,
+                            color: AppColors.inkSoft,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                    Text(
+                      _waiting ? '0:0$_gap' : _clock(_left),
+                      style: AppType.display.copyWith(fontSize: 64, height: 1, letterSpacing: -2),
+                    ),
+                    const Spacer(),
+                    Row(
+                      children: [
+                        _control(Icons.skip_previous_rounded, _previous, 58),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: _togglePause,
+                            child: Container(
+                              height: 58,
+                              decoration: BoxDecoration(
+                                color: AppColors.panel2,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Icon(
+                                _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                                size: 26,
+                                color: AppColors.ink,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        _control(Icons.skip_next_rounded, _next, 58),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
-        ],
+    );
+  }
+
+  // ── the rest ────────────────────────────────────────────────────────────────
+
+  Widget _rest() {
+    final next = _nextMove;
+
+    return Scaffold(
+      backgroundColor: AppColors.accent,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Container(
+              color: AppColors.canvas,
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: 190,
+                    width: double.infinity,
+                    child: Stack(
+                      children: [
+                        Center(
+                          child: Image.asset(
+                            moveArt(next?.name ?? _move.name),
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                        Positioned(
+                          left: 12,
+                          top: 10,
+                          child: _round(Icons.arrow_back_rounded, _previous),
+                        ),
+                        Positioned(
+                          right: 12,
+                          top: 10,
+                          child: Row(
+                            children: [
+                              _round(Icons.ondemand_video_rounded, _showAnatomy),
+                              const SizedBox(width: 8),
+                              _round(Icons.music_note_rounded, () {}),
+                              const SizedBox(width: 8),
+                              _round(Icons.settings_rounded, () {}),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'NEXT ${_step + 2}/${_day.moves.length}',
+                                style: AppType.small.copyWith(
+                                  fontSize: 10,
+                                  letterSpacing: 0.8,
+                                  color: AppColors.inkSoft,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      (next?.name ?? 'Finish').toUpperCase(),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppType.display.copyWith(fontSize: 15),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Icon(Icons.help_outline_rounded, size: 14, color: AppColors.inkSoft),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        Text(
+                          next == null ? '' : _clock(next.seconds),
+                          style: AppType.display.copyWith(fontSize: 15),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 18, 24, 16),
+                child: Column(
+                  children: [
+                    Text(
+                      'REST',
+                      style: AppType.small.copyWith(
+                        fontSize: 12,
+                        letterSpacing: 1.6,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      _waiting ? '0:0$_gap' : _clock(_left),
+                      style: AppType.display.copyWith(
+                        fontSize: 64,
+                        height: 1,
+                        letterSpacing: -2,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    GestureDetector(
+                      onTap: _editRest,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          'Edit Rest Time',
+                          style: AppType.body.copyWith(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              _second?.cancel();
+                              _startStep(_step, resting: true, restSeconds: _left + 20);
+                            },
+                            child: Container(
+                              height: 54,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.22),
+                                borderRadius: BorderRadius.circular(27),
+                              ),
+                              child: Text(
+                                '+20s',
+                                style: AppType.body.copyWith(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: _waiting ? _runPendingNow : _advance,
+                            child: Container(
+                              height: 54,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(27),
+                              ),
+                              child: Text(
+                                _waiting ? 'Now' : 'Skip',
+                                style: AppType.body.copyWith(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.accent,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
+  }
+
+  // ── the finish ──────────────────────────────────────────────────────────────
+
+  Widget _done() {
+    return Scaffold(
+      backgroundColor: AppColors.canvas,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.check_circle_rounded, size: 46, color: AppColors.accent),
+              const SizedBox(height: 16),
+              Text(
+                'Day ${widget.dayIndex + 1} done',
+                style: AppType.display.copyWith(fontSize: 26),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${_day.moves.length} movements, ${_day.minutes} minutes. '
+                'Day ${widget.dayIndex + 2} opens tomorrow.',
+                textAlign: TextAlign.center,
+                style: AppType.body.copyWith(fontSize: 13, color: AppColors.inkSoft),
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.accent,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(27)),
+                  ),
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(
+                    'Close',
+                    style: AppType.body.copyWith(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ── the small pieces ────────────────────────────────────────────────────────
+
+  Widget _round(IconData icon, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: AppColors.panel3,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: 18, color: AppColors.inkSoft),
+      ),
+    );
+  }
+
+  Widget _control(IconData icon, VoidCallback onTap, double size) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: AppColors.panel2,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Icon(icon, size: 24, color: AppColors.ink),
+      ),
+    );
+  }
+
+  static String _clock(int seconds) {
+    final value = seconds < 0 ? 0 : seconds;
+    final minutes = value ~/ 60;
+    final rest = (value % 60).toString().padLeft(2, '0');
+    return '$minutes:$rest';
   }
 
   Future<void> _showAnatomy() async {
@@ -196,243 +667,51 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_day.moves[_step].name, style: AppType.display.copyWith(fontSize: 22)),
+            Text(_move.name.toUpperCase(), style: AppType.display.copyWith(fontSize: 20)),
             const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
-                  child: Image.asset('assets/anatomy/front.webp', fit: BoxFit.contain, height: 220),
+                  child: Image.asset('assets/anatomy/front.webp', fit: BoxFit.contain, height: 210),
                 ),
                 Expanded(
-                  child: Image.asset('assets/anatomy/back.webp', fit: BoxFit.contain, height: 220),
+                  child: Image.asset('assets/anatomy/back.webp', fit: BoxFit.contain, height: 210),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            Text('COMMON MISTAKES', style: AppType.small.copyWith(fontSize: 10, letterSpacing: 1.2, color: AppColors.inkFaint)),
-            const SizedBox(height: 8),
-            ...['Rushing the movement', 'Letting the shoulders shrug up', 'Holding your breath'].map(
-              (line) => Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Row(
-                  children: [
-                    Icon(Icons.circle, size: 5, color: AppColors.accent),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(line, style: AppType.body.copyWith(fontSize: 12.5))),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _playing() {
-    final phase = _resting ? 'REST' : 'NOW';
-    final phaseColour = _resting ? AppColors.warn : AppColors.accent;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            IconButton(
-              onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.close_rounded),
-            ),
-            const Spacer(),
             Text(
-              '${_step + 1} / ${_day.moves.length}',
-              style: AppType.small.copyWith(fontSize: 12, color: AppColors.inkSoft),
+              'FOCUS AREA',
+              style: AppType.small.copyWith(fontSize: 10, letterSpacing: 1.2, color: AppColors.accent),
             ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: SizedBox(
-            height: 96,
-            width: double.infinity,
-            child: Image.asset(
-              'assets/workout/day-hero-${widget.dayIndex % 2 + 1}.webp',
-              fit: BoxFit.cover,
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          phase,
-          style: AppType.small.copyWith(fontSize: 10, letterSpacing: 2.4, color: phaseColour),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          _resting ? 'Breathe' : _move.name,
-          style: AppType.display.copyWith(fontSize: 30, height: 1.1),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          _resting ? 'Next: ${_isLast ? 'last one' : _day.moves[_step + 1].name}' : _move.reps,
-          style: AppType.body.copyWith(fontSize: 13, color: AppColors.inkSoft),
-        ),
-        const Spacer(),
-        Center(
-          child: SizedBox(
-            width: 230,
-            height: 230,
-            child: AnimatedBuilder(
-              animation: _ticker,
-              builder: (context, _) {
-                final value = (1 - _ticker.value).clamp(0.0, 1.0);
-                return Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    SizedBox(
-                      width: 230,
-                      height: 230,
-                      child: CircularProgressIndicator(
-                        value: value,
-                        strokeWidth: 10,
-                        backgroundColor: AppColors.panel3,
-                        valueColor: AlwaysStoppedAnimation(phaseColour),
-                        strokeCap: StrokeCap.round,
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: ['Core', 'Shoulders', 'Legs'].map((area) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.panel2,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
                       ),
-                    ),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(16),
-                          child: SizedBox(
-                            width: 96,
-                            height: 96,
-                            child: Image.asset(
-                              moveArt(_day.moves[_step].name),
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          _waiting ? '$_gap' : '$_left',
-                          style: AppType.display.copyWith(fontSize: 64, height: 1),
-                        ),
-                        Text(
-                          _waiting ? 'get ready' : 'seconds',
-                          style: AppType.small.copyWith(fontSize: 11, color: AppColors.inkFaint),
-                        ),
-                      ],
-                    ),
-                  ],
+                      const SizedBox(width: 6),
+                      Text(area, style: AppType.body.copyWith(fontSize: 11.5)),
+                    ],
+                  ),
                 );
-              },
-            ),
-          ),
-        ),
-        const Spacer(),
-        Row(
-          children: [
-            Expanded(
-              child: SizedBox(
-                height: 54,
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: AppColors.lineStrong),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(27)),
-                  ),
-                  onPressed: _togglePause,
-                  child: Text(
-                    _paused ? 'Resume' : 'Pause',
-                    style: AppType.body.copyWith(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.ink,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: SizedBox(
-                height: 54,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.accent,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(27)),
-                  ),
-                  onPressed: () {
-                    // a tap while the five second gap runs means "now"
-                    if (_waiting) {
-                      final next = _pending;
-                      _second?.cancel();
-                      setState(() => _waiting = false);
-                      _pending = null;
-                      if (next != null) {
-                        next();
-                      } else {
-                        _advance();
-                      }
-                      return;
-                    }
-                    _second?.cancel();
-                    if (!_resting) {
-                      // skipping the work still earns the rest, plus twenty seconds
-                      _startStep(_step, resting: true, restSeconds: _move.rest + 20);
-                      return;
-                    }
-                    _advance();
-                  },
-                  child: Text(
-                    _waiting ? 'Now' : (_resting ? 'Skip rest' : 'Skip · +20s rest'),
-                    style: AppType.body.copyWith(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
+              }).toList(),
             ),
           ],
         ),
-      ],
-    );
-  }
-
-  Widget _done() {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.check_circle_rounded, size: 64, color: AppColors.ok),
-          const SizedBox(height: 16),
-          Text('Day ${widget.dayIndex + 1} done', style: AppType.display.copyWith(fontSize: 26)),
-          const SizedBox(height: 8),
-          Text(
-            '${_day.moves.length} movements, ${_day.minutes} minutes. '
-            'Day ${widget.dayIndex + 2} opens tomorrow.',
-            textAlign: TextAlign.center,
-            style: AppType.body.copyWith(fontSize: 13, color: AppColors.inkSoft),
-          ),
-          const SizedBox(height: 24),
-          SizedBox(
-            width: 220,
-            height: 52,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.ink,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-              ),
-              onPressed: () => Navigator.pop(context),
-              child: Text(
-                'Back to the plan',
-                style: AppType.body.copyWith(fontWeight: FontWeight.w600, color: Colors.white),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
