@@ -390,9 +390,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       ];
     }
 
-    return _motivations.map((option) {
+    final rows = <Widget>[];
+    for (final option in _motivations) {
       final active = _motivation.contains(option);
-      return GestureDetector(
+      rows.add(GestureDetector(
         onTap: () => setState(() {
           if (active) {
             _motivation.remove(option);
@@ -418,17 +419,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ],
           ),
         ),
-      );
-    }).toList()
-      ..add(
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            'Pick up to three. ${_motivation.length}/3 chosen.',
-            style: AppType.small.copyWith(fontSize: 11, color: AppColors.inkFaint),
-          ),
+      ));
+    }
+    rows.add(
+      Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Text(
+          'Pick up to three. ${_motivation.length}/3 chosen.',
+          style: AppType.small.copyWith(fontSize: 11, color: AppColors.inkFaint),
         ),
-      );
+      ),
+    );
+    return rows;
   }
 
   Widget _radio(bool active) {
