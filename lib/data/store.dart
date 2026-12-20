@@ -43,6 +43,15 @@ class Store extends ChangeNotifier {
   int previousStreak = 0;
   /// yyyy-mm-dd the fresh-start screen was last shown.
   String freshStartSeen = '';
+
+  /// yyyy-mm-dd -> true when every quest that day was kept.
+  Map<String, bool> dayLog = {};
+  /// yyyy-mm-dd of the day the XP Rush was joined.
+  String xpRushDay = '';
+  /// Milestones already paid out (7, 30, 100).
+  List<int> rewardsClaimed = [];
+  /// Weekly mirror photographs.
+  List<String> mirrorPhotos = [];
   int longest = 0;
   int days = 0;
   int gates = 0;
@@ -117,6 +126,17 @@ class Store extends ChangeNotifier {
         lastActiveDay = map['lastActiveDay'] as String? ?? '';
         previousStreak = (map['previousStreak'] as num?)?.toInt() ?? 0;
         freshStartSeen = map['freshStartSeen'] as String? ?? '';
+        final log = map['dayLog'];
+        if (log is Map) {
+          dayLog = log.map((key, value) => MapEntry(key.toString(), value == true));
+        }
+        xpRushDay = map['xpRushDay'] as String? ?? '';
+        rewardsClaimed = (map['rewardsClaimed'] as List<dynamic>? ?? const [])
+            .map((item) => (item as num).toInt())
+            .toList();
+        mirrorPhotos = (map['mirrorPhotos'] as List<dynamic>? ?? const [])
+            .map((item) => item.toString())
+            .toList();
         longest = (map['longest'] as num?)?.toInt() ?? 0;
         days = (map['days'] as num?)?.toInt() ?? 0;
         gates = (map['gates'] as num?)?.toInt() ?? 0;
@@ -222,6 +242,7 @@ class Store extends ChangeNotifier {
           if (streak > longest) longest = streak;
           days += 1;
         }
+        dayLog[today] = true;
       }
     } else {
       xp = (xp - done.xp).clamp(0, 100000);
@@ -438,7 +459,151 @@ class Store extends ChangeNotifier {
     await _persist();
   }
 
+  static String _weekKey() {
+    final now = DateTime.now();
+    final first = now.subtract(Duration(days: now.weekday - 1));
+    return '${first.year}-${first.month}-${first.day}';
+  }
+
+  bool get xpRushJoined => xpRushDay == _weekKey();
+
+  /// Joining the weekly rush pays fifty once.
+  Future<void> joinXpRush() async {
+    if (xpRushJoined) return;
+    xpRushDay = _weekKey();
+    xp += 50;
+    while (xp >= 1000) {
+      xp -= 1000;
+      level += 1;
+    }
+    notifyListeners();
+    await _persist();
+  }
+
+  /// Day 7, 30 and 100 hand out a reward, once each.
+  int? get nextReward {
+    for (final milestone in [7, 30, 100]) {
+      if (streak >= milestone && !rewardsClaimed.contains(milestone)) return milestone;
+    }
+    return null;
+  }
+
+  Future<int?> claimReward() async {
+    final milestone = nextReward;
+    if (milestone == null) return null;
+    rewardsClaimed = [...rewardsClaimed, milestone];
+    final bonus = milestone * 10;
+    xp += bonus;
+    freezers += 1;
+    while (xp >= 1000) {
+      xp -= 1000;
+      level += 1;
+    }
+    notifyListeners();
+    await _persist();
+    return bonus;
+  }
+
+  /// The days that were missed, newest first.
+  List<String> get missedDays {
+    if (dayLog.isEmpty) return const [];
+    final today = DateTime.now();
+    final missed = <String>[];
+    for (var i = 1; i <= 30; i++) {
+      final day = today.subtract(Duration(days: i));
+      final key = '${day.year}-${day.month}-${day.day}';
+      if (dayLog.containsKey(key) && dayLog[key] == false) missed.add(key);
+    }
+    return missed;
+  }
+
+  Future<void> addMirrorPhoto(String path) async {
+    mirrorPhotos = [...mirrorPhotos, path];
+    notifyListeners();
+    await _persist();
+  }
+
+  /// The whole record as JSON, for a backup file.
+  String exportJson() => jsonEncode({
+        'name': name,
+        'avatar': avatar,
+        'age': age,
+        'heightCm': heightCm,
+        'weightKg': weightKg,
+        'gender': gender,
+        'goal': goal,
+        'experience': experience,
+        'daysPerWeek': daysPerWeek,
+        'focus': focus,
+        'motivation': motivation,
+        'level': level,
+        'xp': xp,
+        'streak': streak,
+        'longest': longest,
+        'cleared': cleared,
+        'penalties': penalties,
+        'freezers': freezers,
+        'quests': quests.map((quest) => quest.toJson()).toList(),
+        'gates': gatesList.map((gate) => gate.toJson()).toList(),
+        'dayLog': dayLog,
+      });
+
+  /// Reading a backup file back in. Returns false when the text is not one.
+  Future<bool> importJson(String text) async {
+    try {
+      final map = jsonDecode(text) as Map<String, dynamic>;
+      name = map['name'] as String? ?? name;
+      avatar = map['avatar'] as String? ?? avatar;
+      age = (map['age'] as num?)?.toInt() ?? age;
+      heightCm = (map['heightCm'] as num?)?.toInt() ?? heightCm;
+      weightKg = (map['weightKg'] as num?)?.toInt() ?? weightKg;
+      gender = map['gender'] as String? ?? gender;
+      goal = map['goal'] as String? ?? goal;
+      experience = map['experience'] as String? ?? experience;
+      daysPerWeek = (map['daysPerWeek'] as num?)?.toInt() ?? daysPerWeek;
+      focus = map['focus'] as String? ?? focus;
+      motivation = map['motivation'] as String? ?? motivation;
+      level = (map['level'] as num?)?.toInt() ?? level;
+      xp = (map['xp'] as num?)?.toInt() ?? xp;
+      streak = (map['streak'] as num?)?.toInt() ?? streak;
+      longest = (map['longest'] as num?)?.toInt() ?? longest;
+      penalties = (map['penalties'] as num?)?.toInt() ?? penalties;
+      freezers = (map['freezers'] as num?)?.toInt() ?? freezers;
+      final rawQuests = map['quests'];
+      if (rawQuests is List) {
+        quests = rawQuests
+            .map((item) => Quest.fromJson(item as Map<String, dynamic>))
+            .toList(growable: false);
+      }
+      final rawGates = map['gates'];
+      if (rawGates is List) {
+        gatesList = rawGates
+            .map((item) => Gate.fromJson(item as Map<String, dynamic>))
+            .toList(growable: false);
+      }
+      final log = map['dayLog'];
+      if (log is Map) {
+        dayLog = log.map((key, value) => MapEntry(key.toString(), value == true));
+      }
+      await saveName(name);
+      await _persist();
+      notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> _persist() async {
+    await _prefs.setString(
+      'solorise-widget',
+      jsonEncode({
+        'streak': streak,
+        'level': level,
+        'cleared': cleared,
+        'total': total,
+      }),
+    );
     await _prefs.setString(_keyQuests, jsonEncode(quests.map((q) => q.toJson()).toList()));
     await _prefs.setString(_keyGates, jsonEncode(gatesList.map((g) => g.toJson()).toList()));
     await _prefs.setString(
@@ -450,6 +615,10 @@ class Store extends ChangeNotifier {
         'lastActiveDay': lastActiveDay,
         'previousStreak': previousStreak,
         'freshStartSeen': freshStartSeen,
+        'dayLog': dayLog,
+        'xpRushDay': xpRushDay,
+        'rewardsClaimed': rewardsClaimed,
+        'mirrorPhotos': mirrorPhotos,
         'longest': longest,
         'days': days,
         'gates': gates,
