@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import '../widgets/art_backdrop.dart';
 import '../widgets/pine_bar.dart';
 import '../widgets/side_menu.dart';
+import 'fresh_start_screen.dart';
 import 'gates_screen.dart';
 import 'plan_screen.dart';
 import 'scan_screen.dart';
@@ -21,6 +22,25 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // a missed day is answered the moment the app opens
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (!StoreScope.of(context).needsFreshStart) return;
+      Navigator.of(context).push(
+        PageRouteBuilder(
+          transitionDuration: pageDuration,
+          pageBuilder: (_, animation, __) => FadeTransition(
+            opacity: animation,
+            child: const FreshStartScreen(),
+          ),
+        ),
+      );
+    });
+  }
 
   void _openScan(BuildContext context) {
     Navigator.of(context).push(

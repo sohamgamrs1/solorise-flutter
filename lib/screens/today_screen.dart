@@ -10,6 +10,7 @@ import '../models/quest.dart';
 import '../theme/app_theme.dart';
 import '../widgets/section_label.dart';
 import '../widgets/mark.dart';
+import '../widgets/quest_history_sheet.dart';
 import '../widgets/quest_row.dart';
 import 'coach_screen.dart';
 import 'settings_screen.dart';
@@ -647,6 +648,7 @@ class _TodayScreenState extends State<TodayScreen> {
   Future<void> _editQuest(Store store, Quest quest) async {
     final title = TextEditingController(text: quest.title);
     final target = TextEditingController(text: '${quest.target}');
+    var frequency = quest.frequency;
     var difficulty = quest.difficulty;
     var picture = quest.image;
 
@@ -672,6 +674,60 @@ class _TodayScreenState extends State<TodayScreen> {
                     filled: true,
                     fillColor: AppColors.panel2,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'HOW OFTEN',
+                  style: AppType.small.copyWith(fontSize: 9.5, letterSpacing: 1.2, color: AppColors.inkFaint),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 7,
+                  runSpacing: 7,
+                  children: ['Every day', '3× a week', '5× a week'].map((option) {
+                    final active = frequency == option;
+                    return GestureDetector(
+                      onTap: () => setSheet(() => frequency = option),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: active ? AppColors.accent : Colors.transparent,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: active ? AppColors.accent : AppColors.line),
+                        ),
+                        child: Text(
+                          option,
+                          style: AppType.body.copyWith(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: active ? Colors.white : AppColors.inkSoft,
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 12),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                    showQuestHistory(context, quest);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppColors.line),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.insights_rounded, size: 14, color: AppColors.accent),
+                        const SizedBox(width: 6),
+                        Text('History and streak', style: AppType.body.copyWith(fontSize: 11.5)),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -809,6 +865,7 @@ class _TodayScreenState extends State<TodayScreen> {
         difficulty: difficulty,
         target: int.tryParse(target.text) ?? quest.target,
         image: picture,
+        frequency: frequency,
       );
     }
   }
