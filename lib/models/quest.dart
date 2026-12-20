@@ -9,6 +9,7 @@ class Quest {
     this.image,
     this.description = '',
     this.category = 'Mind',
+    this.frequency = 'Every day',
   });
 
   final String id;
@@ -21,6 +22,9 @@ class Quest {
   final String? image;
   final String description;
   final String category;
+
+  /// Every day, or a set number of times a week.
+  final String frequency;
 
   int get xp {
     switch (difficulty) {
@@ -37,7 +41,14 @@ class Quest {
     }
   }
 
-  Quest copyWith({bool? cleared, String? title, String? difficulty, int? target, String? image}) =>
+  Quest copyWith({
+    bool? cleared,
+    String? title,
+    String? difficulty,
+    int? target,
+    String? image,
+    String? frequency,
+  }) =>
       Quest(
         id: id,
         title: title ?? this.title,
@@ -47,6 +58,7 @@ class Quest {
         image: image ?? this.image,
         description: description ?? this.description,
         category: category ?? this.category,
+        frequency: frequency ?? this.frequency,
       );
 
   Map<String, dynamic> toJson() => {
@@ -58,6 +70,7 @@ class Quest {
         'image': image,
         'description': description,
         'category': category,
+        'frequency': frequency,
       };
 
   factory Quest.fromJson(Map<String, dynamic> json) => Quest(
@@ -69,6 +82,7 @@ class Quest {
         image: json['image'] as String?,
         description: json['description'] as String? ?? '',
         category: json['category'] as String? ?? 'Mind',
+        frequency: json['frequency'] as String? ?? 'Every day',
       );
 }
 
