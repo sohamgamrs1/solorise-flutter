@@ -8,6 +8,7 @@ import '../screens/coach_screen.dart';
 import '../screens/mirror_screen.dart';
 import '../screens/pact_screen.dart';
 import '../screens/penalty_screen.dart';
+import '../screens/progress_screen.dart';
 import '../screens/pro_sheet.dart';
 import '../screens/rank_screen.dart';
 import '../screens/settings_screen.dart';
@@ -116,6 +117,8 @@ class SideMenu extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 children: [
+                  _row(context, Icons.insights_rounded, 'Progress', 'Week, month and year',
+                      const ProgressScreen()),
                   _row(context, Icons.calendar_month_outlined, 'Progress calendar', 'The month, kept',
                       const CalendarScreen()),
                   _row(context, Icons.verified_user_outlined, 'Penalty', 'What a missed day costs',
