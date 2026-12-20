@@ -13,6 +13,7 @@ import '../widgets/mark.dart';
 import '../widgets/quest_history_sheet.dart';
 import '../widgets/quest_row.dart';
 import 'coach_screen.dart';
+import 'gates_screen.dart';
 import 'settings_screen.dart';
 import 'share_screen.dart';
 
@@ -25,6 +26,24 @@ class TodayScreen extends StatefulWidget {
 }
 
 class _TodayScreenState extends State<TodayScreen> {
+  /// 0 as entered, 1 by rank (heaviest first), 2 A to Z.
+  int _sort = 0;
+
+  void _cycleSort() => setState(() => _sort = (_sort + 1) % 3);
+
+  List<Quest> _sorted(List<Quest> quests) {
+    final list = List<Quest>.from(quests);
+    switch (_sort) {
+      case 1:
+        const order = ['S', 'A', 'B', 'C', 'D', 'E'];
+        list.sort((a, b) => order.indexOf(a.difficulty).compareTo(order.indexOf(b.difficulty)));
+        break;
+      case 2:
+        list.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+        break;
+    }
+    return list;
+  }
   Timer? _tick;
   String _left = '--:--:--';
 
@@ -75,7 +94,7 @@ class _TodayScreenState extends State<TodayScreen> {
                 const SizedBox(height: 22),
                 _questsHeader(store),
                 const SizedBox(height: 12),
-                ...store.quests.map(
+                ..._sorted(store.quests).map(
                   (quest) => QuestRow(
                     key: ValueKey(quest.id),
                     quest: quest,
@@ -440,6 +459,22 @@ class _TodayScreenState extends State<TodayScreen> {
           ],
         ),
         const Spacer(),
+        _miniAction(Icons.swap_vert_rounded, _cycleSort, filled: false),
+        const SizedBox(width: 6),
+        _miniAction(
+          Icons.route_rounded,
+          () => Navigator.of(context).push(
+            PageRouteBuilder(
+              transitionDuration: pageDuration,
+              pageBuilder: (_, animation, __) => FadeTransition(
+                opacity: animation,
+                child: const GatesScreen(),
+              ),
+            ),
+          ),
+          filled: false,
+        ),
+        const SizedBox(width: 6),
         _miniAction(Icons.add_rounded, () => _addQuest(store), filled: true),
       ],
     );

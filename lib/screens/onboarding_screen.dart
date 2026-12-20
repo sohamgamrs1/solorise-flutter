@@ -4,9 +4,10 @@ import '../data/store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/wheel.dart';
 import 'home_shell.dart';
+import 'legal_screen.dart';
 
-/// Four questions, one at a time, in the reference's shape: a progress line, a
-/// bold question, and full-width answer cards with a radio circle.
+/// Five questions. Each one must be answered before Continue works, and the
+/// age step needs both boxes ticked.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -19,9 +20,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   int _step = 0;
   String _avatar = '01';
-  String _gender = 'Male';
-  int _age = 21;
-  String _motivation = 'Health and energy';
+  String _gender = '';
+  int _age = 0;
+  final _motivation = <String>{};
+
+  bool _olderThan13 = false;
+  bool _acceptedTerms = false;
+  String? _nameError;
 
   static const _steps = 5;
   static const _genders = ['Male', 'Female', 'Other'];
@@ -41,13 +46,35 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
+  /// Plain letters only, two to twelve of them.
+  bool get _nameOk => RegExp(r'^[A-Za-z]{2,12}$').hasMatch(_name.text.trim());
+
+  bool get _canContinue {
+    switch (_step) {
+      case 0:
+        return _nameOk;
+      case 1:
+        return _avatar.isNotEmpty;
+      case 2:
+        return _gender.isNotEmpty;
+      case 3:
+        return _age >= 13 && _olderThan13 && _acceptedTerms;
+      default:
+        return _motivation.isNotEmpty;
+    }
+  }
+
   Future<void> _next() async {
+    if (!_canContinue) return;
+
     if (_step < _steps - 1) {
       setState(() => _step += 1);
       return;
     }
+
     final store = StoreScope.of(context);
-    await store.saveName(_name.text);
+    await store.saveName(_name.text.trim());
+    await store.saveAvatar(_avatar);
     await store.saveBody(
       age: _age,
       heightCm: store.heightCm,
@@ -56,8 +83,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       daysPerWeek: store.daysPerWeek,
       focus: store.focus,
     );
-    await store.saveAvatar(_avatar);
-    await store.saveProfileAnswers(gender: _gender, motivation: _motivation);
+    await store.saveProfileAnswers(
+      gender: _gender,
+      motivation: _motivation.join(', '),
+    );
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       PageRouteBuilder(
@@ -82,7 +111,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.panel2,
+      backgroundColor: AppColors.canvas,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
@@ -114,7 +143,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 26),
+              const SizedBox(height: 24),
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
@@ -124,7 +153,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         _question(),
                         style: AppType.display.copyWith(fontSize: 28, height: 1.15),
                       ),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 20),
                       ..._answers(),
                     ],
                   ),
@@ -135,16 +164,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 height: 54,
                 child: FilledButton(
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.accent.withValues(alpha: 0.35),
+                    backgroundColor: _canContinue
+                        ? AppColors.accent
+                        : AppColors.accent.withValues(alpha: 0.28),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
-                  onPressed: _next,
+                  onPressed: _canContinue ? _next : null,
                   child: Text(
                     'Continue',
                     style: AppType.display.copyWith(
                       fontSize: 15,
                       letterSpacing: 0.6,
-                      color: AppColors.ink,
+                      color: _canContinue ? Colors.white : AppColors.inkSoft,
                     ),
                   ),
                 ),
@@ -167,7 +198,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       case 3:
         return 'How old are you?';
       default:
-        return 'What motivates you?';
+        return 'What motivates you most?';
     }
   }
 
@@ -177,12 +208,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         TextField(
           controller: _name,
           autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          onChanged: (value) {
+            setState(() {
+              if (value.trim().isEmpty) {
+                _nameError = null;
+              } else if (!RegExp(r'^[A-Za-z]{2,12}$').hasMatch(value.trim())) {
+                _nameError = 'Letters only, two to twelve of them.';
+              } else {
+                _nameError = null;
+              }
+            });
+          },
           style: AppType.body.copyWith(fontSize: 17),
           decoration: InputDecoration(
             hintText: 'Apex',
             hintStyle: AppType.body.copyWith(color: AppColors.inkFaint),
             filled: true,
-            fillColor: AppColors.canvas,
+            fillColor: AppColors.panel2,
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
@@ -190,8 +233,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: AppColors.line),
+              borderSide: BorderSide(color: _nameError == null ? AppColors.line : AppColors.warn),
             ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          _nameError ?? 'Plain letters only. No spaces, dots or symbols. 2–12 characters.',
+          style: AppType.small.copyWith(
+            fontSize: 11,
+            color: _nameError == null ? AppColors.inkFaint : AppColors.warn,
           ),
         ),
       ];
@@ -248,68 +299,201 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       ];
     }
 
+    if (_step == 2) {
+      return _genders.map((option) {
+        final active = _gender == option;
+        return GestureDetector(
+          onTap: () => setState(() => _gender = option),
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+            decoration: BoxDecoration(
+              color: AppColors.panel2,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: active ? AppColors.accent : AppColors.line),
+            ),
+            child: Row(
+              children: [
+                _radio(active),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(option, style: AppType.display.copyWith(fontSize: 15, height: 1.3)),
+                ),
+              ],
+            ),
+          ),
+        );
+      }).toList();
+    }
+
     if (_step == 3) {
       return [
         Wheel(
           values: List.generate(83, (index) => index + 13),
-          value: _age,
+          value: _age < 13 ? 21 : _age,
           onChanged: (value) => setState(() => _age = value),
           format: (value) => '$value',
-          height: 260,
+          height: 200,
         ),
+        const SizedBox(height: 18),
+        _check(
+          value: _olderThan13,
+          onChanged: (value) => setState(() => _olderThan13 = value),
+          child: Text(
+            'I am older than 13 years',
+            style: AppType.body.copyWith(fontSize: 13.5),
+          ),
+        ),
+        const SizedBox(height: 10),
+        _check(
+          value: _acceptedTerms,
+          onChanged: (value) => setState(() => _acceptedTerms = value),
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text('I accept the ', style: AppType.body.copyWith(fontSize: 13.5)),
+              GestureDetector(
+                onTap: () => _openLegal('terms'),
+                child: Text(
+                  'Terms of Service',
+                  style: AppType.body.copyWith(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.accent,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
+              Text(' and ', style: AppType.body.copyWith(fontSize: 13.5)),
+              GestureDetector(
+                onTap: () => _openLegal('privacy'),
+                child: Text(
+                  'Privacy Policy',
+                  style: AppType.body.copyWith(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.accent,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (!_canContinue) ...[
+          const SizedBox(height: 10),
+          Text(
+            'Tick both boxes to continue.',
+            style: AppType.small.copyWith(fontSize: 11, color: AppColors.inkFaint),
+          ),
+        ],
       ];
     }
 
-    final options = _step == 2 ? _genders : _motivations;
-    final chosen = _step == 2 ? _gender : _motivation;
-
-    return options.map((option) {
-      final active = option == chosen;
+    return _motivations.map((option) {
+      final active = _motivation.contains(option);
       return GestureDetector(
         onTap: () => setState(() {
-          if (_step == 2) {
-            _gender = option;
-          } else {
-            _motivation = option;
+          if (active) {
+            _motivation.remove(option);
+          } else if (_motivation.length < 3) {
+            _motivation.add(option);
           }
         }),
         child: Container(
           margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           decoration: BoxDecoration(
-            color: AppColors.canvas,
+            color: AppColors.panel2,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: active ? AppColors.accent : AppColors.line),
           ),
           child: Row(
             children: [
-              Container(
-                width: 26,
-                height: 26,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: active ? AppColors.accent : Colors.transparent,
-                  border: Border.all(
-                    color: active ? AppColors.accent : AppColors.lineStrong,
-                    width: 1.4,
-                  ),
-                ),
-                child: active
-                    ? const Icon(Icons.check_rounded, size: 15, color: Colors.white)
-                    : null,
-              ),
+              _radio(active),
               const SizedBox(width: 14),
               Expanded(
-                child: Text(
-                  option,
-                  style: AppType.display.copyWith(fontSize: 15, height: 1.3),
-                ),
+                child: Text(option, style: AppType.display.copyWith(fontSize: 14.5, height: 1.3)),
               ),
-              Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.inkFaint),
             ],
           ),
         ),
       );
-    }).toList();
+    }).toList()
+      ..add(
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            'Pick up to three. ${_motivation.length}/3 chosen.',
+            style: AppType.small.copyWith(fontSize: 11, color: AppColors.inkFaint),
+          ),
+        ),
+      );
+  }
+
+  Widget _radio(bool active) {
+    return Container(
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: active ? AppColors.accent : Colors.transparent,
+        border: Border.all(
+          color: active ? AppColors.accent : AppColors.lineStrong,
+          width: 1.4,
+        ),
+      ),
+      child: active ? const Icon(Icons.check_rounded, size: 14, color: Colors.white) : null,
+    );
+  }
+
+  Widget _check({
+    required bool value,
+    required ValueChanged<bool> onChanged,
+    required Widget child,
+  }) {
+    return GestureDetector(
+      onTap: () => onChanged(!value),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        decoration: BoxDecoration(
+          color: AppColors.panel2,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: value ? AppColors.accent : AppColors.line),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6),
+                color: value ? AppColors.accent : Colors.transparent,
+                border: Border.all(
+                  color: value ? AppColors.accent : AppColors.lineStrong,
+                  width: 1.4,
+                ),
+              ),
+              child: value ? const Icon(Icons.check_rounded, size: 14, color: Colors.white) : null,
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: child),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _openLegal(String kind) {
+    Navigator.of(context).push(
+      PageRouteBuilder(
+        transitionDuration: pageDuration,
+        pageBuilder: (_, animation, __) => FadeTransition(
+          opacity: animation,
+          child: LegalScreen(kind: kind),
+        ),
+      ),
+    );
   }
 }
