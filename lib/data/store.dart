@@ -274,6 +274,8 @@ class Store extends ChangeNotifier {
     String? difficulty,
     int? target,
     String? image,
+    String? frequency,
+    String? description,
   }) async {
     quests = quests.map((quest) {
       if (quest.id != id) return quest;
