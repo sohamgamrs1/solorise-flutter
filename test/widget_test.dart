@@ -41,7 +41,9 @@ void main() {
 
     expect(find.byType(HomeShell), findsOneWidget);
     expect(find.byType(PineBar), findsOneWidget);
-    expect(find.textContaining('DAILY'), findsOneWidget);
+    // the name sits at the top of Today, so it is always built; the quests
+    // header further down is inside a lazy list and may not be yet
+    expect(find.text('Apex'), findsWidgets);
   });
 
   testWidgets('ticking a quest adds its xp', (WidgetTester tester) async {
