@@ -55,7 +55,6 @@ flutter:
     - assets/challenge/
     - assets/moves/
     - assets/dungeons/
-    - assets/art/
     - assets/ranks/
     - assets/workout_lib/
     - assets/plans/
