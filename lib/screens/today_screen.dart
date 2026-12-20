@@ -89,6 +89,8 @@ class _TodayScreenState extends State<TodayScreen> {
                 _clock(),
                 const SizedBox(height: 14),
                 _stats(store),
+                _rushCard(store),
+                _rewardCard(store),
                 const SizedBox(height: 12),
                 _coachDoor(context),
                 const SizedBox(height: 22),
@@ -314,6 +316,112 @@ class _TodayScreenState extends State<TodayScreen> {
               ),
             ),
             Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.accent),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _rushCard(Store store) {
+    final joined = store.xpRushJoined;
+    final left = 7 - DateTime.now().weekday;
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.panel2,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: AppColors.accent.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(Icons.bolt_rounded, size: 20, color: AppColors.accent),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'This week · $left ${left == 1 ? 'day' : 'days'} left',
+                  style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkFaint),
+                ),
+                const SizedBox(height: 2),
+                Text('XP Rush', style: AppType.display.copyWith(fontSize: 16)),
+                const SizedBox(height: 2),
+                Text(
+                  joined ? 'Joined · +50 xp paid' : 'Join for +50 XP',
+                  style: AppType.body.copyWith(fontSize: 11.5, color: AppColors.inkSoft),
+                ),
+              ],
+            ),
+          ),
+          GestureDetector(
+            onTap: joined ? null : () => store.joinXpRush(),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: joined ? AppColors.panel3 : AppColors.accent,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                joined ? 'Joined' : 'Join',
+                style: AppType.body.copyWith(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: joined ? AppColors.inkSoft : Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _rewardCard(Store store) {
+    final milestone = store.nextReward;
+    if (milestone == null) return const SizedBox.shrink();
+    return GestureDetector(
+      onTap: () async {
+        final bonus = await store.claimReward();
+        if (!mounted || bonus == null) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Day $milestone reward: +$bonus xp and a freezer.',
+              style: AppType.body.copyWith(fontSize: 13, color: Colors.white),
+            ),
+            backgroundColor: AppColors.ink,
+          ),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.accent.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.accent),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.card_giftcard_rounded, size: 20, color: AppColors.accent),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Day $milestone reward is ready — tap to claim',
+                style: AppType.body.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600),
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.accent),
           ],
         ),
       ),

@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../data/store.dart';
 import '../theme/app_theme.dart';
@@ -69,6 +72,81 @@ class MirrorScreen extends StatelessWidget {
               Expanded(child: _stat('CLEARED', '${store.cleared}')),
             ],
           ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Text(
+                'THE TIMELINE',
+                style: AppType.small.copyWith(fontSize: 10, letterSpacing: 1.3, color: AppColors.inkFaint),
+              ),
+              const Spacer(),
+              GestureDetector(
+                onTap: () async {
+                  final picked = await ImagePicker().pickImage(
+                    source: ImageSource.gallery,
+                    maxWidth: 1200,
+                    imageQuality: 70,
+                  );
+                  if (picked != null) await store.addMirrorPhoto(picked.path);
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.line),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.add_a_photo_outlined, size: 14, color: AppColors.accent),
+                      const SizedBox(width: 6),
+                      Text('Add a photo', style: AppType.body.copyWith(fontSize: 11.5)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (store.mirrorPhotos.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.line),
+              ),
+              child: Text(
+                'One photo a week is enough. It never leaves this device.',
+                style: AppType.body.copyWith(fontSize: 12.5, color: AppColors.inkSoft),
+              ),
+            )
+          else ...[
+            SizedBox(
+              height: 150,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: store.mirrorPhotos.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 10),
+                itemBuilder: (context, index) {
+                  return ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: SizedBox(
+                      width: 110,
+                      child: Image.file(
+                        File(store.mirrorPhotos[index]),
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stack) => Container(color: AppColors.panel3),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${store.mirrorPhotos.length} photos · newest on the right',
+              style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkFaint),
+            ),
+          ],
           const SizedBox(height: 18),
           Text(
             'Log your weight each week in Settings to keep this honest.',

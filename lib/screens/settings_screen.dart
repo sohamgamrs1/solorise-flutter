@@ -1,8 +1,11 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../data/backup.dart';
 import '../data/pro_code.dart';
 import '../data/settings_store.dart';
+import 'package:share_plus/share_plus.dart';
+
 import '../data/store.dart';
 import '../theme/app_theme.dart';
 import 'pro_sheet.dart';
@@ -40,6 +43,55 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _row('Name', store.name.isEmpty ? 'Unnamed' : store.name, trailing: Icons.edit_outlined, onTap: () => _rename(store)),
           ]),
           _section('Appearance', [
+            _action('Export a backup', 'A file you keep', () async {
+              final file = File('${Directory.systemTemp.path}/solorise-backup.json');
+              await file.writeAsString(store.exportJson());
+              await Share.shareXFiles([XFile(file.path)], subject: 'Solorise backup');
+            }),
+            _action('Import a backup', 'Paste the file text', () async {
+              final controller = TextEditingController();
+              final text = await showDialog<String>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  backgroundColor: AppColors.canvas,
+                  title: Text('Paste the backup', style: AppType.display.copyWith(fontSize: 17)),
+                  content: TextField(
+                    controller: controller,
+                    maxLines: 6,
+                    style: AppType.body.copyWith(fontSize: 12),
+                    decoration: InputDecoration(
+                      hintText: '{"name":"Apex", …}',
+                      hintStyle: AppType.body.copyWith(fontSize: 12, color: AppColors.inkFaint),
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text('Cancel', style: AppType.body.copyWith(fontSize: 13)),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, controller.text),
+                      child: Text(
+                        'Restore',
+                        style: AppType.body.copyWith(fontSize: 13, color: AppColors.accent),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+              if (text == null || text.trim().isEmpty) return;
+              final ok = await store.importJson(text.trim());
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    ok ? 'Backup restored.' : 'That text is not a Solorise backup.',
+                    style: AppType.body.copyWith(fontSize: 13, color: Colors.white),
+                  ),
+                  backgroundColor: AppColors.ink,
+                ),
+              );
+            }),
             _action('Themes', 'Seven rooms. Some open with rank.', () {
               Navigator.of(context).push(
                 PageRouteBuilder(

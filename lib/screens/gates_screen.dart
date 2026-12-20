@@ -7,6 +7,7 @@ import '../data/dungeons.dart';
 import '../data/store.dart';
 import '../models/gate.dart';
 import '../theme/app_theme.dart';
+import 'boss_screen.dart';
 
 /// The gates: a goal with an end, a weight, a reward, and its own quests.
 /// Two rooms — the roads you have taken, and the ones you can take.
@@ -389,6 +390,40 @@ class _GatesScreenState extends State<GatesScreen> {
               ],
             ),
             const SizedBox(height: 16),
+            if (running && gate.bossOpen)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: AppColors.accent),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                    onPressed: () {
+                      Navigator.pop(sheetContext);
+                      Navigator.of(context).push(
+                        PageRouteBuilder(
+                          transitionDuration: pageDuration,
+                          pageBuilder: (_, animation, __) => FadeTransition(
+                            opacity: animation,
+                            child: BossScreen(gate: gate),
+                          ),
+                        ),
+                      );
+                    },
+                    child: Text(
+                      'The boss is awake · fight',
+                      style: AppType.body.copyWith(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.accent,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             SizedBox(
               width: double.infinity,
               height: 50,

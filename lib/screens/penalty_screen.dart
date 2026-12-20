@@ -121,6 +121,38 @@ class PenaltyScreen extends StatelessWidget {
               ],
             ),
           ),
+          if (store.missedDays.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            Text(
+              'MISSED DAYS',
+              style: AppType.small.copyWith(fontSize: 10, letterSpacing: 1.3, color: AppColors.inkFaint),
+            ),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.panel2,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.line),
+              ),
+              child: Column(
+                children: store.missedDays.take(10).map((day) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      children: [
+                        Icon(Icons.close_rounded, size: 14, color: AppColors.warn),
+                        const SizedBox(width: 10),
+                        Text(day, style: AppType.body.copyWith(fontSize: 12.5)),
+                        const Spacer(),
+                        Text('−50 xp', style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.warn)),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
           const SizedBox(height: 18),
           Text(
             'Freezers also arrive as rewards along the roads, so a long gate is worth keeping.',

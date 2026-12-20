@@ -16,9 +16,9 @@ class CalendarScreen extends StatelessWidget {
     final leading = (first.weekday + 6) % 7; // Monday first
 
     final keptDays = <int>{};
-    for (var i = 0; i < store.streak; i++) {
-      final day = now.subtract(Duration(days: i));
-      if (day.month == now.month) keptDays.add(day.day);
+    for (var day = 1; day <= daysInMonth; day++) {
+      final key = '${now.year}-${now.month}-$day';
+      if (store.dayLog[key] == true) keptDays.add(day);
     }
 
     return Scaffold(
