@@ -37,6 +37,12 @@ class Store extends ChangeNotifier {
   int level = 1;
   int xp = 0;
   int streak = 0;
+  /// yyyy-mm-dd of the last day the quests were all kept.
+  String lastActiveDay = '';
+  /// The streak that was running when it broke, for the fresh-start screen.
+  int previousStreak = 0;
+  /// yyyy-mm-dd the fresh-start screen was last shown.
+  String freshStartSeen = '';
   int longest = 0;
   int days = 0;
   int gates = 0;
@@ -108,6 +114,9 @@ class Store extends ChangeNotifier {
         level = (map['level'] as num?)?.toInt() ?? 1;
         xp = (map['xp'] as num?)?.toInt() ?? 0;
         streak = (map['streak'] as num?)?.toInt() ?? 0;
+        lastActiveDay = map['lastActiveDay'] as String? ?? '';
+        previousStreak = (map['previousStreak'] as num?)?.toInt() ?? 0;
+        freshStartSeen = map['freshStartSeen'] as String? ?? '';
         longest = (map['longest'] as num?)?.toInt() ?? 0;
         days = (map['days'] as num?)?.toInt() ?? 0;
         gates = (map['gates'] as num?)?.toInt() ?? 0;
@@ -206,9 +215,13 @@ class Store extends ChangeNotifier {
         level += 1;
       }
       if (cleared == total) {
-        streak += 1;
-        if (streak > longest) longest = streak;
-        days += 1;
+        final today = _todayKey();
+        if (lastActiveDay != today) {
+          streak += 1;
+          lastActiveDay = today;
+          if (streak > longest) longest = streak;
+          days += 1;
+        }
       }
     } else {
       xp = (xp - done.xp).clamp(0, 100000);
@@ -224,6 +237,7 @@ class Store extends ChangeNotifier {
     int target, {
     String description = '',
     String category = 'Mind',
+    String frequency = 'Every day',
   }) async {
     final trimmed = title.trim();
     if (trimmed.isEmpty) return;
@@ -234,6 +248,7 @@ class Store extends ChangeNotifier {
         title: trimmed,
         description: description,
         category: category,
+        frequency: frequency,
         difficulty: difficulty,
         target: target,
       ),
@@ -269,6 +284,8 @@ class Store extends ChangeNotifier {
         target: target ?? quest.target,
         cleared: quest.cleared,
         image: image ?? quest.image,
+        frequency: frequency ?? quest.frequency,
+        description: description ?? quest.description,
       );
     }).toList(growable: false);
     notifyListeners();
@@ -277,6 +294,41 @@ class Store extends ChangeNotifier {
 
   Future<void> removeQuest(String id) async {
     quests = quests.where((quest) => quest.id != id).toList(growable: false);
+    notifyListeners();
+    await _persist();
+  }
+
+  static String _todayKey() {
+    final now = DateTime.now();
+    return '${now.year}-${now.month}-${now.day}';
+  }
+
+  static String _yesterdayKey() {
+    final day = DateTime.now().subtract(const Duration(days: 1));
+    return '${day.year}-${day.month}-${day.day}';
+  }
+
+  /// True when yesterday went by without the quests being kept, and the
+  /// fresh-start screen has not been shown today yet.
+  bool get needsFreshStart {
+    if (lastActiveDay.isEmpty) return false;
+    if (lastActiveDay == _todayKey()) return false;
+    if (lastActiveDay == _yesterdayKey()) return false;
+    return freshStartSeen != _todayKey();
+  }
+
+  /// A new day, a clean slate: the streak restarts at one and the showing-up
+  /// bonus is paid once.
+  Future<void> claimFreshStart() async {
+    previousStreak = streak;
+    streak = 1;
+    lastActiveDay = _todayKey();
+    freshStartSeen = _todayKey();
+    xp += 10;
+    while (xp >= 1000) {
+      xp -= 1000;
+      level += 1;
+    }
     notifyListeners();
     await _persist();
   }
@@ -393,6 +445,9 @@ class Store extends ChangeNotifier {
         'level': level,
         'xp': xp,
         'streak': streak,
+        'lastActiveDay': lastActiveDay,
+        'previousStreak': previousStreak,
+        'freshStartSeen': freshStartSeen,
         'longest': longest,
         'days': days,
         'gates': gates,
