@@ -1,4 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
+
+import 'package:path_provider/path_provider.dart';
 
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -591,8 +594,19 @@ class Store extends ChangeNotifier {
     await _persist();
   }
 
+  /// Copies the picked photo into the app's own folder, so clearing the
+  /// gallery cache cannot take it away.
   Future<void> addMirrorPhoto(String path) async {
-    mirrorPhotos = [...mirrorPhotos, path];
+    var stored = path;
+    try {
+      final folder = await getApplicationDocumentsDirectory();
+      final target = File('${folder.path}/mirror-${DateTime.now().millisecondsSinceEpoch}.jpg');
+      await File(path).copy(target.path);
+      stored = target.path;
+    } catch (_) {
+      // if the copy fails the picked path is kept, better than losing the entry
+    }
+    mirrorPhotos = [...mirrorPhotos, stored];
     notifyListeners();
     await _persist();
   }

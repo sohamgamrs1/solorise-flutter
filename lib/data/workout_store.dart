@@ -14,6 +14,9 @@ class WorkoutStore extends ChangeNotifier {
   final SharedPreferences _prefs;
   Map<String, PlanProgress> progress = const {};
 
+  /// Every finished session, newest first.
+  List<WorkoutEntry> history = const [];
+
   int get totalDone => progress.values.fold(0, (sum, item) => sum + item.done);
 
   static Future<WorkoutStore> open() async {
@@ -28,29 +31,62 @@ class WorkoutStore extends ChangeNotifier {
     if (raw == null || raw.isEmpty) return;
     try {
       final map = jsonDecode(raw) as Map<String, dynamic>;
-      progress = map.map(
-        (key, value) => MapEntry(key, PlanProgress.fromJson(value as Map<String, dynamic>)),
-      );
+      final rawProgress = map['progress'];
+      if (rawProgress is Map) {
+        progress = rawProgress.map(
+          (key, value) => MapEntry(key, PlanProgress.fromJson(value as Map<String, dynamic>)),
+        );
+      }
+      final rawHistory = map['history'];
+      if (rawHistory is List) {
+        history = rawHistory
+            .map((item) => WorkoutEntry.fromJson(item as Map<String, dynamic>))
+            .toList(growable: false);
+      }
     } catch (_) {
       progress = const {};
     }
   }
 
   /// Marks today's session for a plan as done. One day per calendar day.
-  Future<bool> finishDay(String planId, String dayKey) async {
+  Future<bool> finishDay(
+    String planId,
+    String dayKey, {
+    String name = '',
+    int minutes = 0,
+    int dayIndex = 0,
+  }) async {
     final current = progress[planId];
-    if (current != null && current.lastDay == dayKey) return false;
+    final already = current != null && current.lastDay == dayKey;
 
-    progress = {
-      ...progress,
-      planId: PlanProgress(done: (current?.done ?? 0) + 1, lastDay: dayKey),
-    };
+    // a session is written to the history even when the plan was trained twice
+    history = [
+      WorkoutEntry(
+        planId: planId,
+        name: name.isEmpty ? planId : name,
+        dayIndex: dayIndex,
+        minutes: minutes,
+        dayKey: dayKey,
+      ),
+      ...history,
+    ].take(60).toList(growable: false);
+
+    if (!already) {
+      progress = {
+        ...progress,
+        planId: PlanProgress(done: (current?.done ?? 0) + 1, lastDay: dayKey),
+      };
+    }
+
     notifyListeners();
     await _prefs.setString(
       _key,
-      jsonEncode(progress.map((key, value) => MapEntry(key, value.toJson()))),
+      jsonEncode({
+        'progress': progress.map((key, value) => MapEntry(key, value.toJson())),
+        'history': history.map((entry) => entry.toJson()).toList(),
+      }),
     );
-    return true;
+    return !already;
   }
 }
 
