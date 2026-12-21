@@ -65,6 +65,9 @@ class Store extends ChangeNotifier {
   int questSort = 0;
   int questShow = 0;
   bool notificationsOn = false;
+  /// The weekly target and the day the week starts on.
+  int weeklyGoal = 5;
+  String firstDayOfWeek = 'Monday';
   /// Edited days, keyed 'planId:dayIndex'.
   Map<String, List<Move>> dayOverrides = {};
   int longest = 0;
@@ -161,6 +164,8 @@ class Store extends ChangeNotifier {
         questSort = (map['questSort'] as num?)?.toInt() ?? 0;
         questShow = (map['questShow'] as num?)?.toInt() ?? 0;
         notificationsOn = map['notificationsOn'] as bool? ?? false;
+        weeklyGoal = (map['weeklyGoal'] as num?)?.toInt() ?? 5;
+        firstDayOfWeek = map['firstDayOfWeek'] as String? ?? 'Monday';
         final overrides = map['dayOverrides'];
         if (overrides is Map) {
           dayOverrides = overrides.map((key, value) => MapEntry(
@@ -566,6 +571,13 @@ class Store extends ChangeNotifier {
     await _persist();
   }
 
+  Future<void> saveWeeklyGoal({int? days, String? firstDay}) async {
+    if (days != null) weeklyGoal = days.clamp(1, 7);
+    if (firstDay != null) firstDayOfWeek = firstDay;
+    notifyListeners();
+    await _persist();
+  }
+
   Future<void> setNotifications(bool value) async {
     notificationsOn = value;
     notifyListeners();
@@ -647,8 +659,27 @@ class Store extends ChangeNotifier {
     await _persist();
   }
 
-  /// The whole record as JSON, for a backup file.
-  String exportJson() => jsonEncode({
+  static const _seal = 'solorise-backup-v1';
+
+  /// A light obfuscation: the JSON is XOR-ed with a fixed key and base64-ed,
+  /// so the file cannot be read or edited in a text editor.
+  static String _sealText(String text) {
+    final bytes = utf8.encode(text);
+    final key = utf8.encode(_seal);
+    final out = List<int>.generate(bytes.length, (i) => bytes[i] ^ key[i % key.length]);
+    return 'S1:${base64Encode(out)}';
+  }
+
+  static String _openText(String text) {
+    if (!text.startsWith('S1:')) return text;
+    final raw = base64Decode(text.substring(3));
+    final key = utf8.encode(_seal);
+    final out = List<int>.generate(raw.length, (i) => raw[i] ^ key[i % key.length]);
+    return utf8.decode(out);
+  }
+
+  /// The whole record as a sealed backup file.
+  String exportJson() => _sealText(jsonEncode({
         'name': name,
         'avatar': avatar,
         'age': age,
@@ -670,12 +701,12 @@ class Store extends ChangeNotifier {
         'quests': quests.map((quest) => quest.toJson()).toList(),
         'gates': gatesList.map((gate) => gate.toJson()).toList(),
         'dayLog': dayLog,
-      });
+      }));
 
   /// Reading a backup file back in. Returns false when the text is not one.
   Future<bool> importJson(String text) async {
     try {
-      final map = jsonDecode(text) as Map<String, dynamic>;
+      final map = jsonDecode(_openText(text.trim())) as Map<String, dynamic>;
       name = map['name'] as String? ?? name;
       avatar = map['avatar'] as String? ?? avatar;
       age = (map['age'] as num?)?.toInt() ?? age;
@@ -748,6 +779,8 @@ class Store extends ChangeNotifier {
         'questSort': questSort,
         'questShow': questShow,
         'notificationsOn': notificationsOn,
+        'weeklyGoal': weeklyGoal,
+        'firstDayOfWeek': firstDayOfWeek,
         'dayOverrides': dayOverrides.map(
           (key, value) => MapEntry(key, value.map((move) => move.toJson()).toList()),
         ),
