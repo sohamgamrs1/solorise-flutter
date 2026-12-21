@@ -304,17 +304,12 @@ class ShareCard extends StatelessWidget {
   Widget _footer() {
     return Row(
       children: [
-        Image.asset(
-          'assets/icon/mark.png',
-          height: 15,
-          errorBuilder: (context, error, stack) => const SizedBox.shrink(),
-        ),
-        const SizedBox(width: 6),
         Text(
           'SOLORISE',
           style: TextStyle(
-            fontSize: 12,
-            letterSpacing: 3,
+            fontSize: 13,
+            letterSpacing: 3.6,
+            height: 1,
             fontWeight: FontWeight.w700,
             color: palette.ink,
             fontFamily: AppType.display.fontFamily,
