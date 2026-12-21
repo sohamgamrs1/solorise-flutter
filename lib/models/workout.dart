@@ -62,3 +62,37 @@ class PlanProgress {
         lastDay: json['lastDay'] as String? ?? '',
       );
 }
+
+
+/// One finished session, for the history list.
+class WorkoutEntry {
+  const WorkoutEntry({
+    required this.planId,
+    required this.name,
+    required this.dayIndex,
+    required this.minutes,
+    required this.dayKey,
+  });
+
+  final String planId;
+  final String name;
+  final int dayIndex;
+  final int minutes;
+  final String dayKey;
+
+  Map<String, dynamic> toJson() => {
+        'planId': planId,
+        'name': name,
+        'dayIndex': dayIndex,
+        'minutes': minutes,
+        'dayKey': dayKey,
+      };
+
+  factory WorkoutEntry.fromJson(Map<String, dynamic> json) => WorkoutEntry(
+        planId: json['planId'] as String? ?? '',
+        name: json['name'] as String? ?? '',
+        dayIndex: (json['dayIndex'] as num?)?.toInt() ?? 0,
+        minutes: (json['minutes'] as num?)?.toInt() ?? 0,
+        dayKey: json['dayKey'] as String? ?? '',
+      );
+}
