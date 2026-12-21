@@ -68,6 +68,8 @@ class Store extends ChangeNotifier {
   /// The weekly target and the day the week starts on.
   int weeklyGoal = 5;
   String firstDayOfWeek = 'Monday';
+  /// Exercises you made up, each with the area it trains.
+  List<Map<String, String>> customExercises = [];
   /// Edited days, keyed 'planId:dayIndex'.
   Map<String, List<Move>> dayOverrides = {};
   int longest = 0;
@@ -164,6 +166,12 @@ class Store extends ChangeNotifier {
         questSort = (map['questSort'] as num?)?.toInt() ?? 0;
         questShow = (map['questShow'] as num?)?.toInt() ?? 0;
         notificationsOn = map['notificationsOn'] as bool? ?? false;
+        final mine = map['customExercises'];
+        if (mine is List) {
+          customExercises = mine
+              .map((item) => Map<String, String>.from(item as Map))
+              .toList(growable: false);
+        }
         weeklyGoal = (map['weeklyGoal'] as num?)?.toInt() ?? 5;
         firstDayOfWeek = map['firstDayOfWeek'] as String? ?? 'Monday';
         final overrides = map['dayOverrides'];
@@ -591,6 +599,21 @@ class Store extends ChangeNotifier {
     await _persist();
   }
 
+  Future<void> addCustomExercise(String name, String area) async {
+    customExercises = [
+      ...customExercises,
+      {'name': name.trim(), 'area': area},
+    ];
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> removeCustomExercise(String name) async {
+    customExercises = customExercises.where((item) => item['name'] != name).toList(growable: false);
+    notifyListeners();
+    await _persist();
+  }
+
   Future<void> saveCustomPlan(List<AiMove> moves) async {
     customPlan = moves;
     notifyListeners();
@@ -779,6 +802,7 @@ class Store extends ChangeNotifier {
         'questSort': questSort,
         'questShow': questShow,
         'notificationsOn': notificationsOn,
+        'customExercises': customExercises,
         'weeklyGoal': weeklyGoal,
         'firstDayOfWeek': firstDayOfWeek,
         'dayOverrides': dayOverrides.map(
