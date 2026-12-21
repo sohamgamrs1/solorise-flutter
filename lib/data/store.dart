@@ -55,6 +55,11 @@ class Store extends ChangeNotifier {
   List<String> mirrorPhotos = [];
   /// The workout the plan page suggested, once it has been added.
   List<AiMove> aiPlan = [];
+  /// A workout built by hand in the builder.
+  List<AiMove> customPlan = [];
+  /// How the quest list is shown and ordered (0 as entered, 1 most xp, 2 A-Z).
+  int questSort = 0;
+  int questShow = 0;
   int longest = 0;
   int days = 0;
   int gates = 0;
@@ -143,6 +148,11 @@ class Store extends ChangeNotifier {
         aiPlan = (map['aiPlan'] as List<dynamic>? ?? const [])
             .map((item) => AiMove.fromJson(item as Map<String, dynamic>))
             .toList();
+        customPlan = (map['customPlan'] as List<dynamic>? ?? const [])
+            .map((item) => AiMove.fromJson(item as Map<String, dynamic>))
+            .toList();
+        questSort = (map['questSort'] as num?)?.toInt() ?? 0;
+        questShow = (map['questShow'] as num?)?.toInt() ?? 0;
         longest = (map['longest'] as num?)?.toInt() ?? 0;
         days = (map['days'] as num?)?.toInt() ?? 0;
         gates = (map['gates'] as num?)?.toInt() ?? 0;
@@ -523,6 +533,40 @@ class Store extends ChangeNotifier {
     return missed;
   }
 
+  Future<void> setQuestView({int? sort, int? show}) async {
+    if (sort != null) questSort = sort;
+    if (show != null) questShow = show;
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> saveCustomPlan(List<AiMove> moves) async {
+    customPlan = moves;
+    notifyListeners();
+    await _persist();
+  }
+
+  /// Any day between the last kept one and today that has no record is a miss.
+  Future<void> sweepMissedDays() async {
+    if (lastActiveDay.isEmpty) return;
+    final today = DateTime.now();
+    final parts = lastActiveDay.split('-').map(int.parse).toList();
+    var cursor = DateTime(parts[0], parts[1], parts[2]).add(const Duration(days: 1));
+    var changed = false;
+    while (cursor.isBefore(DateTime(today.year, today.month, today.day))) {
+      final key = '${cursor.year}-${cursor.month}-${cursor.day}';
+      if (dayLog[key] != true) {
+        dayLog[key] = false;
+        changed = true;
+      }
+      cursor = cursor.add(const Duration(days: 1));
+    }
+    if (changed) {
+      notifyListeners();
+      await _persist();
+    }
+  }
+
   Future<void> saveAiPlan(List<AiMove> moves) async {
     aiPlan = moves;
     notifyListeners();
@@ -650,6 +694,9 @@ class Store extends ChangeNotifier {
         'rewardsClaimed': rewardsClaimed,
         'mirrorPhotos': mirrorPhotos,
         'aiPlan': aiPlan.map((move) => move.toJson()).toList(),
+        'customPlan': customPlan.map((move) => move.toJson()).toList(),
+        'questSort': questSort,
+        'questShow': questShow,
         'longest': longest,
         'days': days,
         'gates': gates,
