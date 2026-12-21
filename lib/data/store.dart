@@ -620,6 +620,21 @@ class Store extends ChangeNotifier {
     await _persist();
   }
 
+  /// A gap of more than one day ends the streak, whatever the counters say.
+  Future<void> reconcileStreak() async {
+    if (lastActiveDay.isEmpty) return;
+    final today = DateTime.now();
+    final parts = lastActiveDay.split('-').map(int.parse).toList();
+    final last = DateTime(parts[0], parts[1], parts[2]);
+    final gap = DateTime(today.year, today.month, today.day).difference(last).inDays;
+    if (gap > 1 && streak > 0) {
+      previousStreak = streak;
+      streak = 0;
+      notifyListeners();
+      await _persist();
+    }
+  }
+
   /// Any day between the last kept one and today that has no record is a miss.
   Future<void> sweepMissedDays() async {
     if (lastActiveDay.isEmpty) return;
@@ -726,8 +741,24 @@ class Store extends ChangeNotifier {
         'dayLog': dayLog,
       }));
 
+  /// A real backup is sealed and carries the record's own keys.
+  static bool _looksLikeBackup(String text) {
+    if (!text.startsWith('S1:')) return false;
+    try {
+      final opened = jsonDecode(_openText(text.trim())) as Map<String, dynamic>;
+      const needed = ['name', 'level', 'streak', 'quests'];
+      if (!needed.every(opened.containsKey)) return false;
+      final quests = opened['quests'];
+      if (quests is! List) return false;
+      return opened.containsKey('dayLog');
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Reading a backup file back in. Returns false when the text is not one.
   Future<bool> importJson(String text) async {
+    if (!_looksLikeBackup(text)) return false;
     try {
       final map = jsonDecode(_openText(text.trim())) as Map<String, dynamic>;
       name = map['name'] as String? ?? name;
