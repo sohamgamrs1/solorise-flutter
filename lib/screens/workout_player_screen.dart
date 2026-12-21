@@ -158,7 +158,13 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
     Voice.done();
     final workout = WorkoutScope.of(context);
     final now = DateTime.now();
-    await workout.finishDay(widget.plan.id, '${now.year}-${now.month}-${now.day}');
+    await workout.finishDay(
+      widget.plan.id,
+      '${now.year}-${now.month}-${now.day}',
+      name: widget.plan.name,
+      minutes: _day.minutes,
+      dayIndex: widget.dayIndex,
+    );
     if (mounted) await StoreScope.of(context).recordWorkoutDay();
     if (!mounted) return;
     setState(() => _finished = true);

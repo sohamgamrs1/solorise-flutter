@@ -216,6 +216,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
     );
   }
   String _focus = '';
+  bool _showAll = false;
 
   static const _words = <String, List<String>>{
     'abs': ['abs', 'core'],
@@ -519,7 +520,7 @@ class PlanDetailScreen extends StatelessWidget {
         children: [
           Text(plan.line, style: AppType.body.copyWith(fontSize: 13, color: AppColors.inkSoft)),
           const SizedBox(height: 18),
-          ...plan.days.asMap().entries.map((entry) {
+          ...plan.days.asMap().entries.take(_showAll ? plan.days.length : 7).map((entry) {
             final index = entry.key;
             final day = entry.value;
             // a day opens when the one before it is done, and only one a day
@@ -546,6 +547,72 @@ class PlanDetailScreen extends StatelessWidget {
                     },
             );
           }),
+          if (plan.days.length > 7)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: GestureDetector(
+                onTap: () => setState(() => _showAll = !_showAll),
+                child: Container(
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: AppColors.line),
+                  ),
+                  child: Text(
+                    _showAll
+                        ? 'Show this week only'
+                        : 'Show all ${plan.days.length} days',
+                    style: AppType.body.copyWith(fontSize: 12.5, color: AppColors.accent),
+                  ),
+                ),
+              ),
+            ),
+          const SizedBox(height: 22),
+          Text(
+            'RECENT SESSIONS',
+            style: AppType.small.copyWith(fontSize: 10, letterSpacing: 1.3, color: AppColors.inkFaint),
+          ),
+          const SizedBox(height: 8),
+          if (workout.history.isEmpty)
+            Text(
+              'Nothing yet. Finish a day and it lands here.',
+              style: AppType.body.copyWith(fontSize: 12.5, color: AppColors.inkSoft),
+            )
+          else
+            ...workout.history.take(8).map((entry) {
+              return Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                decoration: BoxDecoration(
+                  color: AppColors.panel2,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.line),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.check_circle_rounded, size: 15, color: AppColors.accent),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(entry.name, style: AppType.body.copyWith(fontSize: 13)),
+                          Text(
+                            'Day ${entry.dayIndex + 1} · ${entry.minutes} min',
+                            style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkFaint),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      entry.dayKey,
+                      style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkFaint),
+                    ),
+                  ],
+                ),
+              );
+            }),
         ],
       ),
     );
