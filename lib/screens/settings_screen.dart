@@ -5,6 +5,7 @@ import '../data/backup.dart';
 import '../data/notify.dart';
 import '../data/pro_code.dart';
 import '../data/settings_store.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../data/store.dart';
@@ -75,10 +76,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 if (mounted) setState(() {});
               },
             ),
-            _action('Export a backup', 'A file you keep', () async {
-              final file = File('${Directory.systemTemp.path}/solorise-backup.json');
+            _action('Export a backup', 'Sealed file — not readable or editable', () async {
+              final file = File('${Directory.systemTemp.path}/solorise-backup.solorise');
               await file.writeAsString(store.exportJson());
               await Share.shareXFiles([XFile(file.path)], subject: 'Solorise backup');
+            }),
+            _action('Restore from a file', 'Pick a .solorise backup', () async {
+              final picked = await FilePicker.platform.pickFiles();
+              final path = picked?.files.single.path;
+              if (path == null) return;
+              final text = await File(path).readAsString();
+              final ok = await store.importJson(text);
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    ok ? 'Backup restored.' : 'That file is not a Solorise backup.',
+                    style: AppType.body.copyWith(fontSize: 13, color: Colors.white),
+                  ),
+                  backgroundColor: AppColors.ink,
+                ),
+              );
             }),
             _action('Import a backup', 'Paste the file text', () async {
               final controller = TextEditingController();
