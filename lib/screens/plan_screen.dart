@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../data/kitchen_store.dart';
 import '../data/plan_math.dart';
+import '../data/suggest.dart';
+import '../models/ai_plan.dart';
 import '../data/store.dart';
 import '../models/food.dart';
 import '../theme/app_theme.dart';
@@ -160,6 +162,13 @@ class _PlanScreenState extends State<PlanScreen> {
   }
 
   List<Widget> _planSection(BuildContext context, Store store, PlanMath math) {
+    final suggestion = suggestWorkout(
+      focus: store.focus,
+      experience: store.experience,
+      goal: store.goal,
+      daysPerWeek: store.daysPerWeek,
+    );
+
     return [
       const SectionLabel('Your plan'),
       const SizedBox(height: 10),
@@ -403,6 +412,96 @@ class _PlanScreenState extends State<PlanScreen> {
         'These are estimates from the numbers you gave. They are not medical advice — '
         'for a plan built around a condition, ask a doctor or a registered dietitian.',
         style: AppType.small.copyWith(fontSize: 11, height: 1.5, color: AppColors.inkFaint),
+      ),
+      const SizedBox(height: 18),
+      const SectionLabel('Suggested workout'),
+      const SizedBox(height: 10),
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.panel2,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.line),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.auto_awesome_rounded, size: 16, color: AppColors.accent),
+                const SizedBox(width: 8),
+                Text('For ${store.focus.toLowerCase()}', style: AppType.display.copyWith(fontSize: 16)),
+                const Spacer(),
+                Text(
+                  '${suggestion.fold<int>(0, (sum, move) => sum + move.sets)} sets',
+                  style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkFaint),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            ...suggestion.asMap().entries.map((entry) {
+              final move = entry.value;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  children: [
+                    Text(
+                      '${entry.key + 1}.',
+                      style: AppType.small.copyWith(fontSize: 11, color: AppColors.inkFaint),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(move.name, style: AppType.body.copyWith(fontSize: 13)),
+                    ),
+                    Text(
+                      '${move.sets} sets × ${move.reps}',
+                      style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkSoft),
+                    ),
+                  ],
+                ),
+              );
+            }),
+            const SizedBox(height: 6),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.accent,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+                onPressed: () async {
+                  await store.saveAiPlan(suggestion);
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Added to the Workout section.',
+                        style: AppType.body.copyWith(fontSize: 13, color: Colors.white),
+                      ),
+                      backgroundColor: AppColors.ink,
+                    ),
+                  );
+                },
+                child: Text(
+                  'Add to Plan in Workout',
+                  style: AppType.body.copyWith(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+            if (store.aiPlan.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Already in Workout: ${store.aiPlan.length} exercises.',
+                style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.accent),
+              ),
+            ],
+          ],
+        ),
       ),
       const SizedBox(height: 16),
       SizedBox(

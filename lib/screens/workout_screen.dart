@@ -22,6 +22,88 @@ class WorkoutScreen extends StatefulWidget {
 
 class _WorkoutScreenState extends State<WorkoutScreen> {
 
+  Widget _aiCard(BuildContext context, Store store) {
+    final total = store.aiPlan.fold<int>(0, (sum, move) => sum + move.sets);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.panel2,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.accent),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.auto_awesome_rounded, size: 16, color: AppColors.accent),
+              const SizedBox(width: 8),
+              Text('Your suggested plan', style: AppType.display.copyWith(fontSize: 16)),
+              const Spacer(),
+              GestureDetector(
+                onTap: () => store.clearAiPlan(),
+                child: Icon(Icons.close_rounded, size: 16, color: AppColors.inkFaint),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '${store.aiPlan.length} exercises · $total sets · set by set',
+            style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkSoft),
+          ),
+          const SizedBox(height: 10),
+          ...store.aiPlan.take(4).map((move) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                children: [
+                  Icon(Icons.circle, size: 5, color: AppColors.accent),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(move.name, style: AppType.body.copyWith(fontSize: 12.5))),
+                  Text(
+                    '${move.sets} × ${move.reps}',
+                    style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkFaint),
+                  ),
+                ],
+              ),
+            );
+          }),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            height: 46,
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.accent,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              onPressed: () {
+                Navigator.of(context).push(
+                  PageRouteBuilder(
+                    transitionDuration: pageDuration,
+                    pageBuilder: (_, animation, __) => FadeTransition(
+                      opacity: animation,
+                      child: WorkoutPlayerScreen(plan: aiPlanAsPlan(store.aiPlan), dayIndex: 0),
+                    ),
+                  ),
+                );
+              },
+              child: Text(
+                'Start the suggested session',
+                style: AppType.body.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _part(String label, String focus) {
     final active = _focus == focus;
     return Padding(
@@ -182,6 +264,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
             onPick: (value) => setState(() => _focus = value),
           ),
           const SizedBox(height: 18),
+          if (store.aiPlan.isNotEmpty) _aiCard(context, store),
           _ChallengeCard(),
           const SizedBox(height: 12),
           _CustomCard(

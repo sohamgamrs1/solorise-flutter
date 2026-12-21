@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../data/move_art.dart';
 import '../data/settings_store.dart';
+import '../data/store.dart';
 import '../data/voice.dart';
 import '../data/workout_store.dart';
 import '../models/workout.dart';
@@ -158,6 +159,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
     final workout = WorkoutScope.of(context);
     final now = DateTime.now();
     await workout.finishDay(widget.plan.id, '${now.year}-${now.month}-${now.day}');
+    if (mounted) await StoreScope.of(context).recordWorkoutDay();
     if (!mounted) return;
     setState(() => _finished = true);
   }

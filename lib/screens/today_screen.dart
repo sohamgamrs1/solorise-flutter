@@ -29,14 +29,231 @@ class _TodayScreenState extends State<TodayScreen> {
   /// 0 as entered, 1 by rank (heaviest first), 2 A to Z.
   int _sort = 0;
 
-  void _cycleSort() => setState(() => _sort = (_sort + 1) % 3);
+  int _show = 0; // 0 all, 1 habits, 2 to-dos
+
+  void _openSort(BuildContext context, Store store) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.canvas,
+      isScrollControlled: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheet) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text('Sort and filter', style: AppType.display.copyWith(fontSize: 24)),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () => Navigator.pop(sheetContext),
+                    child: Icon(Icons.close_rounded, size: 20, color: AppColors.inkSoft),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Text(
+                'SHOW',
+                style: AppType.small.copyWith(fontSize: 9.5, letterSpacing: 1.3, color: AppColors.inkFaint),
+              ),
+              const SizedBox(height: 8),
+              _sheetSeg(sheetContext, ['All', 'Habits', 'To-dos'], _show, (index) {
+                setSheet(() => _show = index);
+                setState(() {});
+              }),
+              const SizedBox(height: 18),
+              Text(
+                'ORDER',
+                style: AppType.small.copyWith(fontSize: 9.5, letterSpacing: 1.3, color: AppColors.inkFaint),
+              ),
+              const SizedBox(height: 8),
+              _sheetSeg(sheetContext, ['My order', 'Most XP', 'A to Z'], _sort, (index) {
+                setSheet(() => _sort = index);
+                setState(() {});
+              }),
+              const SizedBox(height: 16),
+              GestureDetector(
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _openReorder(context, store);
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.panel2,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.line),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.line),
+                        ),
+                        child: Icon(Icons.drag_indicator_rounded, size: 18, color: AppColors.inkSoft),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Reorder quests', style: AppType.display.copyWith(fontSize: 15)),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Drag the handles, then tap Done',
+                              style: AppType.body.copyWith(fontSize: 11.5, color: AppColors.inkSoft),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.arrow_forward_rounded, size: 17, color: AppColors.inkSoft),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Tip: hold any quest to drag it, or double-tap it to cross it off.',
+                style: AppType.small.copyWith(fontSize: 11, color: AppColors.inkFaint),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _sheetSeg(BuildContext context, List<String> labels, int active, ValueChanged<int> onPick) {
+    return Container(
+      height: 52,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.panel2,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: List.generate(labels.length, (index) {
+          final on = active == index;
+          return Expanded(
+            child: GestureDetector(
+              onTap: () => onPick(index),
+              child: Container(
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: on ? AppColors.accent : Colors.transparent,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Text(
+                  labels[index],
+                  style: AppType.body.copyWith(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: on ? Colors.white : AppColors.inkSoft,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+
+  void _openReorder(BuildContext context, Store store) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.canvas,
+      isScrollControlled: true,
+      builder: (sheetContext) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.85,
+        builder: (sheetContext, controller) => Padding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text('Reorder quests', style: AppType.display.copyWith(fontSize: 22)),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () => Navigator.pop(sheetContext),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: AppColors.accent,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        'Done',
+                        style: AppType.body.copyWith(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: ReorderableListView.builder(
+                  itemCount: store.quests.length,
+                  onReorder: (oldIndex, newIndex) => store.reorderQuests(oldIndex, newIndex),
+                  itemBuilder: (context, index) {
+                    final quest = store.quests[index];
+                    return Container(
+                      key: ValueKey(quest.id),
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                      decoration: BoxDecoration(
+                        color: AppColors.panel2,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.line),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.drag_indicator_rounded, size: 18, color: AppColors.inkFaint),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(quest.title, style: AppType.body.copyWith(fontSize: 13.5)),
+                          ),
+                          Text(
+                            '+${quest.xp} xp',
+                            style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.warn),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   List<Quest> _sorted(List<Quest> quests) {
-    final list = List<Quest>.from(quests);
+    var list = List<Quest>.from(quests);
+
+    if (_show == 1) {
+      list = list.where((quest) => quest.frequency == 'Every day').toList();
+    } else if (_show == 2) {
+      list = list.where((quest) => quest.frequency != 'Every day').toList();
+    }
+
     switch (_sort) {
       case 1:
-        const order = ['S', 'A', 'B', 'C', 'D', 'E'];
-        list.sort((a, b) => order.indexOf(a.difficulty).compareTo(order.indexOf(b.difficulty)));
+        list.sort((a, b) => b.xp.compareTo(a.xp));
         break;
       case 2:
         list.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
@@ -240,6 +457,20 @@ class _TodayScreenState extends State<TodayScreen> {
             ],
           ),
           const SizedBox(height: 14),
+          Row(
+            children: [
+              Text(
+                '${store.xp} / 1000 xp',
+                style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkFaint),
+              ),
+              const Spacer(),
+              Text(
+                'LEVEL ${store.level}',
+                style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkFaint),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
             child: TweenAnimationBuilder<double>(
@@ -567,7 +798,7 @@ class _TodayScreenState extends State<TodayScreen> {
           ],
         ),
         const Spacer(),
-        _miniAction(Icons.swap_vert_rounded, _cycleSort, filled: false),
+        _miniAction(Icons.tune_rounded, () => _openSort(context, store), filled: false),
         const SizedBox(width: 6),
         _miniAction(
           Icons.route_rounded,
