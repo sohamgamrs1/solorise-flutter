@@ -20,10 +20,15 @@ for name in SoloriseWidget DarkWidget CrimsonWidget; do
   cp "$SRC/src/$name.kt" "$PKG_DIR/"
 done
 
-for slug in "" _dark _crimson; do
-  cp "$SRC/res/layout/widget${slug}.xml" "$RES/layout/"
-  cp "$SRC/res/xml/widget${slug}_info.xml" "$RES/xml/"
-done
+# layouts are named widget_solorise, widget_dark, widget_crimson
+cp "$SRC/res/layout/widget_solorise.xml" "$RES/layout/"
+cp "$SRC/res/layout/widget_dark.xml" "$RES/layout/"
+cp "$SRC/res/layout/widget_crimson.xml" "$RES/layout/"
+
+# and their providers: widget_info, widget_dark_info, widget_crimson_info
+cp "$SRC/res/xml/widget_info.xml" "$RES/xml/"
+cp "$SRC/res/xml/widget_dark_info.xml" "$RES/xml/"
+cp "$SRC/res/xml/widget_crimson_info.xml" "$RES/xml/"
 
 cp "$SRC/res/drawable/widget_background.xml" "$RES/drawable/"
 cp "$SRC/res/drawable/widget_dark_background.xml" "$RES/drawable/"
