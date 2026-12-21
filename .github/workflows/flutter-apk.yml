@@ -84,6 +84,53 @@ jobs:
           PROPS
           tail -8 android/gradle.properties
 
+      - name: Raise the compile SDK for plugins
+        run: |
+          # some plugins are still compiled against android-34, while a newer
+          # plugin in the graph demands 36; lift every module to 36
+          python3 - <<'PY'
+          import pathlib, sys
+
+          groovy = pathlib.Path("android/build.gradle")
+          kotlin = pathlib.Path("android/build.gradle.kts")
+          path = groovy if groovy.exists() else (kotlin if kotlin.exists() else None)
+
+          if path is None:
+              print("no root gradle file")
+              sys.exit(0)
+
+          text = path.read_text()
+          if "compileSdkVersion 36" in text or "compileSdkVersion(36)" in text or "compileSdk = 36" in text:
+              print("compile sdk already raised")
+              sys.exit(0)
+
+          if path.suffix == ".kts":
+              text += """
+
+          // every plugin module compiles against the same SDK as the app
+          subprojects {
+              afterEvaluate {
+                  extensions.findByType(com.android.build.gradle.BaseExtension::class.java)
+                      ?.compileSdkVersion(36)
+              }
+          }
+          """
+          else:
+              text += """
+
+          subprojects {
+              afterEvaluate { project ->
+                  if (project.plugins.hasPlugin('com.android.library') || project.plugins.hasPlugin('com.android.application')) {
+                      project.android.compileSdkVersion 36
+                  }
+              }
+          }
+          """
+
+          path.write_text(text)
+          print("compile sdk raised in", path.name)
+          PY
+
       - name: Enable core library desugaring
         run: |
           # flutter_local_notifications needs the newer java library on old
