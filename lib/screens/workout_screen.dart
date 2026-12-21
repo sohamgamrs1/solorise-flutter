@@ -268,28 +268,6 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
               const SizedBox(width: 3),
               Text('${store.streak}', style: AppType.body.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600)),
               const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: AppColors.warn.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.workspace_premium_rounded, size: 11, color: AppColors.warn),
-                    const SizedBox(width: 3),
-                    Text(
-                      'PRO',
-                      style: AppType.small.copyWith(
-                        fontSize: 9,
-                        letterSpacing: 0.8,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.warn,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ],
           ),
           const SizedBox(height: 12),

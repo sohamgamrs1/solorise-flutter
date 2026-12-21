@@ -74,10 +74,12 @@ class _ScanScreenState extends State<ScanScreen> {
     } catch (error) {
       if (mounted) {
         setState(() {
-          _busy = false;
           _note = 'The camera is not available: $error';
         });
       }
+    } finally {
+      // whatever happened, the buttons come back
+      if (mounted && _busy) setState(() => _busy = false);
     }
   }
 
