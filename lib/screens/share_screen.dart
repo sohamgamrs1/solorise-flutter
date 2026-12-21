@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -9,13 +8,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../data/store.dart';
-import '../data/workout_store.dart';
 import '../theme/app_theme.dart';
-import '../widgets/section_label.dart';
 import '../widgets/share_card.dart';
 
-/// The cards: one at a time, drifting on their own, saved straight from the
-/// widget tree — no screenshot library, no waiting on a picture.
+/// One card. The whole record on it, in the colour you pick.
 class ShareScreen extends StatefulWidget {
   const ShareScreen({super.key});
 
@@ -25,50 +21,30 @@ class ShareScreen extends StatefulWidget {
 
 class _ShareScreenState extends State<ShareScreen> {
   final _boundary = GlobalKey();
-  final _scroll = ScrollController();
-
-  ShareVariant _variant = ShareVariant.medal;
+  int _palette = 0;
   bool _busy = false;
   String? _note;
 
-  Timer? _autoScroll;
-
-  @override
-  void initState() {
-    super.initState();
-    _autoScroll = Timer.periodic(const Duration(milliseconds: 3200), (_) {
-      if (!mounted || !_scroll.hasClients) return;
-      final index = ShareVariant.values.indexOf(_variant);
-      final next = ShareVariant.values[(index + 1) % ShareVariant.values.length];
-      setState(() => _variant = next);
-      _scroll.animateTo(
-        (index + 1) * 92.0,
-        duration: const Duration(milliseconds: 420),
-        curve: Curves.easeOutCubic,
-      );
-    });
-  }
-
-  @override
-  void dispose() {
-    _autoScroll?.cancel();
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  ShareData _data(Store store) {
-    final workout = WorkoutScope.of(context);
-    return ShareData(
+  RankCardData _data(Store store) {
+    return RankCardData(
       name: store.name.isEmpty ? 'Apex' : store.name,
       level: store.level,
-      rank: _rankLetter(store.level),
-      quests: store.questsTotal,
+      rank: _rankFor(store.level),
       streak: store.streak,
       longest: store.longest,
-      days: store.days,
-      gates: store.gates,
-      workouts: workout.totalDone,
+      quests: store.cleared,
+      days: store.dayLog.values.where((kept) => kept).length,
+      gates: store.gatesList.length,
     );
+  }
+
+  static String _rankFor(int level) {
+    if (level >= 30) return 'S';
+    if (level >= 22) return 'A';
+    if (level >= 16) return 'B';
+    if (level >= 11) return 'C';
+    if (level >= 6) return 'D';
+    return 'E';
   }
 
   Future<void> _save({required bool share}) async {
@@ -84,7 +60,7 @@ class _ShareScreenState extends State<ShareScreen> {
       if (bytes == null) throw StateError('no bytes');
 
       final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/solorise-${_variant.name}.png');
+      final file = File('${dir.path}/solorise-rank-card.png');
       await file.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
 
       if (share) {
@@ -95,7 +71,6 @@ class _ShareScreenState extends State<ShareScreen> {
           await Gal.putImage(file.path, album: 'Solorise');
           if (mounted) setState(() => _note = 'Saved to your gallery');
         } catch (_) {
-          // no gallery permission: the share sheet can still save it
           await Share.shareXFiles([XFile(file.path)], text: 'Solorise');
           if (mounted) setState(() => _note = 'Save it from the sheet');
         }
@@ -111,81 +86,79 @@ class _ShareScreenState extends State<ShareScreen> {
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     final data = _data(store);
+    final palette = rankPalettes[_palette];
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
+          icon: Icon(Icons.arrow_back_rounded, color: AppColors.ink),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('Share', style: AppType.display.copyWith(fontSize: 20)),
+        title: Text('Share card', style: AppType.display.copyWith(fontSize: 20)),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
-          const SectionLabel('The cards'),
-          const SizedBox(height: 8),
-          Text('Six ways\nto say it.', style: AppType.display.copyWith(fontSize: 30, height: 1.08)),
+          Center(
+            child: SizedBox(
+              width: 330,
+              child: RepaintBoundary(
+                key: _boundary,
+                child: ShareCard(data: data, palette: palette),
+              ),
+            ),
+          ),
           const SizedBox(height: 16),
-
-          // the rail
-          SizedBox(
-            height: 42,
-            child: ListView.separated(
-              controller: _scroll,
-              scrollDirection: Axis.horizontal,
-              itemCount: ShareVariant.values.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final variant = ShareVariant.values[index];
-                final active = variant == _variant;
+          Center(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(rankPalettes.length, (index) {
+                final item = rankPalettes[index];
+                final active = index == _palette;
                 return GestureDetector(
-                  onTap: () => setState(() => _variant = variant),
+                  onTap: () => setState(() => _palette = index),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    margin: const EdgeInsets.symmetric(horizontal: 5),
+                    padding: const EdgeInsets.all(3),
                     decoration: BoxDecoration(
-                      color: active ? AppColors.accent.withValues(alpha: 0.12) : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: active ? AppColors.accent : AppColors.line),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: active ? AppColors.accent : Colors.transparent,
+                        width: 2,
+                      ),
                     ),
-                    child: Text(
-                      variant.label.toUpperCase(),
-                      style: AppType.body.copyWith(
-                        fontSize: 10.5,
-                        letterSpacing: 1,
-                        fontWeight: FontWeight.w600,
-                        color: active ? AppColors.accent : AppColors.inkSoft,
+                    child: Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(colors: [item.top, item.bottom]),
+                        border: Border.all(color: AppColors.line),
                       ),
                     ),
                   ),
                 );
-              },
+              }),
             ),
           ),
-          const SizedBox(height: 14),
-
-          // the card itself
+          const SizedBox(height: 6),
           Center(
-            child: SizedBox(
-              width: 320,
-              child: RepaintBoundary(
-                key: _boundary,
-                child: ShareCard(variant: _variant, data: data),
-              ),
+            child: Text(
+              palette.name,
+              style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkFaint),
             ),
           ),
-          const SizedBox(height: 14),
-
+          const SizedBox(height: 16),
           Row(
             children: [
               Expanded(
                 child: SizedBox(
-                  height: 50,
+                  height: 52,
                   child: FilledButton(
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.ink,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
                     ),
                     onPressed: _busy ? null : () => _save(share: false),
                     child: Row(
@@ -206,23 +179,26 @@ class _ShareScreenState extends State<ShareScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
                 child: SizedBox(
-                  height: 50,
+                  height: 52,
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: AppColors.accent),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+                      side: BorderSide(color: AppColors.lineStrong),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
                     ),
                     onPressed: _busy ? null : () => _save(share: true),
-                    child: Text(
-                      'Share',
-                      style: AppType.body.copyWith(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.accent,
-                      ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.ios_share_rounded, size: 15, color: AppColors.accent),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Share',
+                          style: AppType.body.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -230,24 +206,16 @@ class _ShareScreenState extends State<ShareScreen> {
             ],
           ),
           if (_note != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              _note!,
-              textAlign: TextAlign.center,
-              style: AppType.small.copyWith(fontSize: 11.5, color: AppColors.inkSoft),
+            const SizedBox(height: 10),
+            Center(
+              child: Text(
+                _note!,
+                style: AppType.small.copyWith(fontSize: 11, color: AppColors.inkSoft),
+              ),
             ),
           ],
         ],
       ),
     );
-  }
-
-  static String _rankLetter(int level) {
-    if (level >= 55) return 'S';
-    if (level >= 40) return 'A';
-    if (level >= 28) return 'B';
-    if (level >= 18) return 'C';
-    if (level >= 8) return 'D';
-    return 'E';
   }
 }
