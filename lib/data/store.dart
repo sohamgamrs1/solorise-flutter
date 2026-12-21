@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/ai_plan.dart';
 import '../models/gate.dart';
 import '../models/quest.dart';
 
@@ -52,6 +53,8 @@ class Store extends ChangeNotifier {
   List<int> rewardsClaimed = [];
   /// Weekly mirror photographs.
   List<String> mirrorPhotos = [];
+  /// The workout the plan page suggested, once it has been added.
+  List<AiMove> aiPlan = [];
   int longest = 0;
   int days = 0;
   int gates = 0;
@@ -136,6 +139,9 @@ class Store extends ChangeNotifier {
             .toList();
         mirrorPhotos = (map['mirrorPhotos'] as List<dynamic>? ?? const [])
             .map((item) => item.toString())
+            .toList();
+        aiPlan = (map['aiPlan'] as List<dynamic>? ?? const [])
+            .map((item) => AiMove.fromJson(item as Map<String, dynamic>))
             .toList();
         longest = (map['longest'] as num?)?.toInt() ?? 0;
         days = (map['days'] as num?)?.toInt() ?? 0;
@@ -517,6 +523,30 @@ class Store extends ChangeNotifier {
     return missed;
   }
 
+  Future<void> saveAiPlan(List<AiMove> moves) async {
+    aiPlan = moves;
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> clearAiPlan() async {
+    aiPlan = [];
+    notifyListeners();
+    await _persist();
+  }
+
+  /// A finished session keeps the day, and the streak follows the calendar.
+  Future<void> recordWorkoutDay() async {
+    final today = _todayKey();
+    if (lastActiveDay == today) return;
+    streak += 1;
+    lastActiveDay = today;
+    if (streak > longest) longest = streak;
+    dayLog[today] = true;
+    notifyListeners();
+    await _persist();
+  }
+
   Future<void> addMirrorPhoto(String path) async {
     mirrorPhotos = [...mirrorPhotos, path];
     notifyListeners();
@@ -619,6 +649,7 @@ class Store extends ChangeNotifier {
         'xpRushDay': xpRushDay,
         'rewardsClaimed': rewardsClaimed,
         'mirrorPhotos': mirrorPhotos,
+        'aiPlan': aiPlan.map((move) => move.toJson()).toList(),
         'longest': longest,
         'days': days,
         'gates': gates,

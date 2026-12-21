@@ -1,3 +1,4 @@
+import '../models/ai_plan.dart';
 import '../models/workout.dart';
 
 /// Seven plans, cut to the ones that matter here: a start, a middle, a top.
@@ -377,4 +378,276 @@ const _dayCovers = <String>[
 String dayCover(Plan plan, int index) {
   if (index == 0 && plan.image != null) return plan.image!;
   return _dayCovers[(index + plan.id.length) % _dayCovers.length];
+}
+
+/// The suggested workout, laid out as one set at a time: push-ups set 1, rest,
+/// squats set 1, rest … and then set 2 of everything, and so on.
+PlanDay aiDay(List<AiMove> moves) {
+  final session = <Move>[  Plan(
+    id: 'core-crusher',
+    name: 'Core Crusher',
+    rank: 'C',
+    line: 'Three days of planks, crunches and dead bugs.',
+    image: 'assets/plans/abs-advanced.webp',
+    days: [
+      PlanDay(title: 'Day 1', moves: [
+        Move(name: 'Plank', reps: '30 sec', seconds: 30, rest: 20),
+        Move(name: 'Crunches', reps: '20', seconds: 40, rest: 20),
+        Move(name: 'Dead bug', reps: '10 each', seconds: 40, rest: 20),
+        Move(name: 'Leg raises', reps: '12', seconds: 40, rest: 20),
+        Move(name: 'Side plank', reps: '20 sec each', seconds: 30, rest: 20),
+      ]),
+      PlanDay(title: 'Day 2', moves: [
+        Move(name: 'Plank', reps: '30 sec', seconds: 30, rest: 20),
+        Move(name: 'Crunches', reps: '20', seconds: 40, rest: 20),
+        Move(name: 'Dead bug', reps: '10 each', seconds: 40, rest: 20),
+        Move(name: 'Leg raises', reps: '12', seconds: 40, rest: 20),
+        Move(name: 'Side plank', reps: '20 sec each', seconds: 30, rest: 20),
+      ]),
+      PlanDay(title: 'Day 3', moves: [
+        Move(name: 'Plank', reps: '30 sec', seconds: 30, rest: 20),
+        Move(name: 'Crunches', reps: '20', seconds: 40, rest: 20),
+        Move(name: 'Dead bug', reps: '10 each', seconds: 40, rest: 20),
+        Move(name: 'Leg raises', reps: '12', seconds: 40, rest: 20),
+        Move(name: 'Side plank', reps: '20 sec each', seconds: 30, rest: 20),
+      ]),
+    ],
+  ),
+  Plan(
+    id: 'arms-chest',
+    name: 'Arms & Chest',
+    rank: 'B',
+    line: 'Push volume and curls, three days a week.',
+    image: 'assets/plans/chest-advanced.webp',
+    days: [
+      PlanDay(title: 'Day 1', moves: [
+        Move(name: 'Push-up', reps: '12', seconds: 40, rest: 25),
+        Move(name: 'Diamond push-up', reps: '10', seconds: 40, rest: 25),
+        Move(name: 'Pike push-up', reps: '8', seconds: 40, rest: 25),
+        Move(name: 'Arm circles', reps: '30 sec', seconds: 30, rest: 20),
+        Move(name: 'Plank to push-up', reps: '10', seconds: 40, rest: 25),
+      ]),
+      PlanDay(title: 'Day 2', moves: [
+        Move(name: 'Push-up', reps: '12', seconds: 40, rest: 25),
+        Move(name: 'Diamond push-up', reps: '10', seconds: 40, rest: 25),
+        Move(name: 'Pike push-up', reps: '8', seconds: 40, rest: 25),
+        Move(name: 'Arm circles', reps: '30 sec', seconds: 30, rest: 20),
+        Move(name: 'Plank to push-up', reps: '10', seconds: 40, rest: 25),
+      ]),
+      PlanDay(title: 'Day 3', moves: [
+        Move(name: 'Push-up', reps: '12', seconds: 40, rest: 25),
+        Move(name: 'Diamond push-up', reps: '10', seconds: 40, rest: 25),
+        Move(name: 'Pike push-up', reps: '8', seconds: 40, rest: 25),
+        Move(name: 'Arm circles', reps: '30 sec', seconds: 30, rest: 20),
+        Move(name: 'Plank to push-up', reps: '10', seconds: 40, rest: 25),
+      ]),
+    ],
+  ),
+  Plan(
+    id: 'back-builder',
+    name: 'Back Builder',
+    rank: 'B',
+    line: 'Rows, pulls and holds for the back.',
+    image: 'assets/plans/shoulder-back.webp',
+    days: [
+      PlanDay(title: 'Day 1', moves: [
+        Move(name: 'Rhomboid pull', reps: '15', seconds: 40, rest: 20),
+        Move(name: 'Superman hold', reps: '30 sec', seconds: 30, rest: 20),
+        Move(name: 'Reverse snow angel', reps: '15', seconds: 40, rest: 20),
+        Move(name: 'Prone Y-raise', reps: '12', seconds: 40, rest: 20),
+        Move(name: 'Bird dog', reps: '10 each', seconds: 40, rest: 20),
+      ]),
+      PlanDay(title: 'Day 2', moves: [
+        Move(name: 'Rhomboid pull', reps: '15', seconds: 40, rest: 20),
+        Move(name: 'Superman hold', reps: '30 sec', seconds: 30, rest: 20),
+        Move(name: 'Reverse snow angel', reps: '15', seconds: 40, rest: 20),
+        Move(name: 'Prone Y-raise', reps: '12', seconds: 40, rest: 20),
+        Move(name: 'Bird dog', reps: '10 each', seconds: 40, rest: 20),
+      ]),
+      PlanDay(title: 'Day 3', moves: [
+        Move(name: 'Rhomboid pull', reps: '15', seconds: 40, rest: 20),
+        Move(name: 'Superman hold', reps: '30 sec', seconds: 30, rest: 20),
+        Move(name: 'Reverse snow angel', reps: '15', seconds: 40, rest: 20),
+        Move(name: 'Prone Y-raise', reps: '12', seconds: 40, rest: 20),
+        Move(name: 'Bird dog', reps: '10 each', seconds: 40, rest: 20),
+      ]),
+    ],
+  ),
+  Plan(
+    id: 'cardio-blast',
+    name: 'Cardio Blast',
+    rank: 'C',
+    line: 'Fifteen minutes, heart rate up.',
+    image: 'assets/plans/hiit-burner.webp',
+    days: [
+      PlanDay(title: 'Day 1', moves: [
+        Move(name: 'Jumping jack', reps: '40 sec', seconds: 40, rest: 20),
+        Move(name: 'High knees', reps: '30 sec', seconds: 30, rest: 20),
+        Move(name: 'Mountain climber', reps: '30 sec', seconds: 30, rest: 20),
+        Move(name: 'Skater jump', reps: '30 sec', seconds: 30, rest: 20),
+        Move(name: 'Burpee', reps: '8', seconds: 30, rest: 25),
+      ]),
+      PlanDay(title: 'Day 2', moves: [
+        Move(name: 'Jumping jack', reps: '40 sec', seconds: 40, rest: 20),
+        Move(name: 'High knees', reps: '30 sec', seconds: 30, rest: 20),
+        Move(name: 'Mountain climber', reps: '30 sec', seconds: 30, rest: 20),
+        Move(name: 'Skater jump', reps: '30 sec', seconds: 30, rest: 20),
+        Move(name: 'Burpee', reps: '8', seconds: 30, rest: 25),
+      ]),
+      PlanDay(title: 'Day 3', moves: [
+        Move(name: 'Jumping jack', reps: '40 sec', seconds: 40, rest: 20),
+        Move(name: 'High knees', reps: '30 sec', seconds: 30, rest: 20),
+        Move(name: 'Mountain climber', reps: '30 sec', seconds: 30, rest: 20),
+        Move(name: 'Skater jump', reps: '30 sec', seconds: 30, rest: 20),
+        Move(name: 'Burpee', reps: '8', seconds: 30, rest: 25),
+      ]),
+    ],
+  ),
+  Plan(
+    id: 'morning-mobility',
+    name: 'Morning Mobility',
+    rank: 'E',
+    line: 'Ten quiet minutes before the day.',
+    image: 'assets/plans/mobility-neck.webp',
+    days: [
+      PlanDay(title: 'Day 1', moves: [
+        Move(name: 'Neck nod', reps: '10', seconds: 30, rest: 15),
+        Move(name: 'Shoulder shrug', reps: '15', seconds: 30, rest: 15),
+        Move(name: 'Cat cow', reps: '10', seconds: 40, rest: 15),
+        Move(name: 'Torso twist', reps: '10 each', seconds: 40, rest: 15),
+        Move(name: 'Hip hinge', reps: '12', seconds: 40, rest: 15),
+      ]),
+      PlanDay(title: 'Day 2', moves: [
+        Move(name: 'Neck nod', reps: '10', seconds: 30, rest: 15),
+        Move(name: 'Shoulder shrug', reps: '15', seconds: 30, rest: 15),
+        Move(name: 'Cat cow', reps: '10', seconds: 40, rest: 15),
+        Move(name: 'Torso twist', reps: '10 each', seconds: 40, rest: 15),
+        Move(name: 'Hip hinge', reps: '12', seconds: 40, rest: 15),
+      ]),
+      PlanDay(title: 'Day 3', moves: [
+        Move(name: 'Neck nod', reps: '10', seconds: 30, rest: 15),
+        Move(name: 'Shoulder shrug', reps: '15', seconds: 30, rest: 15),
+        Move(name: 'Cat cow', reps: '10', seconds: 40, rest: 15),
+        Move(name: 'Torso twist', reps: '10 each', seconds: 40, rest: 15),
+        Move(name: 'Hip hinge', reps: '12', seconds: 40, rest: 15),
+      ]),
+    ],
+  ),
+  Plan(
+    id: 'full-strength',
+    name: 'Full Body Strength',
+    rank: 'A',
+    line: 'Five days. Push, pull, legs, core.',
+    image: 'assets/plans/leg-advanced.webp',
+    days: [
+      PlanDay(title: 'Day 1', moves: [
+        Move(name: 'Squat', reps: '20', seconds: 45, rest: 30),
+        Move(name: 'Push-up', reps: '15', seconds: 45, rest: 30),
+        Move(name: 'Reverse lunge', reps: '12 each', seconds: 45, rest: 30),
+        Move(name: 'Plank', reps: '45 sec', seconds: 45, rest: 30),
+        Move(name: 'Glute bridge', reps: '15', seconds: 45, rest: 30),
+      ]),
+      PlanDay(title: 'Day 2', moves: [
+        Move(name: 'Squat', reps: '20', seconds: 45, rest: 30),
+        Move(name: 'Push-up', reps: '15', seconds: 45, rest: 30),
+        Move(name: 'Reverse lunge', reps: '12 each', seconds: 45, rest: 30),
+        Move(name: 'Plank', reps: '45 sec', seconds: 45, rest: 30),
+        Move(name: 'Glute bridge', reps: '15', seconds: 45, rest: 30),
+      ]),
+      PlanDay(title: 'Day 3', moves: [
+        Move(name: 'Squat', reps: '20', seconds: 45, rest: 30),
+        Move(name: 'Push-up', reps: '15', seconds: 45, rest: 30),
+        Move(name: 'Reverse lunge', reps: '12 each', seconds: 45, rest: 30),
+        Move(name: 'Plank', reps: '45 sec', seconds: 45, rest: 30),
+        Move(name: 'Glute bridge', reps: '15', seconds: 45, rest: 30),
+      ]),
+    ],
+  ),
+  Plan(
+    id: 'belly-burner',
+    name: 'Belly Burner',
+    rank: 'D',
+    line: 'Short core sessions, four days a week.',
+    image: 'assets/plans/bodyweight-burner.webp',
+    days: [
+      PlanDay(title: 'Day 1', moves: [
+        Move(name: 'Crunches', reps: '25', seconds: 40, rest: 20),
+        Move(name: 'Bicycle crunch', reps: '20', seconds: 40, rest: 20),
+        Move(name: 'Leg raises', reps: '15', seconds: 40, rest: 20),
+        Move(name: 'Russian twist', reps: '20', seconds: 40, rest: 20),
+        Move(name: 'Plank', reps: '40 sec', seconds: 40, rest: 25),
+      ]),
+      PlanDay(title: 'Day 2', moves: [
+        Move(name: 'Crunches', reps: '25', seconds: 40, rest: 20),
+        Move(name: 'Bicycle crunch', reps: '20', seconds: 40, rest: 20),
+        Move(name: 'Leg raises', reps: '15', seconds: 40, rest: 20),
+        Move(name: 'Russian twist', reps: '20', seconds: 40, rest: 20),
+        Move(name: 'Plank', reps: '40 sec', seconds: 40, rest: 25),
+      ]),
+      PlanDay(title: 'Day 3', moves: [
+        Move(name: 'Crunches', reps: '25', seconds: 40, rest: 20),
+        Move(name: 'Bicycle crunch', reps: '20', seconds: 40, rest: 20),
+        Move(name: 'Leg raises', reps: '15', seconds: 40, rest: 20),
+        Move(name: 'Russian twist', reps: '20', seconds: 40, rest: 20),
+        Move(name: 'Plank', reps: '40 sec', seconds: 40, rest: 25),
+      ]),
+    ],
+  ),
+  Plan(
+    id: 'desk-reset',
+    name: 'Desk Reset',
+    rank: 'E',
+    line: 'For the body that sits all day.',
+    image: 'assets/plans/mobility-neck.webp',
+    days: [
+      PlanDay(title: 'Day 1', moves: [
+        Move(name: 'Neck nod', reps: '10', seconds: 30, rest: 15),
+        Move(name: 'Shoulder roll', reps: '15', seconds: 30, rest: 15),
+        Move(name: 'Standing hip hinge', reps: '12', seconds: 40, rest: 15),
+        Move(name: 'Wall push-up', reps: '12', seconds: 40, rest: 15),
+        Move(name: 'Calf raise', reps: '15', seconds: 30, rest: 15),
+      ]),
+      PlanDay(title: 'Day 2', moves: [
+        Move(name: 'Neck nod', reps: '10', seconds: 30, rest: 15),
+        Move(name: 'Shoulder roll', reps: '15', seconds: 30, rest: 15),
+        Move(name: 'Standing hip hinge', reps: '12', seconds: 40, rest: 15),
+        Move(name: 'Wall push-up', reps: '12', seconds: 40, rest: 15),
+        Move(name: 'Calf raise', reps: '15', seconds: 30, rest: 15),
+      ]),
+      PlanDay(title: 'Day 3', moves: [
+        Move(name: 'Neck nod', reps: '10', seconds: 30, rest: 15),
+        Move(name: 'Shoulder roll', reps: '15', seconds: 30, rest: 15),
+        Move(name: 'Standing hip hinge', reps: '12', seconds: 40, rest: 15),
+        Move(name: 'Wall push-up', reps: '12', seconds: 40, rest: 15),
+        Move(name: 'Calf raise', reps: '15', seconds: 30, rest: 15),
+      ]),
+    ],
+  ),
+];
+  final mostSets = moves.fold<int>(1, (most, move) => move.sets > most ? move.sets : most);
+
+  for (var set = 1; set <= mostSets; set++) {
+    for (final move in moves) {
+      if (move.sets < set) continue;
+      session.add(Move(
+        name: '${move.name} · set $set',
+        reps: move.reps,
+        seconds: move.seconds,
+        rest: move.rest,
+      ));
+    }
+  }
+
+  return PlanDay(title: 'Suggested session', moves: session);
+}
+
+Plan aiPlanAsPlan(List<AiMove> moves) {
+  return Plan(
+    id: 'ai-plan',
+    name: 'Suggested session',
+    rank: 'C',
+    line: 'Built from your answers',
+    days: [aiDay(moves)],
+    image: 'assets/workout/day-hero-1.webp',
+  );
 }
