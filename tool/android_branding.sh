@@ -99,6 +99,15 @@ cat > "$RES/values-v31/styles.xml" <<'XML'
 </resources>
 XML
 
+# 4b. the permissions notifications need
+MANIFEST="$ROOT/android/app/src/main/AndroidManifest.xml"
+if [ -f "$MANIFEST" ]; then
+  if ! grep -q "POST_NOTIFICATIONS" "$MANIFEST"; then
+    sed -i 's|<application|<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <application|' "$MANIFEST"
+  fi
+  echo "permissions: $(grep -c 'uses-permission' "$MANIFEST") declared"
+fi
+
 # 5. the name under the icon
 MANIFEST="$ROOT/android/app/src/main/AndroidManifest.xml"
 if [ -f "$MANIFEST" ]; then
