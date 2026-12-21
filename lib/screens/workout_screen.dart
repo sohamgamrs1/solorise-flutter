@@ -491,10 +491,19 @@ class _PlanCard extends StatelessWidget {
 }
 
 /// The days inside a plan.
-class PlanDetailScreen extends StatelessWidget {
+class PlanDetailScreen extends StatefulWidget {
   const PlanDetailScreen({super.key, required this.plan});
 
   final Plan plan;
+
+  @override
+  State<PlanDetailScreen> createState() => _PlanDetailScreenState();
+}
+
+class _PlanDetailScreenState extends State<PlanDetailScreen> {
+  bool _showAll = false;
+
+  Plan get plan => widget.plan;
 
   @override
   Widget build(BuildContext context) {
@@ -550,7 +559,7 @@ class PlanDetailScreen extends StatelessWidget {
                           transitionDuration: pageDuration,
                           pageBuilder: (_, animation, __) => FadeTransition(
                             opacity: animation,
-                            child: WorkoutPlayerScreen(plan: _withEdits(plan, index), dayIndex: index),
+                            child: WorkoutPlayerScreen(plan: _withEdits(context, plan, index), dayIndex: index),
                           ),
                         ),
                       );
@@ -628,26 +637,6 @@ class PlanDetailScreen extends StatelessWidget {
     );
   }
 
-  /// A plan whose day N has been edited runs the edited movements.
-  Plan _withEdits(Plan plan, int index) {
-    final saved = StoreScope.of(context).dayMoves(plan.id, index);
-    if (saved == null) return plan;
-    final days = List<PlanDay>.from(plan.days);
-    days[index] = PlanDay(title: days[index].title, moves: saved);
-    return Plan(
-      id: plan.id,
-      name: plan.name,
-      rank: plan.rank,
-      line: plan.line,
-      days: days,
-      image: plan.image,
-    );
-  }
-
-  static String _dayKey() {
-    final now = DateTime.now();
-    return '${now.year}-${now.month}-${now.day}';
-  }
 }
 
 class _ChallengeCard extends StatelessWidget {
@@ -934,3 +923,25 @@ class _LockedWorkout extends StatelessWidget {
     );
   }
 }
+
+/// A plan whose day N has been edited runs the edited movements.
+Plan _withEdits(BuildContext context, Plan plan, int index) {
+  final saved = StoreScope.of(context).dayMoves(plan.id, index);
+  if (saved == null) return plan;
+  final days = List<PlanDay>.from(plan.days);
+  days[index] = PlanDay(title: days[index].title, moves: saved);
+  return Plan(
+    id: plan.id,
+    name: plan.name,
+    rank: plan.rank,
+    line: plan.line,
+    days: days,
+    image: plan.image,
+  );
+}
+
+String _dayKey() {
+  final now = DateTime.now();
+  return '${now.year}-${now.month}-${now.day}';
+}
+
