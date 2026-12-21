@@ -30,6 +30,7 @@ class _HomeShellState extends State<HomeShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final store = StoreScope.of(context);
+      store.reconcileStreak();
       store.sweepMissedDays();
       if (!store.needsFreshStart) return;
       Navigator.of(context).push(

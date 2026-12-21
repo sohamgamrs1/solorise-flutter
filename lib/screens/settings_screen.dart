@@ -75,6 +75,63 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 if (mounted) setState(() {});
               },
             ),
+            _action('Import a backup', 'Paste a sealed Solorise file — anything else is refused', () async {
+              final controller = TextEditingController();
+              final text = await showDialog<String>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  backgroundColor: AppColors.canvas,
+                  title: Text('Import a backup', style: AppType.display.copyWith(fontSize: 17)),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Paste the whole contents of your .solorise file. Files that were not made by Solorise are refused.',
+                        style: AppType.body.copyWith(fontSize: 12, height: 1.5, color: AppColors.inkSoft),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: controller,
+                        maxLines: 5,
+                        style: AppType.body.copyWith(fontSize: 11),
+                        decoration: InputDecoration(
+                          hintText: 'S1:…',
+                          hintStyle: AppType.body.copyWith(fontSize: 11, color: AppColors.inkFaint),
+                        ),
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text('Cancel', style: AppType.body.copyWith(fontSize: 13)),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, controller.text),
+                      child: Text(
+                        'Restore',
+                        style: AppType.body.copyWith(fontSize: 13, color: AppColors.accent),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+              if (text == null || text.trim().isEmpty) return;
+              final ok = await store.importJson(text.trim());
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    ok
+                        ? 'Backup restored.'
+                        : 'That is not a Solorise backup. Nothing was changed.',
+                    style: AppType.body.copyWith(fontSize: 13, color: Colors.white),
+                  ),
+                  backgroundColor: AppColors.ink,
+                ),
+              );
+            }),
             _action('Export a backup', 'Sealed file — not readable or editable', () async {
               final file = File('${Directory.systemTemp.path}/solorise-backup.solorise');
               await file.writeAsString(store.exportJson());
