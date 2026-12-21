@@ -5,6 +5,7 @@ import '../data/theme_store.dart';
 import '../screens/achievements_screen.dart';
 import '../screens/calendar_screen.dart';
 import '../screens/coach_screen.dart';
+import '../screens/discover_screen.dart';
 import '../screens/mirror_screen.dart';
 import '../screens/pact_screen.dart';
 import '../screens/penalty_screen.dart';
@@ -117,6 +118,8 @@ class SideMenu extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 children: [
+                  _row(context, Icons.explore_outlined, 'Discover', 'Find a session by what you train',
+                      const DiscoverScreen()),
                   _row(context, Icons.insights_rounded, 'Progress', 'Week, month and year',
                       const ProgressScreen()),
                   _row(context, Icons.calendar_month_outlined, 'Progress calendar', 'The month, kept',
