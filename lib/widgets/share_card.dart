@@ -1,299 +1,338 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
-import 'rank_badge.dart';
 
-/// The six cards, drawn rather than photographed: no images, no loading, no
-/// waiting for a picture before the card can be saved.
-enum ShareVariant { medal, record, spine, month, streakRank, ledger }
-
-extension ShareVariantLabel on ShareVariant {
-  String get label => switch (this) {
-        ShareVariant.medal => 'Rank',
-        ShareVariant.record => 'Record',
-        ShareVariant.spine => 'Spine',
-        ShareVariant.month => 'Month',
-        ShareVariant.streakRank => 'Streak',
-        ShareVariant.ledger => 'Ledger',
-      };
-}
-
-class ShareData {
-  const ShareData({
+/// Everything the card prints.
+class RankCardData {
+  const RankCardData({
     required this.name,
     required this.level,
     required this.rank,
-    required this.quests,
     required this.streak,
     required this.longest,
+    required this.quests,
     required this.days,
     required this.gates,
-    required this.workouts,
   });
 
   final String name;
   final int level;
   final String rank;
-  final int quests;
   final int streak;
   final int longest;
+  final int quests;
   final int days;
   final int gates;
-  final int workouts;
 }
 
-/// One card, 4:5, in the app's own colours.
-class ShareCard extends StatelessWidget {
-  const ShareCard({super.key, required this.variant, required this.data});
+/// The colours a card can wear.
+class RankPalette {
+  const RankPalette({
+    required this.name,
+    required this.top,
+    required this.bottom,
+    required this.ink,
+    required this.accent,
+    required this.line,
+    required this.light,
+  });
 
-  final ShareVariant variant;
-  final ShareData data;
+  final String name;
+  final Color top;
+  final Color bottom;
+  final Color ink;
+  final Color accent;
+  final Color line;
+  final bool light;
+}
+
+const rankPalettes = <RankPalette>[
+  RankPalette(
+    name: 'Midnight',
+    top: Color(0xFF1B1233),
+    bottom: Color(0xFF07060F),
+    ink: Color(0xFFF3F1FF),
+    accent: Color(0xFF8F7BFF),
+    line: Color(0xFF4B3F7A),
+    light: false,
+  ),
+  RankPalette(
+    name: 'Pine',
+    top: Color(0xFF10261A),
+    bottom: Color(0xFF06120C),
+    ink: Color(0xFFEAF6EE),
+    accent: Color(0xFF4FD08A),
+    line: Color(0xFF2C5340),
+    light: false,
+  ),
+  RankPalette(
+    name: 'Crimson',
+    top: Color(0xFF2A1113),
+    bottom: Color(0xFF0C0506),
+    ink: Color(0xFFF9E9E6),
+    accent: Color(0xFFE0664A),
+    line: Color(0xFF5C2A26),
+    light: false,
+  ),
+  RankPalette(
+    name: 'Ivory',
+    top: Color(0xFFFBFAF5),
+    bottom: Color(0xFFEDEAE0),
+    ink: Color(0xFF17251C),
+    accent: Color(0xFF2F6B4A),
+    line: Color(0xFFCFCBBD),
+    light: true,
+  ),
+];
+
+/// One card, the whole record on it.
+class ShareCard extends StatelessWidget {
+  const ShareCard({super.key, required this.data, required this.palette});
+
+  final RankCardData data;
+  final RankPalette palette;
 
   @override
   Widget build(BuildContext context) {
     return AspectRatio(
       aspectRatio: 4 / 5,
       child: Container(
+        padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
           gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              AppColors.canvas,
-              AppColors.accent.withValues(alpha: 0.10),
-              AppColors.accent.withValues(alpha: 0.03),
-            ],
-            stops: const [0.0, 0.55, 1.0],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [palette.line, palette.top],
           ),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: AppColors.line),
         ),
-        clipBehavior: Clip.antiAlias,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: switch (variant) {
-            ShareVariant.medal => _medal(),
-            ShareVariant.record => _record(),
-            ShareVariant.spine => _spine(),
-            ShareVariant.month => _month(),
-            ShareVariant.streakRank => _streakRank(),
-            ShareVariant.ledger => _ledger(),
-          },
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(23),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [palette.top, palette.bottom],
+            ),
+          ),
+          child: Column(
+            children: [
+              _title(),
+              const SizedBox(height: 14),
+              Expanded(child: Center(child: _badge())),
+              const SizedBox(height: 8),
+              Text(
+                'LEVEL ${data.level}  ·  ${data.rank} RANK',
+                style: TextStyle(
+                  fontSize: 12,
+                  letterSpacing: 2.2,
+                  fontWeight: FontWeight.w700,
+                  color: palette.ink,
+                  fontFamily: AppType.display.fontFamily,
+                ),
+              ),
+              const SizedBox(height: 16),
+              _streak(),
+              const SizedBox(height: 16),
+              _stats(),
+              const SizedBox(height: 14),
+              _footer(),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _top(String label) => Text(
-        label.toUpperCase(),
-        style: AppType.small.copyWith(fontSize: 9, letterSpacing: 2.6, color: AppColors.inkFaint),
-      );
-
-  Widget _name(double size) => Text(
-        data.name.toUpperCase(),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppType.display.copyWith(fontSize: size),
-      );
-
-  Widget _foot() => Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text('SOLORISE', style: AppType.wordmark.copyWith(fontSize: 8)),
-          Text(
-            'LEVEL ${data.level} · ${data.rank}',
-            style: AppType.small.copyWith(fontSize: 8, color: AppColors.inkFaint),
-          ),
-        ],
-      );
-
-  Widget _medal() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
+  Widget _title() {
+    return Row(
       children: [
-        _top('Rank'),
-        const SizedBox(height: 8),
-        RankBadge(rank: data.rank, size: 118),
-        const SizedBox(height: 12),
-        _name(24),
-        const SizedBox(height: 4),
-        Text(
-          'Level ${data.level} · ${data.rank} rank',
-          style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkSoft),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              '${data.streak}',
-              style: AppType.display.copyWith(fontSize: 22),
+        Expanded(child: Container(height: 1, color: palette.line)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            'RANK',
+            style: TextStyle(
+              fontSize: 10,
+              letterSpacing: 3.4,
+              fontWeight: FontWeight.w700,
+              color: palette.ink,
             ),
-            const SizedBox(width: 6),
-            Text('day streak', style: AppType.body.copyWith(fontSize: 11, color: AppColors.inkSoft)),
-          ],
+          ),
         ),
-        const Spacer(),
-        _foot(),
+        Expanded(child: Container(height: 1, color: palette.line)),
       ],
     );
   }
 
-  Widget _record() {
-    final rows = <(String, String)>[
-      ('quests cleared', '${data.quests}'),
-      ('days kept', '${data.days}'),
-      ('gates closed', '${data.gates}'),
-      ('workouts', '${data.workouts}'),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _badge() {
+    return Stack(
+      alignment: Alignment.center,
       children: [
-        _top('The record'),
-        const SizedBox(height: 6),
-        _name(24),
-        const SizedBox(height: 12),
-        ...rows.map((row) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(row.$1, style: AppType.body.copyWith(fontSize: 11.5, color: AppColors.inkSoft)),
-                  Text(row.$2, style: AppType.display.copyWith(fontSize: 16)),
-                ],
-              ),
-            )),
-        const Spacer(),
-        _foot(),
-      ],
-    );
-  }
-
-  Widget _spine() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _top('The spine'),
-        const SizedBox(height: 6),
-        _name(24),
-        const Spacer(),
-        ...List.generate(14, (index) {
-          final kept = index < data.streak.clamp(0, 14);
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Row(
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: kept ? AppColors.accent : AppColors.panel3,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  height: 6,
-                  width: kept ? 120 : 60,
-                  decoration: BoxDecoration(
-                    color: kept ? AppColors.accent.withValues(alpha: 0.35) : AppColors.panel3,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
+        Container(
+          width: 168,
+          height: 168,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(
+              colors: [
+                palette.accent.withValues(alpha: 0.30),
+                palette.accent.withValues(alpha: 0.0),
               ],
             ),
-          );
-        }),
-        const Spacer(),
-        _foot(),
-      ],
-    );
-  }
-
-  Widget _month() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _top('The month'),
-        const SizedBox(height: 6),
-        _name(22),
-        const SizedBox(height: 14),
-        Expanded(
-          child: GridView.count(
-            crossAxisCount: 7,
-            mainAxisSpacing: 6,
-            crossAxisSpacing: 6,
-            physics: const NeverScrollableScrollPhysics(),
-            children: List.generate(28, (index) {
-              final kept = index < data.days.clamp(0, 28);
-              return Container(
-                decoration: BoxDecoration(
-                  color: kept ? AppColors.accent.withValues(alpha: 0.7) : AppColors.panel3,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              );
-            }),
           ),
         ),
-        const SizedBox(height: 10),
-        _foot(),
-      ],
-    );
-  }
-
-  Widget _streakRank() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        _top('Streak'),
-        const Spacer(),
-        Text('${data.streak}', style: AppType.display.copyWith(fontSize: 72, height: 1)),
-        Text('days in a row', style: AppType.body.copyWith(fontSize: 12, color: AppColors.inkSoft)),
-        const SizedBox(height: 14),
-        RankBadge(rank: data.rank, size: 64),
-        const SizedBox(height: 10),
-        Text(
-          'longest ${data.longest}',
-          style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkFaint),
+        Image.asset(
+          'assets/ranks/${data.rank}.webp',
+          height: 150,
+          errorBuilder: (context, error, stack) => Container(
+            width: 130,
+            height: 130,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: palette.accent, width: 2),
+            ),
+            child: Text(
+              data.rank,
+              style: TextStyle(
+                fontSize: 54,
+                fontWeight: FontWeight.w700,
+                color: palette.ink,
+                fontFamily: AppType.display.fontFamily,
+              ),
+            ),
+          ),
         ),
-        const Spacer(),
-        _foot(),
       ],
     );
   }
 
-  Widget _ledger() {
-    final rows = <(String, String)>[
-      ('quests', '${data.quests}'),
-      ('days', '${data.days}'),
-      ('gates', '${data.gates}'),
-      ('workouts', '${data.workouts}'),
-      ('longest', '${data.longest}'),
-    ];
+  Widget _streak() {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _top('The ledger'),
-        const SizedBox(height: 6),
-        _name(22),
-        const SizedBox(height: 10),
-        ...rows.map((row) => Container(
-              padding: const EdgeInsets.symmetric(vertical: 7),
-              decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: AppColors.line)),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Icon(Icons.local_fire_department_rounded, size: 30, color: palette.accent),
+            const SizedBox(width: 8),
+            Text(
+              '${data.streak}',
+              style: TextStyle(
+                fontSize: 44,
+                height: 1,
+                fontWeight: FontWeight.w700,
+                color: palette.ink,
+                fontFamily: AppType.display.fontFamily,
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(row.$1, style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkFaint)),
-                  Text(row.$2, style: AppType.display.copyWith(fontSize: 15)),
-                ],
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'day streak',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w600,
+                color: palette.ink,
+                fontFamily: AppType.display.fontFamily,
               ),
-            )),
-        const Spacer(),
-        _foot(),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'LONGEST ${data.longest}',
+          style: TextStyle(
+            fontSize: 10.5,
+            letterSpacing: 1.8,
+            fontWeight: FontWeight.w700,
+            color: palette.accent,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _stats() {
+    return Row(
+      children: [
+        _stat(Icons.assignment_turned_in_outlined, '${data.quests}', 'QUESTS'),
+        _rule(),
+        _stat(Icons.calendar_month_outlined, '${data.days}', 'DAYS KEPT'),
+        _rule(),
+        _stat(Icons.sports_score_rounded, '${data.gates}', 'GATES'),
+      ],
+    );
+  }
+
+  Widget _stat(IconData icon, String value, String label) {
+    return Expanded(
+      child: Column(
+        children: [
+          Icon(icon, size: 19, color: palette.ink.withValues(alpha: 0.85)),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 22,
+              height: 1,
+              fontWeight: FontWeight.w700,
+              color: palette.ink,
+              fontFamily: AppType.display.fontFamily,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 8.5,
+              letterSpacing: 1.3,
+              fontWeight: FontWeight.w700,
+              color: palette.ink.withValues(alpha: 0.72),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _rule() {
+    return Container(width: 1, height: 42, color: palette.line);
+  }
+
+  Widget _footer() {
+    return Row(
+      children: [
+        Image.asset(
+          'assets/icon/mark.png',
+          height: 15,
+          errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          'SOLORISE',
+          style: TextStyle(
+            fontSize: 12,
+            letterSpacing: 3,
+            fontWeight: FontWeight.w700,
+            color: palette.ink,
+            fontFamily: AppType.display.fontFamily,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(child: Container(height: 1, color: palette.line)),
+        const SizedBox(width: 10),
+        Text(
+          data.name.toUpperCase(),
+          style: TextStyle(
+            fontSize: 10.5,
+            letterSpacing: 1.8,
+            fontWeight: FontWeight.w700,
+            color: palette.ink,
+          ),
+        ),
       ],
     );
   }
 }
-
