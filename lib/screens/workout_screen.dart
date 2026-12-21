@@ -10,6 +10,7 @@ import '../widgets/body_focus.dart';
 import '../widgets/section_label.dart';
 import 'add_exercises_sheet.dart';
 import 'custom_workout_screen.dart';
+import 'plan_editor_screen.dart';
 import 'workout_player_screen.dart';
 
 /// The plans, and the days inside them.
@@ -532,6 +533,15 @@ class PlanDetailScreen extends StatelessWidget {
               locked: locked,
               open: open,
               cover: dayCover(plan, index),
+              onEdit: () => Navigator.of(context).push(
+                PageRouteBuilder(
+                  transitionDuration: pageDuration,
+                  pageBuilder: (_, animation, __) => FadeTransition(
+                    opacity: animation,
+                    child: PlanEditorScreen(plan: plan, dayIndex: index),
+                  ),
+                ),
+              ),
               onStart: locked
                   ? null
                   : () async {
@@ -540,7 +550,7 @@ class PlanDetailScreen extends StatelessWidget {
                           transitionDuration: pageDuration,
                           pageBuilder: (_, animation, __) => FadeTransition(
                             opacity: animation,
-                            child: WorkoutPlayerScreen(plan: plan, dayIndex: index),
+                            child: WorkoutPlayerScreen(plan: _withEdits(plan, index), dayIndex: index),
                           ),
                         ),
                       );
@@ -615,6 +625,22 @@ class PlanDetailScreen extends StatelessWidget {
             }),
         ],
       ),
+    );
+  }
+
+  /// A plan whose day N has been edited runs the edited movements.
+  Plan _withEdits(Plan plan, int index) {
+    final saved = StoreScope.of(context).dayMoves(plan.id, index);
+    if (saved == null) return plan;
+    final days = List<PlanDay>.from(plan.days);
+    days[index] = PlanDay(title: days[index].title, moves: saved);
+    return Plan(
+      id: plan.id,
+      name: plan.name,
+      rank: plan.rank,
+      line: plan.line,
+      days: days,
+      image: plan.image,
     );
   }
 
@@ -746,6 +772,7 @@ class _DayCard extends StatelessWidget {
     required this.open,
     required this.cover,
     required this.onStart,
+    required this.onEdit,
   });
 
   final int index;
@@ -753,6 +780,7 @@ class _DayCard extends StatelessWidget {
   final bool locked;
   final bool open;
   final String cover;
+  final VoidCallback onEdit;
   final VoidCallback? onStart;
 
   @override
@@ -784,6 +812,13 @@ class _DayCard extends StatelessWidget {
                   style: AppType.small.copyWith(fontSize: 9.5, color: AppColors.inkFaint),
                 ),
                 const Spacer(),
+                GestureDetector(
+                  onTap: onEdit,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Icon(Icons.tune_rounded, size: 15, color: AppColors.accent),
+                  ),
+                ),
                 Text(
                   '${day.minutes} min',
                   style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkSoft),
