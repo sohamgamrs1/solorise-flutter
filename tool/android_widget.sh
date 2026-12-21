@@ -13,7 +13,7 @@ if [ ! -d "$RES" ]; then
   exit 1
 fi
 
-mkdir -p "$PKG_DIR" "$RES/layout" "$RES/xml" "$RES/drawable"
+mkdir -p "$PKG_DIR" "$RES/layout" "$RES/xml" "$RES/drawable" "$RES/values"
 
 # the three streak cards: light, dark, crimson
 for name in SoloriseWidget DarkWidget CrimsonWidget; do
@@ -33,6 +33,9 @@ cp "$SRC/res/xml/widget_crimson_info.xml" "$RES/xml/"
 cp "$SRC/res/drawable/widget_background.xml" "$RES/drawable/"
 cp "$SRC/res/drawable/widget_dark_background.xml" "$RES/drawable/"
 cp "$SRC/res/drawable/widget_crimson_background.xml" "$RES/drawable/"
+
+# the widget strings the provider XML points at
+cp "$SRC/res/values/widget_strings.xml" "$RES/values/"
 
 python3 - "$MANIFEST" <<'PY'
 import pathlib, sys
