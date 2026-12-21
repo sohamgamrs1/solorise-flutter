@@ -84,6 +84,58 @@ jobs:
           PROPS
           tail -8 android/gradle.properties
 
+      - name: Enable core library desugaring
+        run: |
+          # flutter_local_notifications needs the newer java library on old
+          # Android; gradle refuses to build without this
+          python3 - <<'PY'
+          import pathlib, sys
+
+          groovy = pathlib.Path("android/app/build.gradle")
+          kotlin = pathlib.Path("android/app/build.gradle.kts")
+          path = groovy if groovy.exists() else (kotlin if kotlin.exists() else None)
+
+          if path is None:
+              print("no app gradle file yet")
+              sys.exit(0)
+
+          text = path.read_text()
+          if "coreLibraryDesugaring" in text:
+              print("desugaring already on")
+              sys.exit(0)
+
+          is_kotlin = path.suffix == ".kts"
+
+          if is_kotlin:
+              options = """
+              compileOptions {
+                  isCoreLibraryDesugaringEnabled = true
+                  sourceCompatibility = JavaVersion.VERSION_11
+                  targetCompatibility = JavaVersion.VERSION_11
+              }
+              """
+              dependency = 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
+          else:
+              options = """
+              compileOptions {
+                  coreLibraryDesugaringEnabled true
+                  sourceCompatibility JavaVersion.VERSION_11
+                  targetCompatibility JavaVersion.VERSION_11
+              }
+              """
+              dependency = "coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'"
+
+          text = text.replace("android {", "android {" + options, 1)
+
+          if "dependencies {" in text:
+              text = text.replace("dependencies {", "dependencies {\n    " + dependency, 1)
+          else:
+              text = text + "\n\ndependencies {\n    " + dependency + "\n}\n"
+
+          path.write_text(text)
+          print("desugaring enabled in", path.name)
+          PY
+
       - name: Relax release lint
         run: |
           # image_picker_android's lint crashes on this JDK ("List.removeLast()"),
