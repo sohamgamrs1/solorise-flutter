@@ -107,6 +107,96 @@ class _ScanScreenState extends State<ScanScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
         children: [
+          const SectionLabel('What you ate today'),
+          const SizedBox(height: 8),
+          if (kitchen.today.isEmpty)
+            Text(
+              'Nothing logged yet. Scan a plate or pick from the library below.',
+              style: AppType.body.copyWith(fontSize: 12.5, color: AppColors.inkSoft),
+            )
+          else ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.panel2,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.line),
+              ),
+              child: Column(
+                children: kitchen.today.map((meal) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      children: [
+                        Icon(Icons.restaurant_rounded, size: 13, color: AppColors.accent),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            meal.name,
+                            style: AppType.body.copyWith(fontSize: 12.5),
+                          ),
+                        ),
+                        Text(
+                          '${meal.kcal} kcal',
+                          style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkSoft),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${kitchen.today.fold<int>(0, (sum, meal) => sum + meal.kcal)} kcal today',
+              style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkFaint),
+            ),
+          ],
+          const SizedBox(height: 18),
+          const SectionLabel('What you ate today'),
+          const SizedBox(height: 8),
+          if (kitchen.today.isEmpty)
+            Text(
+              'Nothing logged yet. Scan a plate or pick from the library below.',
+              style: AppType.body.copyWith(fontSize: 12.5, color: AppColors.inkSoft),
+            )
+          else ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.panel2,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.line),
+              ),
+              child: Column(
+                children: kitchen.today.map((meal) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      children: [
+                        Icon(Icons.restaurant_rounded, size: 13, color: AppColors.accent),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(meal.name, style: AppType.body.copyWith(fontSize: 12.5)),
+                        ),
+                        Text(
+                          '${meal.kcal} kcal',
+                          style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkSoft),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${kitchen.today.fold<int>(0, (sum, meal) => sum + meal.kcal)} kcal today',
+              style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkFaint),
+            ),
+          ],
+          const SizedBox(height: 18),
+
           const SectionLabel('The plate'),
           const SizedBox(height: 8),
           Text('A photo,\nthen the food.', style: AppType.display.copyWith(fontSize: 30, height: 1.08)),

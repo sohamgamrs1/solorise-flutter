@@ -443,9 +443,22 @@ class _TodayScreenState extends State<TodayScreen> {
                         border: Border.all(color: AppColors.line),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: Text(
-                        '🔥 ${store.streak} days · 🧊 ${store.freezers}',
-                        style: AppType.body.copyWith(fontSize: 11.5, color: AppColors.warn),
+                      child: Row(
+                        children: [
+                          Icon(Icons.local_fire_department_rounded, size: 13, color: AppColors.warn),
+                          const SizedBox(width: 3),
+                          Text(
+                            '${store.streak} days',
+                            style: AppType.body.copyWith(fontSize: 11.5, color: AppColors.warn),
+                          ),
+                          const SizedBox(width: 8),
+                          Icon(Icons.ac_unit_rounded, size: 13, color: AppColors.accent),
+                          const SizedBox(width: 3),
+                          Text(
+                            '${store.freezers}',
+                            style: AppType.body.copyWith(fontSize: 11.5, color: AppColors.inkSoft),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -461,10 +474,16 @@ class _TodayScreenState extends State<TodayScreen> {
                       shape: BoxShape.circle,
                       border: Border.all(color: AppColors.panel3, width: 3),
                     ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      _rankLetter(store.level),
-                      style: AppType.display.copyWith(fontSize: 18, color: Colors.white),
+                    clipBehavior: Clip.antiAlias,
+                    child: Image.asset(
+                      'assets/ranks/${_rankLetter(store.level)}.webp',
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stack) => Center(
+                        child: Text(
+                          _rankLetter(store.level),
+                          style: AppType.display.copyWith(fontSize: 18, color: Colors.white),
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 6),
