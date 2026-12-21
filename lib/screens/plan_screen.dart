@@ -504,21 +504,6 @@ class _PlanScreenState extends State<PlanScreen> {
         ),
       ),
       const SizedBox(height: 16),
-      SizedBox(
-        width: double.infinity,
-        height: 56,
-        child: FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: AppColors.accent,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          ),
-          onPressed: () {},
-          child: Text(
-            'START THE FIRST DAY',
-            style: AppType.display.copyWith(fontSize: 14, letterSpacing: 1.1, color: Colors.white),
-          ),
-        ),
-      ),
       const SizedBox(height: 24),
     ];
   }

@@ -80,50 +80,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               await file.writeAsString(store.exportJson());
               await Share.shareXFiles([XFile(file.path)], subject: 'Solorise backup');
             }),
-            _action('Import a backup', 'Paste the file text', () async {
-              final controller = TextEditingController();
-              final text = await showDialog<String>(
-                context: context,
-                builder: (context) => AlertDialog(
-                  backgroundColor: AppColors.canvas,
-                  title: Text('Paste the backup', style: AppType.display.copyWith(fontSize: 17)),
-                  content: TextField(
-                    controller: controller,
-                    maxLines: 6,
-                    style: AppType.body.copyWith(fontSize: 12),
-                    decoration: InputDecoration(
-                      hintText: '{"name":"Apex", …}',
-                      hintStyle: AppType.body.copyWith(fontSize: 12, color: AppColors.inkFaint),
-                    ),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text('Cancel', style: AppType.body.copyWith(fontSize: 13)),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.pop(context, controller.text),
-                      child: Text(
-                        'Restore',
-                        style: AppType.body.copyWith(fontSize: 13, color: AppColors.accent),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-              if (text == null || text.trim().isEmpty) return;
-              final ok = await store.importJson(text.trim());
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    ok ? 'Backup restored.' : 'That text is not a Solorise backup.',
-                    style: AppType.body.copyWith(fontSize: 13, color: Colors.white),
-                  ),
-                  backgroundColor: AppColors.ink,
-                ),
-              );
-            }),
             _action('Themes', 'Seven rooms. Some open with rank.', () {
               Navigator.of(context).push(
                 PageRouteBuilder(
@@ -140,24 +96,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _switchRow('Quest pictures', 'Show the art behind each quest.', settings.questPictures, (value) => settings.set(questPictures: value)),
             _switchRow('Voice coach', 'Short spoken cues during a workout.', settings.voiceCoach, (value) => settings.set(voiceCoach: value)),
             _switchRow('Daily reminder', 'One notification at 8pm, if the day is open.', settings.reminder, (value) => settings.set(reminder: value)),
-          ]),
-          _section('Backup', [
-            _action('Back up to Drive', 'A single file, through the share sheet.', () async {
-              final name = await Backup.share();
-              if (!mounted) return;
-              setState(() => _backupNote = 'Sent: $name');
-            }),
-            _action('Copy a backup code', 'Small enough to paste into a message.', () async {
-              final text = await Backup.code();
-              if (!mounted) return;
-              setState(() => _backupNote = 'Code ready (${text.length} characters). Paste it somewhere safe.');
-            }),
-            _action('Restore from a code', 'Paste a code you saved earlier.', () => _restore()),
-            if (_backupNote != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(_backupNote!, style: AppType.small.copyWith(fontSize: 11, color: AppColors.inkSoft)),
-              ),
           ]),
           _section('Solorise Pro', [
             _action('Unlock with a code', '₹${ProCode.price}/month · message @${ProCode.handle}', () => showProSheet(context)),
@@ -195,10 +133,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
           ),
-          Switch(
-            value: value,
-            onChanged: onChanged,
-            activeThumbColor: AppColors.accent,
+          GestureDetector(
+            onTap: () => onChanged(!value),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              decoration: BoxDecoration(
+                color: value ? AppColors.accent : Colors.transparent,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: value ? AppColors.accent : AppColors.lineStrong),
+              ),
+              child: Text(
+                value ? 'On' : 'Allow',
+                style: AppType.body.copyWith(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: value ? Colors.white : AppColors.inkSoft,
+                ),
+              ),
+            ),
           ),
         ],
       ),
