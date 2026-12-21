@@ -1,7 +1,7 @@
 name: solorise
 description: Quests, gates and ranks. One honest day at a time.
 publish_to: "none"
-version: 1.8.0+18
+version: 2.0.0+20
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -19,6 +19,8 @@ dependencies:
   gal: ^2.3.0
   flutter_tts: ^4.0.2
   flutter_local_notifications: ^17.2.2
+  audioplayers: ^6.1.0
+  file_selector: ^1.0.3
 
 dev_dependencies:
   flutter_test:
