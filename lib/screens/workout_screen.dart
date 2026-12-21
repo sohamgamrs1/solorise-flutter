@@ -10,6 +10,7 @@ import '../widgets/body_focus.dart';
 import '../widgets/section_label.dart';
 import 'add_exercises_sheet.dart';
 import 'custom_workout_screen.dart';
+import 'weekly_goal_screen.dart';
 import 'plan_editor_screen.dart';
 import 'workout_player_screen.dart';
 
@@ -270,6 +271,39 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
               const SizedBox(width: 8),
             ],
           ),
+          const SizedBox(height: 10),
+          GestureDetector(
+            onTap: () => Navigator.of(context).push(
+              PageRouteBuilder(
+                transitionDuration: pageDuration,
+                pageBuilder: (_, animation, __) => FadeTransition(
+                  opacity: animation,
+                  child: const WeeklyGoalScreen(),
+                ),
+              ),
+            ),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: AppColors.panel2,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.line),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.track_changes_rounded, size: 16, color: AppColors.accent),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Weekly goal · ${store.weeklyGoal} days a week',
+                      style: AppType.body.copyWith(fontSize: 12.5),
+                    ),
+                  ),
+                  Icon(Icons.chevron_right_rounded, size: 17, color: AppColors.inkFaint),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 12),
           SizedBox(
             height: 36,
@@ -277,11 +311,10 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
               scrollDirection: Axis.horizontal,
               children: [
                 _part('Chest', 'chest'),
-                _part('Leg', 'butt-leg'),
-                _part('BUTT', 'butt-leg'),
-                _part('Shoulder & Back', 'shoulder'),
                 _part('Abs', 'abs'),
                 _part('Arm', 'arm'),
+                _part('Butt & Leg', 'butt-leg'),
+                _part('Shoulder & Back', 'shoulder'),
               ],
             ),
           ),
@@ -320,7 +353,6 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
           const SizedBox(height: 18),
           if (store.customPlan.isNotEmpty) _customSavedCard(context, store),
           if (store.aiPlan.isNotEmpty) _aiCard(context, store),
-          _ChallengeCard(),
           const SizedBox(height: 12),
           _CustomCard(
             onTap: () => Navigator.of(context).push(
@@ -615,71 +647,6 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
     );
   }
 
-}
-
-class _ChallengeCard extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.line),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          Image.asset('assets/challenge/massive-body.webp', fit: BoxFit.cover, height: 168, width: double.infinity),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.72),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '28 DAYS',
-                  style: AppType.small.copyWith(fontSize: 9.5, letterSpacing: 1.4, color: Colors.white70),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Massive\nbody',
-                  style: AppType.display.copyWith(fontSize: 22, height: 1.06, color: Colors.white),
-                ),
-                const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    'Start day 1',
-                    style: AppType.body.copyWith(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.ink,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _CustomCard extends StatelessWidget {
