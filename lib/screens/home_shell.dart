@@ -29,7 +29,9 @@ class _HomeShellState extends State<HomeShell> {
     // a missed day is answered the moment the app opens
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (!StoreScope.of(context).needsFreshStart) return;
+      final store = StoreScope.of(context);
+      store.sweepMissedDays();
+      if (!store.needsFreshStart) return;
       Navigator.of(context).push(
         PageRouteBuilder(
           transitionDuration: pageDuration,

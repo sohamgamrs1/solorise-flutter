@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../data/store.dart';
 import '../data/workout_library.dart';
+import '../models/ai_plan.dart';
 import '../models/workout.dart';
 import '../theme/app_theme.dart';
 import 'workout_player_screen.dart';
@@ -314,7 +316,21 @@ class _CustomWorkoutScreenState extends State<CustomWorkoutScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
+              SizedBox(
+                height: 52,
+                width: 52,
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: AppColors.lineStrong),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    padding: EdgeInsets.zero,
+                  ),
+                  onPressed: _save,
+                  child: Icon(Icons.bookmark_add_outlined, size: 19, color: AppColors.accent),
+                ),
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 flex: 2,
                 child: SizedBox(
@@ -391,6 +407,23 @@ class _CustomWorkoutScreenState extends State<CustomWorkoutScreen> {
     if (replacement != null && mounted) {
       setState(() => _picked[index] = replacement);
     }
+  }
+
+  Future<void> _save() async {
+    final moves = _picked
+        .map((item) => AiMove(name: item.name, sets: 1, reps: '40 sec', seconds: 40, rest: 20))
+        .toList(growable: false);
+    await StoreScope.of(context).saveCustomPlan(moves);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Saved to your Workout section.',
+          style: AppType.body.copyWith(fontSize: 13, color: Colors.white),
+        ),
+        backgroundColor: AppColors.ink,
+      ),
+    );
   }
 
   void _start() {

@@ -104,6 +104,70 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
     );
   }
 
+  Widget _customSavedCard(BuildContext context, Store store) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.panel2,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.bookmark_rounded, size: 17, color: AppColors.accent),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Your saved workout', style: AppType.display.copyWith(fontSize: 15)),
+                const SizedBox(height: 2),
+                Text(
+                  '${store.customPlan.length} movements',
+                  style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkSoft),
+                ),
+              ],
+            ),
+          ),
+          GestureDetector(
+            onTap: () => store.saveCustomPlan(const []),
+            child: Icon(Icons.close_rounded, size: 16, color: AppColors.inkFaint),
+          ),
+          const SizedBox(width: 10),
+          GestureDetector(
+            onTap: () {
+              Navigator.of(context).push(
+                PageRouteBuilder(
+                  transitionDuration: pageDuration,
+                  pageBuilder: (_, animation, __) => FadeTransition(
+                    opacity: animation,
+                    child: WorkoutPlayerScreen(plan: aiPlanAsPlan(store.customPlan), dayIndex: 0),
+                  ),
+                ),
+              );
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              decoration: BoxDecoration(
+                color: AppColors.accent,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                'Start',
+                style: AppType.body.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _part(String label, String focus) {
     final active = _focus == focus;
     return Padding(
@@ -165,7 +229,17 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
     if (_focus.isEmpty) return true;
     final words = _words[_focus] ?? const [];
     final name = plan.name.toLowerCase();
-    return words.any(name.contains);
+    if (words.any(name.contains)) return true;
+
+    // the plan's own movements count too, so Abs finds a plan that only says
+    // "crunches" and Shoulders finds one that says "pike push-up"
+    for (final day in plan.days) {
+      for (final move in day.moves) {
+        final moveName = move.name.toLowerCase();
+        if (words.any(moveName.contains)) return true;
+      }
+    }
+    return false;
   }
 
   @override
@@ -264,6 +338,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
             onPick: (value) => setState(() => _focus = value),
           ),
           const SizedBox(height: 18),
+          if (store.customPlan.isNotEmpty) _customSavedCard(context, store),
           if (store.aiPlan.isNotEmpty) _aiCard(context, store),
           _ChallengeCard(),
           const SizedBox(height: 12),

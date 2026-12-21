@@ -29,7 +29,18 @@ class _TodayScreenState extends State<TodayScreen> {
   /// 0 as entered, 1 by rank (heaviest first), 2 A to Z.
   int _sort = 0;
 
-  int _show = 0; // 0 all, 1 habits, 2 to-dos
+  int _show = 0; // 0 all, 1 habits, 2 to-dos (mirrors the store)
+  bool _viewLoaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_viewLoaded) return;
+    final store = StoreScope.of(context);
+    _sort = store.questSort;
+    _show = store.questShow;
+    _viewLoaded = true;
+  }
 
   void _openSort(BuildContext context, Store store) {
     showModalBottomSheet<void>(
@@ -59,8 +70,9 @@ class _TodayScreenState extends State<TodayScreen> {
                 style: AppType.small.copyWith(fontSize: 9.5, letterSpacing: 1.3, color: AppColors.inkFaint),
               ),
               const SizedBox(height: 8),
-              _sheetSeg(sheetContext, ['All', 'Habits', 'To-dos'], _show, (index) {
+              _sheetSeg(sheetContext, ['All', 'Habits', 'To-dos'], store.questShow, (index) {
                 setSheet(() => _show = index);
+                store.setQuestView(show: index);
                 setState(() {});
               }),
               const SizedBox(height: 18),
@@ -69,8 +81,9 @@ class _TodayScreenState extends State<TodayScreen> {
                 style: AppType.small.copyWith(fontSize: 9.5, letterSpacing: 1.3, color: AppColors.inkFaint),
               ),
               const SizedBox(height: 8),
-              _sheetSeg(sheetContext, ['My order', 'Most XP', 'A to Z'], _sort, (index) {
+              _sheetSeg(sheetContext, ['My order', 'Most XP', 'A to Z'], store.questSort, (index) {
                 setSheet(() => _sort = index);
+                store.setQuestView(sort: index);
                 setState(() {});
               }),
               const SizedBox(height: 16),
@@ -245,9 +258,10 @@ class _TodayScreenState extends State<TodayScreen> {
   List<Quest> _sorted(List<Quest> quests) {
     var list = List<Quest>.from(quests);
 
-    if (_show == 1) {
+    final show = _show != 0 ? _show : 0;
+    if (show == 1) {
       list = list.where((quest) => quest.frequency == 'Every day').toList();
-    } else if (_show == 2) {
+    } else if (show == 2) {
       list = list.where((quest) => quest.frequency != 'Every day').toList();
     }
 
