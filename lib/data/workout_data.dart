@@ -545,3 +545,18 @@ Plan aiPlanAsPlan(List<AiMove> moves) {
     image: 'assets/workout/day-hero-1.webp',
   );
 }
+
+/// The picture a day card wears: the plan's own cover first, then the rest.
+String dayCover(Plan plan, int index) {
+  final extras = <String>[
+    'assets/plans/abs-advanced.webp',
+    'assets/plans/chest-advanced.webp',
+    'assets/plans/leg-advanced.webp',
+    'assets/plans/booty-shaping.webp',
+    'assets/plans/dumbbell-back.webp',
+    'assets/plans/bodyweight-burner.webp',
+    'assets/plans/mobility-neck.webp',
+  ];
+  if (index == 0 && plan.image != null) return plan.image!;
+  return extras[(index + plan.id.length) % extras.length];
+}
