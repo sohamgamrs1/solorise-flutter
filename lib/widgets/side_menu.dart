@@ -10,7 +10,6 @@ import '../screens/mirror_screen.dart';
 import '../screens/pact_screen.dart';
 import '../screens/penalty_screen.dart';
 import '../screens/progress_screen.dart';
-import '../screens/weekly_goal_screen.dart';
 import '../screens/widgets_screen.dart';
 import '../screens/pro_sheet.dart';
 import '../screens/rank_screen.dart';
@@ -122,8 +121,6 @@ class SideMenu extends StatelessWidget {
                 children: [
                   _row(context, Icons.explore_outlined, 'Discover', 'Find a session by what you train',
                       const DiscoverScreen()),
-                  _row(context, Icons.track_changes_rounded, 'Weekly goal', 'Days a week and week start',
-                      const WeeklyGoalScreen()),
                   _row(context, Icons.widgets_outlined, 'Widgets', 'Three streak cards for the home screen',
                       const WidgetsScreen()),
                   _row(context, Icons.insights_rounded, 'Progress', 'Week, month and year',
