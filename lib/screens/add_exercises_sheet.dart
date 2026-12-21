@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/store.dart';
 import '../data/workout_library.dart';
 import '../theme/app_theme.dart';
 
@@ -25,8 +26,85 @@ class _AddExercisesState extends State<_AddExercises> {
   String _query = '';
   final _picked = <String>{};
 
+  Future<void> _create() async {
+    final name = TextEditingController();
+    String area = 'Chest';
+    const areas = ['Chest', 'Abs', 'Arm', 'Butt & Leg', 'Shoulder', 'Cardio', 'Full Body'];
+
+    final made = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialog) => AlertDialog(
+          backgroundColor: AppColors.canvas,
+          title: Text('Your own exercise', style: AppType.display.copyWith(fontSize: 18)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: name,
+                autofocus: true,
+                style: AppType.body.copyWith(fontSize: 13.5),
+                decoration: InputDecoration(
+                  hintText: 'Name it',
+                  hintStyle: AppType.body.copyWith(fontSize: 13, color: AppColors.inkFaint),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'FOCUS AREA',
+                style: AppType.small.copyWith(fontSize: 9, letterSpacing: 1.2, color: AppColors.inkFaint),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: areas.map((option) {
+                  final active = area == option;
+                  return GestureDetector(
+                    onTap: () => setDialog(() => area = option),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: active ? AppColors.accent : Colors.transparent,
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(color: active ? AppColors.accent : AppColors.line),
+                      ),
+                      child: Text(
+                        option,
+                        style: AppType.body.copyWith(
+                          fontSize: 10.5,
+                          color: active ? Colors.white : AppColors.inkSoft,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text('Cancel', style: AppType.body.copyWith(fontSize: 13)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text('Save', style: AppType.body.copyWith(fontSize: 13, color: AppColors.accent)),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (made != true || name.text.trim().isEmpty || !mounted) return;
+    await StoreScope.of(context).addCustomExercise(name.text, area);
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
+    final store = StoreScope.of(context);
     final shown = workoutLibrary
         .where((item) => _area == 'All' || item.area == _area)
         .where((item) => _query.isEmpty || item.name.toLowerCase().contains(_query.toLowerCase()))
@@ -46,11 +124,58 @@ class _AddExercisesState extends State<_AddExercises> {
                 Text('Add exercises', style: AppType.display.copyWith(fontSize: 20)),
                 const Spacer(),
                 GestureDetector(
+                  onTap: _create,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppColors.accent),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.add_rounded, size: 13, color: AppColors.accent),
+                        const SizedBox(width: 5),
+                        Text(
+                          'Create',
+                          style: AppType.body.copyWith(fontSize: 11.5, color: AppColors.accent),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                GestureDetector(
                   onTap: () => Navigator.pop(context),
                   child: Icon(Icons.close_rounded, size: 20, color: AppColors.inkSoft),
                 ),
               ],
             ),
+            if (store.customExercises.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Text(
+                'YOUR OWN',
+                style: AppType.small.copyWith(fontSize: 9, letterSpacing: 1.2, color: AppColors.inkFaint),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: store.customExercises.map((item) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.panel2,
+                      borderRadius: BorderRadius.circular(9),
+                      border: Border.all(color: AppColors.line),
+                    ),
+                    child: Text(
+                      '${item['name']} · ${item['area']}',
+                      style: AppType.body.copyWith(fontSize: 10.5),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
             const SizedBox(height: 10),
             TextField(
               onChanged: (value) => setState(() => _query = value),
