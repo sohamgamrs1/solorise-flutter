@@ -10,6 +10,7 @@ import '../widgets/body_focus.dart';
 import '../widgets/section_label.dart';
 import 'add_exercises_sheet.dart';
 import 'custom_workout_screen.dart';
+import 'music_screen.dart';
 import 'weekly_goal_screen.dart';
 import 'plan_editor_screen.dart';
 import 'workout_player_screen.dart';
@@ -296,6 +297,39 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                   Expanded(
                     child: Text(
                       'Weekly goal · ${store.weeklyGoal} days a week',
+                      style: AppType.body.copyWith(fontSize: 12.5),
+                    ),
+                  ),
+                  Icon(Icons.chevron_right_rounded, size: 17, color: AppColors.inkFaint),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          GestureDetector(
+            onTap: () => Navigator.of(context).push(
+              PageRouteBuilder(
+                transitionDuration: pageDuration,
+                pageBuilder: (_, animation, __) => FadeTransition(
+                  opacity: animation,
+                  child: const MusicScreen(),
+                ),
+              ),
+            ),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: AppColors.panel2,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.line),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.library_music_rounded, size: 16, color: AppColors.accent),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Workout music · ${store.musicTracks.length} tracks',
                       style: AppType.body.copyWith(fontSize: 12.5),
                     ),
                   ),

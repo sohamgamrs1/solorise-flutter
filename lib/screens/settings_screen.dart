@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../data/backup.dart';
 import '../data/notify.dart';
+import 'music_screen.dart';
 import '../data/pro_code.dart';
 import '../data/settings_store.dart';
 import 'package:share_plus/share_plus.dart';
@@ -153,6 +154,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _switchRow('Quest pictures', 'Show the art behind each quest.', settings.questPictures, (value) => settings.set(questPictures: value)),
             _switchRow('Voice coach', 'Short spoken cues during a workout.', settings.voiceCoach, (value) => settings.set(voiceCoach: value)),
             _switchRow('Daily reminder', 'One notification at 8pm, if the day is open.', settings.reminder, (value) => settings.set(reminder: value)),
+          ]),
+          _section('About', [
+            _action('Solorise 2.0.0', 'Built for one phone, kept on it.', () {}),
+            _action('Workout music', '${store.musicTracks.length} tracks added', () {
+              Navigator.of(context).push(
+                PageRouteBuilder(
+                  transitionDuration: pageDuration,
+                  pageBuilder: (_, animation, __) => FadeTransition(
+                    opacity: animation,
+                    child: const MusicScreen(),
+                  ),
+                ),
+              );
+            }),
           ]),
           _section('Solorise Pro', [
             _action('Unlock with a code', '₹${ProCode.price}/month · message @${ProCode.handle}', () => showProSheet(context)),
