@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/ai_plan.dart';
+import '../models/workout.dart';
 import '../models/gate.dart';
 import '../models/quest.dart';
 
@@ -64,6 +65,8 @@ class Store extends ChangeNotifier {
   int questSort = 0;
   int questShow = 0;
   bool notificationsOn = false;
+  /// Edited days, keyed 'planId:dayIndex'.
+  Map<String, List<Move>> dayOverrides = {};
   int longest = 0;
   int days = 0;
   int gates = 0;
@@ -158,6 +161,15 @@ class Store extends ChangeNotifier {
         questSort = (map['questSort'] as num?)?.toInt() ?? 0;
         questShow = (map['questShow'] as num?)?.toInt() ?? 0;
         notificationsOn = map['notificationsOn'] as bool? ?? false;
+        final overrides = map['dayOverrides'];
+        if (overrides is Map) {
+          dayOverrides = overrides.map((key, value) => MapEntry(
+                key.toString(),
+                (value as List<dynamic>)
+                    .map((item) => Move.fromJson(item as Map<String, dynamic>))
+                    .toList(growable: false),
+              ));
+        }
         longest = (map['longest'] as num?)?.toInt() ?? 0;
         days = (map['days'] as num?)?.toInt() ?? 0;
         gates = (map['gates'] as num?)?.toInt() ?? 0;
@@ -538,6 +550,22 @@ class Store extends ChangeNotifier {
     return missed;
   }
 
+  List<Move>? dayMoves(String planId, int dayIndex) => dayOverrides['$planId:$dayIndex'];
+
+  Future<void> saveDayMoves(String planId, int dayIndex, List<Move> moves) async {
+    dayOverrides = {...dayOverrides, '$planId:$dayIndex': moves};
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> resetDay(String planId, int dayIndex) async {
+    final next = Map<String, List<Move>>.from(dayOverrides);
+    next.remove('$planId:$dayIndex');
+    dayOverrides = next;
+    notifyListeners();
+    await _persist();
+  }
+
   Future<void> setNotifications(bool value) async {
     notificationsOn = value;
     notifyListeners();
@@ -720,6 +748,9 @@ class Store extends ChangeNotifier {
         'questSort': questSort,
         'questShow': questShow,
         'notificationsOn': notificationsOn,
+        'dayOverrides': dayOverrides.map(
+          (key, value) => MapEntry(key, value.map((move) => move.toJson()).toList()),
+        ),
         'longest': longest,
         'days': days,
         'gates': gates,
