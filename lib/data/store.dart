@@ -63,6 +63,7 @@ class Store extends ChangeNotifier {
   /// How the quest list is shown and ordered (0 as entered, 1 most xp, 2 A-Z).
   int questSort = 0;
   int questShow = 0;
+  bool notificationsOn = false;
   int longest = 0;
   int days = 0;
   int gates = 0;
@@ -156,6 +157,7 @@ class Store extends ChangeNotifier {
             .toList();
         questSort = (map['questSort'] as num?)?.toInt() ?? 0;
         questShow = (map['questShow'] as num?)?.toInt() ?? 0;
+        notificationsOn = map['notificationsOn'] as bool? ?? false;
         longest = (map['longest'] as num?)?.toInt() ?? 0;
         days = (map['days'] as num?)?.toInt() ?? 0;
         gates = (map['gates'] as num?)?.toInt() ?? 0;
@@ -536,6 +538,12 @@ class Store extends ChangeNotifier {
     return missed;
   }
 
+  Future<void> setNotifications(bool value) async {
+    notificationsOn = value;
+    notifyListeners();
+    await _persist();
+  }
+
   Future<void> setQuestView({int? sort, int? show}) async {
     if (sort != null) questSort = sort;
     if (show != null) questShow = show;
@@ -711,6 +719,7 @@ class Store extends ChangeNotifier {
         'customPlan': customPlan.map((move) => move.toJson()).toList(),
         'questSort': questSort,
         'questShow': questShow,
+        'notificationsOn': notificationsOn,
         'longest': longest,
         'days': days,
         'gates': gates,
