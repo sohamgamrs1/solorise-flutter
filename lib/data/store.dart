@@ -68,6 +68,8 @@ class Store extends ChangeNotifier {
   /// The weekly target and the day the week starts on.
   int weeklyGoal = 5;
   String firstDayOfWeek = 'Monday';
+  /// The tracks you added for training, newest last.
+  List<Map<String, String>> musicTracks = [];
   /// Exercises you made up, each with the area it trains.
   List<Map<String, String>> customExercises = [];
   /// Edited days, keyed 'planId:dayIndex'.
@@ -166,6 +168,12 @@ class Store extends ChangeNotifier {
         questSort = (map['questSort'] as num?)?.toInt() ?? 0;
         questShow = (map['questShow'] as num?)?.toInt() ?? 0;
         notificationsOn = map['notificationsOn'] as bool? ?? false;
+        final tracks = map['musicTracks'];
+        if (tracks is List) {
+          musicTracks = tracks
+              .map((item) => Map<String, String>.from(item as Map))
+              .toList(growable: false);
+        }
         final mine = map['customExercises'];
         if (mine is List) {
           customExercises = mine
@@ -599,6 +607,18 @@ class Store extends ChangeNotifier {
     await _persist();
   }
 
+  Future<void> addMusicTrack(String path, String name) async {
+    musicTracks = [...musicTracks, {'path': path, 'name': name}];
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> removeMusicTrack(String path) async {
+    musicTracks = musicTracks.where((item) => item['path'] != path).toList(growable: false);
+    notifyListeners();
+    await _persist();
+  }
+
   Future<void> addCustomExercise(String name, String area) async {
     customExercises = [
       ...customExercises,
@@ -833,6 +853,7 @@ class Store extends ChangeNotifier {
         'questSort': questSort,
         'questShow': questShow,
         'notificationsOn': notificationsOn,
+        'musicTracks': musicTracks,
         'customExercises': customExercises,
         'weeklyGoal': weeklyGoal,
         'firstDayOfWeek': firstDayOfWeek,
