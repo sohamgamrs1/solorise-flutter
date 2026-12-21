@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/notify.dart';
 import '../data/store.dart';
 import '../theme/app_theme.dart';
 
@@ -137,6 +138,7 @@ class FreshStartScreen extends StatelessWidget {
                   ),
                   onPressed: () async {
                     await store.claimFreshStart();
+                    await Notify.freshStart();
                     if (context.mounted) Navigator.pop(context);
                   },
                   child: Text(

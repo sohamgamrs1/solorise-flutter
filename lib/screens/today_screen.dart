@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../data/notify.dart';
 import '../data/settings_store.dart';
 import '../data/store.dart';
 import '../models/quest.dart';
@@ -331,7 +332,12 @@ class _TodayScreenState extends State<TodayScreen> {
                   (quest) => QuestRow(
                     key: ValueKey(quest.id),
                     quest: quest,
-                    onToggle: () => store.toggle(quest.id),
+                    onToggle: () async {
+                      await store.toggle(quest.id);
+                      if (store.cleared == store.total && store.total > 0) {
+                        await Notify.dayKept(store.streak, store.cleared);
+                      }
+                    },
                     onRemove: () => store.removeQuest(quest.id),
                     onEdit: () => _editQuest(store, quest),
                     showImage: SettingsScope.of(context).questPictures,

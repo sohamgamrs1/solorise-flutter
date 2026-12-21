@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../data/move_art.dart';
+import '../data/notify.dart';
 import '../data/settings_store.dart';
 import '../data/store.dart';
 import '../data/voice.dart';
@@ -165,7 +166,17 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
       minutes: _day.minutes,
       dayIndex: widget.dayIndex,
     );
-    if (mounted) await StoreScope.of(context).recordWorkoutDay();
+    if (mounted) {
+      final store = StoreScope.of(context);
+      await store.recordWorkoutDay();
+      // a boss pays a freezer, the rest pay the day
+      if (widget.plan.id.startsWith('boss-')) {
+        await store.addFreezer();
+        await Notify.dayKept(store.streak, store.cleared);
+      } else {
+        await Notify.dayKept(store.streak, store.cleared);
+      }
+    }
     if (!mounted) return;
     setState(() => _finished = true);
   }

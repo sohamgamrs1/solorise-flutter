@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../data/backup.dart';
+import '../data/notify.dart';
 import '../data/pro_code.dart';
 import '../data/settings_store.dart';
 import 'package:share_plus/share_plus.dart';
@@ -43,6 +44,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _row('Name', store.name.isEmpty ? 'Unnamed' : store.name, trailing: Icons.edit_outlined, onTap: () => _rename(store)),
           ]),
           _section('Appearance', [
+            _switch(
+              'System notifications',
+              store.notificationsOn
+                  ? 'On · reminders and kept days'
+                  : 'Tap to allow notifications',
+              store.notificationsOn,
+              (value) async {
+                if (value) {
+                  final granted = await Notify.ask();
+                  if (!context.mounted) return;
+                  if (!granted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Notifications are blocked in the system settings.',
+                          style: AppType.body.copyWith(fontSize: 13, color: Colors.white),
+                        ),
+                        backgroundColor: AppColors.ink,
+                      ),
+                    );
+                    return;
+                  }
+                  await store.setNotifications(true);
+                  await Notify.dailyReminder();
+                } else {
+                  await store.setNotifications(false);
+                  await Notify.stopReminders();
+                }
+                if (mounted) setState(() {});
+              },
+            ),
             _action('Export a backup', 'A file you keep', () async {
               final file = File('${Directory.systemTemp.path}/solorise-backup.json');
               await file.writeAsString(store.exportJson());
@@ -142,6 +174,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
               'Solorise 1.8 · everything stays on this device',
               style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkFaint),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _switch(String title, String line, bool value, ValueChanged<bool> onChanged) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: AppType.title.copyWith(fontSize: 14)),
+                const SizedBox(height: 2),
+                Text(line, style: AppType.body.copyWith(fontSize: 11.5, color: AppColors.inkSoft)),
+              ],
+            ),
+          ),
+          Switch(
+            value: value,
+            onChanged: onChanged,
+            activeThumbColor: AppColors.accent,
           ),
         ],
       ),
