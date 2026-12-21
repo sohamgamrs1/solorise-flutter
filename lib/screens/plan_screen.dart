@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/kitchen_store.dart';
 import '../data/plan_math.dart';
+import '../data/ai.dart';
 import '../data/suggest.dart';
 import '../models/ai_plan.dart';
 import '../data/store.dart';
@@ -471,7 +472,17 @@ class _PlanScreenState extends State<PlanScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
                 onPressed: () async {
-                  await store.saveAiPlan(suggestion);
+                  // the model writes it when there is a key; the local
+                  // suggestion stands in when there is not
+                  final asked = await Ai.suggestPlan({
+                    'focus': store.focus,
+                    'experience': store.experience,
+                    'goal': store.goal,
+                    'daysPerWeek': store.daysPerWeek,
+                    'age': store.age,
+                    'gender': store.gender,
+                  });
+                  await store.saveAiPlan(asked ?? suggestion);
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
