@@ -1,1 +1,6 @@
-
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Your streak and today\'s quests, on the home screen.</string>
+    <string name="widget_dark_description">The dark streak card.</string>
+    <string name="widget_crimson_description">The crimson streak card.</string>
+</resources>
