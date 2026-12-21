@@ -1,50 +1,70 @@
 #!/usr/bin/env bash
-# Copies the home screen widget into the generated Android project and registers
-# it, so `flutter create` can never leave the app without it.
+# Copies the home screen widgets into the Android project and registers them.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="$ROOT/android-widget"
-PKG_DIR="$ROOT/android/app/src/main/java/com/solorise/solorise"
+PKG_DIR="$ROOT/android/app/src/main/kotlin/com/solorise/solorise"
 RES="$ROOT/android/app/src/main/res"
 MANIFEST="$ROOT/android/app/src/main/AndroidManifest.xml"
 
 if [ ! -d "$RES" ]; then
-  echo "no android project yet"
-  exit 0
+  echo "no android project yet: run flutter create first" >&2
+  exit 1
 fi
 
 mkdir -p "$PKG_DIR" "$RES/layout" "$RES/xml" "$RES/drawable"
-cp "$SRC/src/SoloriseWidget.kt" "$PKG_DIR/"
-cp "$SRC/res/layout/widget_solorise.xml" "$RES/layout/"
-cp "$SRC/res/xml/widget_info.xml" "$RES/xml/"
+
+# the three streak cards: light, dark, crimson
+for name in SoloriseWidget DarkWidget CrimsonWidget; do
+  cp "$SRC/src/$name.kt" "$PKG_DIR/"
+done
+
+for slug in "" _dark _crimson; do
+  cp "$SRC/res/layout/widget${slug}.xml" "$RES/layout/"
+  cp "$SRC/res/xml/widget${slug}_info.xml" "$RES/xml/"
+done
+
 cp "$SRC/res/drawable/widget_background.xml" "$RES/drawable/"
-cp "$SRC/res/values-widget.xml" "$RES/values/widget_strings.xml"
-echo "widget copied"
+cp "$SRC/res/drawable/widget_dark_background.xml" "$RES/drawable/"
+cp "$SRC/res/drawable/widget_crimson_background.xml" "$RES/drawable/"
 
 python3 - "$MANIFEST" <<'PY'
-import sys, pathlib
+import pathlib, sys
 
 path = pathlib.Path(sys.argv[1])
-text = path.read_text()
-if "SoloriseWidget" in text:
-    print("receiver already registered")
+if not path.exists():
+    print("no manifest yet")
     sys.exit(0)
 
-receiver = '''
+text = path.read_text()
+cards = [
+    ("SoloriseWidget", "widget_info"),
+    ("DarkWidget", "widget_dark_info"),
+    ("CrimsonWidget", "widget_crimson_info"),
+]
+
+added = 0
+for klass, info in cards:
+    if klass in text:
+        continue
+    block = f'''
         <receiver
-            android:name=".SoloriseWidget"
+            android:name=".{klass}"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/widget_info" />
+                android:resource="@xml/{info}" />
         </receiver>
-    </application>'''
+'''
+    text = text.replace("    </application>", block + "    </application>", 1)
+    added += 1
 
-text = text.replace("    </application>", receiver, 1)
 path.write_text(text)
-print("receiver registered")
+print(f"widgets registered: {added}")
 PY
+
+echo "widgets in place"
