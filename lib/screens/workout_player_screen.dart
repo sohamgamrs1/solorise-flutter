@@ -49,6 +49,9 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
   int _ready = 5;
   Timer? _readyTimer;
 
+  final AudioPlayer _music = AudioPlayer();
+  String _musicPath = '';
+
   @override
   void initState() {
     super.initState();
@@ -809,6 +812,114 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
     final minutes = value ~/ 60;
     final rest = (value % 60).toString().padLeft(2, '0');
     return '$minutes:$rest';
+  }
+
+  /// The music a person brought: pick a track, or stop the one playing.
+  void _musicSheet() {
+    final store = StoreScope.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.panel2,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (sheet) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Music for this session', style: AppType.display.copyWith(fontSize: 17)),
+                const SizedBox(height: 12),
+                if (store.musicTracks.isEmpty)
+                  Text(
+                    'No tracks yet. Add one from Workout music on the workout page.',
+                    style: AppType.body.copyWith(fontSize: 12.5, color: AppColors.inkSoft),
+                  )
+                else
+                  ...store.musicTracks.map((track) {
+                    final path = track['path'] ?? '';
+                    final playing = _musicPath == path;
+                    return GestureDetector(
+                      onTap: () {
+                        Navigator.pop(sheet);
+                        _playMusic(path);
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                        decoration: BoxDecoration(
+                          color: AppColors.panel3,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: playing ? AppColors.accent : AppColors.line),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              playing ? Icons.pause_circle_filled_rounded : Icons.play_circle_fill_rounded,
+                              size: 17,
+                              color: AppColors.accent,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                track['name'] ?? 'Track',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppType.body.copyWith(fontSize: 12.5),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+                if (_musicPath.isNotEmpty)
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pop(sheet);
+                      _playMusic(_musicPath);
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Row(
+                        children: [
+                          Icon(Icons.volume_off_rounded, size: 15, color: AppColors.inkFaint),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Turn the music off',
+                            style: AppType.small.copyWith(fontSize: 11, color: AppColors.inkFaint),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _playMusic(String path) async {
+    try {
+      if (_musicPath == path) {
+        await _music.stop();
+        if (mounted) setState(() => _musicPath = '');
+        return;
+      }
+      await _music.setVolume(0.5);
+      await _music.setReleaseMode(ReleaseMode.loop);
+      await _music.setSource(DeviceFileSource(path));
+      await _music.resume();
+      if (mounted) setState(() => _musicPath = path);
+    } catch (_) {
+      // a track that will not play must never stop the session
+      if (mounted) setState(() => _musicPath = '');
+    }
   }
 
   Future<void> _showAnatomy() async {

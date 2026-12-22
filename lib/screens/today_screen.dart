@@ -400,6 +400,114 @@ class _TodayScreenState extends State<TodayScreen> {
     );
   }
 
+  /// Twelve faces, kept on the phone. Tapping one saves it.
+  Future<void> _pickAvatar(Store store) async {
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppColors.panel2,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (sheet) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Pick a face', style: AppType.display.copyWith(fontSize: 17)),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: List<String>.generate(12, (index) {
+                    final id = (index + 1).toString().padLeft(2, '0');
+                    final active = store.avatar == id;
+                    return GestureDetector(
+                      onTap: () => Navigator.pop(sheet, id),
+                      child: Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          color: AppColors.panel3,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: active ? AppColors.accent : AppColors.line,
+                            width: active ? 2 : 1,
+                          ),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Image.asset(
+                          'assets/avatars/$id.webp',
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stack) => Center(
+                            child: Text(id, style: AppType.small.copyWith(fontSize: 11, color: AppColors.inkFaint)),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (picked != null && mounted) await store.saveAvatar(picked);
+  }
+
+  /// The name, kept to letters, two to twelve of them.
+  Future<void> _editName(Store store) async {
+    final controller = TextEditingController(text: store.name);
+    final typed = await showDialog<String>(
+      context: context,
+      builder: (dialog) {
+        return AlertDialog(
+          backgroundColor: AppColors.panel2,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          title: Text('Your name', style: AppType.display.copyWith(fontSize: 18)),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            textCapitalization: TextCapitalization.words,
+            style: AppType.body.copyWith(fontSize: 14),
+            decoration: InputDecoration(
+              hintText: 'Letters only, 2 to 12',
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: AppColors.line),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: AppColors.accent),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog),
+              child: Text('Cancel', style: AppType.body.copyWith(fontSize: 13, color: AppColors.inkSoft)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, controller.text.trim()),
+              child: Text(
+                'Save',
+                style: AppType.body.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.accent),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+    controller.dispose();
+    if (!mounted || typed == null) return;
+    final name = typed.trim();
+    if (!RegExp(r'^[A-Za-z]{2,12}$').hasMatch(name)) return;
+    await store.saveName(name);
+  }
+
   Widget _identity(Store store) {
     return Container(
       padding: const EdgeInsets.all(18),
