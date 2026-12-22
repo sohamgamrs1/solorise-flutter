@@ -685,6 +685,19 @@ class Store extends ChangeNotifier {
     await _persist();
   }
 
+  /// A new day starts with every quest open again. The record of yesterday
+  /// stays in [dayLog]; only the ticks are cleared.
+  Future<void> rollOverDay() async {
+    final today = _todayKey();
+    if (lastActiveDay == today) return;
+    if (!quests.any((quest) => quest.cleared)) return;
+    quests = quests
+        .map((quest) => quest.copyWith(cleared: false))
+        .toList(growable: false);
+    notifyListeners();
+    await _persist();
+  }
+
   /// A gap of more than one day ends the streak, whatever the counters say.
   Future<void> reconcileStreak() async {
     if (lastActiveDay.isEmpty) return;
