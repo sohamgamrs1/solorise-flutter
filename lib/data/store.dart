@@ -61,6 +61,8 @@ class Store extends ChangeNotifier {
   List<AiMove> aiPlan = [];
   /// A workout built by hand in the builder.
   List<AiMove> customPlan = [];
+  /// The picture for your own workout, if you picked one.
+  String? customPlanImage;
   /// How the quest list is shown and ordered (0 as entered, 1 most xp, 2 A-Z).
   int questSort = 0;
   int questShow = 0;
@@ -165,6 +167,7 @@ class Store extends ChangeNotifier {
         customPlan = (map['customPlan'] as List<dynamic>? ?? const [])
             .map((item) => AiMove.fromJson(item as Map<String, dynamic>))
             .toList();
+        customPlanImage = map['customPlanImage'] as String?;
         questSort = (map['questSort'] as num?)?.toInt() ?? 0;
         questShow = (map['questShow'] as num?)?.toInt() ?? 0;
         notificationsOn = map['notificationsOn'] as bool? ?? false;
@@ -670,6 +673,12 @@ class Store extends ChangeNotifier {
     await _persist();
   }
 
+  Future<void> saveCustomPlanImage(String? path) async {
+    customPlanImage = path;
+    notifyListeners();
+    await _persist();
+  }
+
   Future<void> saveCustomPlan(List<AiMove> moves) async {
     customPlan = moves;
     notifyListeners();
@@ -886,6 +895,7 @@ class Store extends ChangeNotifier {
         'mirrorPhotos': mirrorPhotos,
         'aiPlan': aiPlan.map((move) => move.toJson()).toList(),
         'customPlan': customPlan.map((move) => move.toJson()).toList(),
+        'customPlanImage': customPlanImage,
         'questSort': questSort,
         'questShow': questShow,
         'notificationsOn': notificationsOn,
