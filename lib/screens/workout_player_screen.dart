@@ -44,14 +44,25 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
   bool get _isLast => _step == _day.moves.length - 1;
   Move? get _nextMove => _isLast ? null : _day.moves[_step + 1];
 
+  int _ready = 5;
+  Timer? _readyTimer;
+
   @override
   void initState() {
     super.initState();
-    _startStep(0, resting: false);
+    _readyTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return;
+      setState(() => _ready -= 1);
+      if (_ready <= 0) {
+        timer.cancel();
+        _startStep(0, resting: false);
+      }
+    });
   }
 
   @override
   void dispose() {
+    _readyTimer?.cancel();
     _second?.cancel();
     _music.dispose();
     Voice.stop();
@@ -258,6 +269,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
   @override
   Widget build(BuildContext context) {
     if (_finished) return _done();
+    if (_ready > 0) return _readyScreen();
     return _resting ? _rest() : _playing();
   }
 
@@ -391,6 +403,116 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
   }
 
   // ── the rest ────────────────────────────────────────────────────────────────
+
+  Widget _readyScreen() {
+    return Scaffold(
+      backgroundColor: AppColors.canvas,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              flex: 46,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+                      child: Image.asset(moveArt(_move.name), fit: BoxFit.contain),
+                    ),
+                  ),
+                  Positioned(
+                    left: 12,
+                    top: 10,
+                    child: _round(Icons.arrow_back_rounded, () => Navigator.pop(context)),
+                  ),
+                  Positioned(
+                    right: 12,
+                    top: 10,
+                    child: Row(
+                      children: [
+                        _round(Icons.music_note_rounded, _musicSheet),
+                        const SizedBox(width: 8),
+                        _round(Icons.skip_next_rounded, () {
+                          _readyTimer?.cancel();
+                          setState(() => _ready = 0);
+                          _startStep(0, resting: false);
+                        }),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              flex: 54,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 10, 24, 22),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'READY TO GO!',
+                      style: AppType.display.copyWith(
+                        fontSize: 26,
+                        letterSpacing: 0.6,
+                        color: AppColors.accent,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      _move.name.toUpperCase(),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      style: AppType.display.copyWith(fontSize: 17, letterSpacing: 0.4),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Day ${widget.dayIndex + 1} · ${_day.moves.length} movements',
+                      style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkFaint),
+                    ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: 132,
+                      height: 132,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          SizedBox(
+                            width: 132,
+                            height: 132,
+                            child: TweenAnimationBuilder<double>(
+                              tween: Tween(begin: 1, end: _ready / 5),
+                              duration: const Duration(milliseconds: 600),
+                              curve: Curves.easeOutCubic,
+                              builder: (context, value, _) => CircularProgressIndicator(
+                                value: value,
+                                strokeWidth: 7,
+                                backgroundColor: AppColors.panel3,
+                                valueColor: AlwaysStoppedAnimation(AppColors.accent),
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '$_ready',
+                            style: AppType.display.copyWith(fontSize: 44, height: 1),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      'The first movement starts on its own.',
+                      style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkFaint),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _rest() {
     final next = _nextMove;
