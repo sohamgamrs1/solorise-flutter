@@ -421,7 +421,7 @@ class _TodayScreenState extends State<TodayScreen> {
                 Wrap(
                   spacing: 10,
                   runSpacing: 10,
-                  children: List<String>.generate(12, (index) {
+                  children: List<Widget>.generate(12, (index) {
                     final id = (index + 1).toString().padLeft(2, '0');
                     final active = store.avatar == id;
                     return GestureDetector(
