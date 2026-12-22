@@ -321,13 +321,13 @@ class _TodayScreenState extends State<TodayScreen> {
                 const SizedBox(height: 14),
                 _clock(),
                 const SizedBox(height: 14),
-                _stats(store),
-                _rushCard(store),
-                _rewardCard(store),
+                Reveal(delay: const Duration(milliseconds: 60), child: _stats(store)),
+                Reveal(delay: const Duration(milliseconds: 120), child: _rushCard(store)),
+                Reveal(delay: const Duration(milliseconds: 180), child: _rewardCard(store)),
                 const SizedBox(height: 12),
                 _coachDoor(context),
                 const SizedBox(height: 22),
-                _questsHeader(store),
+                Reveal(delay: const Duration(milliseconds: 240), child: _questsHeader(store)),
                 const SizedBox(height: 12),
                 ..._sorted(store.quests).map(
                   (quest) => QuestRow(
