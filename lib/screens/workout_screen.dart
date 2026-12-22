@@ -233,29 +233,10 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
   String _focus = '';
   bool _showAll = false;
 
-  static const _words = <String, List<String>>{
-    'abs': ['abs', 'core'],
-    'arm': ['arm', 'bicep', 'tricep', 'forearm'],
-    'butt-leg': ['leg', 'glute', 'lower', 'booty'],
-    'chest': ['chest', 'push'],
-    'shoulder': ['shoulder', 'back', 'neck'],
-  };
-
   bool _keeps(Plan plan) {
     if (_focus.isEmpty) return true;
-    final words = _words[_focus] ?? const [];
-    final name = plan.name.toLowerCase();
-    if (words.any(name.contains)) return true;
-
-    // the plan's own movements count too, so Abs finds a plan that only says
-    // "crunches" and Shoulders finds one that says "pike push-up"
-    for (final day in plan.days) {
-      for (final move in day.moves) {
-        final moveName = move.name.toLowerCase();
-        if (words.any(moveName.contains)) return true;
-      }
-    }
-    return false;
+    // the plan's own focus decides, so two plans never share one focus
+    return focusOf(plan) == _focus;
   }
 
   @override
@@ -476,7 +457,7 @@ class _PlanCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.asset(plan.image ?? 'assets/quests/workout.webp', fit: BoxFit.cover),
+                    Image.asset(plan.image ?? focusCover(focusOf(plan)), fit: BoxFit.cover),
                     DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -485,6 +466,33 @@ class _PlanCard extends StatelessWidget {
                           colors: [
                             Colors.transparent,
                             AppColors.panel2.withValues(alpha: 0.95),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 10,
+                      right: 10,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: AppColors.canvas.withValues(alpha: 0.82),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.line),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.my_location_rounded, size: 11, color: AppColors.accent),
+                            const SizedBox(width: 4),
+                            Text(
+                              focusLabel(focusOf(plan)),
+                              style: AppType.small.copyWith(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.inkSoft,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -585,6 +593,17 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
         children: [
           Text(plan.line, style: AppType.body.copyWith(fontSize: 13, color: AppColors.inkSoft)),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Icon(Icons.my_location_rounded, size: 13, color: AppColors.accent),
+              const SizedBox(width: 5),
+              Text(
+                focusLabel(focusOf(plan)),
+                style: AppType.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.accent),
+              ),
+            ],
+          ),
           const SizedBox(height: 18),
           ...plan.days.asMap().entries.take(_showAll ? plan.days.length : 7).map((entry) {
             final index = entry.key;
