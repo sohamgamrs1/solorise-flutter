@@ -507,6 +507,38 @@ class Store extends ChangeNotifier {
     await _persist();
   }
 
+  Future<void> updateGate(
+    String id, {
+    String? title,
+    int? days,
+    String? line,
+    String? rank,
+    String? image,
+    bool clearImage = false,
+  }) async {
+    gatesList = gatesList.map((gate) {
+      if (gate.id != id) return gate;
+      // every other field is carried over, so an edit never loses the road
+      return Gate(
+        id: gate.id,
+        title: title != null && title.trim().isNotEmpty ? title.trim() : gate.title,
+        line: line ?? gate.line,
+        days: days != null && days > 0 ? days : gate.days,
+        rank: rank ?? gate.rank,
+        image: clearImage ? null : (image ?? gate.image),
+        tasks: gate.tasks,
+        done: gate.done,
+        closed: gate.closed,
+        category: gate.category,
+        xp: gate.xp,
+        benefits: gate.benefits,
+        accepted: gate.accepted,
+      );
+    }).toList(growable: false);
+    notifyListeners();
+    await _persist();
+  }
+
   Future<void> removeGate(String id) async {
     gatesList = gatesList.where((gate) => gate.id != id).toList(growable: false);
     notifyListeners();
