@@ -83,6 +83,19 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
+  /// One door for every "add to the plate" tap: an error is shown, never
+  /// swallowed, and the page keeps answering afterwards.
+  Future<void> _addSafe(dynamic kitchen, dynamic food, {int portions = 1}) async {
+    try {
+      await kitchen.add(food, portions: portions);
+      if (!mounted) return;
+      setState(() => _note = 'Added to today.');
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _note = 'Could not add that: $error');
+    }
+  }
+
   String _group = 'All';
   String _query = '';
 
@@ -272,7 +285,7 @@ class _ScanScreenState extends State<ScanScreen> {
                         ),
                       ),
                       GestureDetector(
-                        onTap: () => kitchen.add(
+                        onTap: () => _addSafe(kitchen, (
                           Food(
                             name: item.name,
                             serving: '1 serving',
@@ -282,7 +295,7 @@ class _ScanScreenState extends State<ScanScreen> {
                             fat: item.fat,
                             group: 'Scanned',
                           ),
-                        ),
+                        )),
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
@@ -363,7 +376,7 @@ class _ScanScreenState extends State<ScanScreen> {
           ...shown.map((food) => _FoodRow(
                 key: ValueKey(food.name),
                 food: food,
-                onAdd: (portions) => kitchen.add(food, portions: portions),
+                onAdd: (portions) => _addSafe(kitchen, food, portions: portions),
               )),
         ],
       ),
