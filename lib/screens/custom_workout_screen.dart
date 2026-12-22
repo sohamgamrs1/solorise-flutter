@@ -327,6 +327,26 @@ class _CustomWorkoutScreenState extends State<CustomWorkoutScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     padding: EdgeInsets.zero,
                   ),
+                  onPressed: _pickPicture,
+                  child: Icon(
+                    Icons.image_outlined,
+                    size: 19,
+                    color: StoreScope.of(context).customPlanImage == null
+                        ? AppColors.inkSoft
+                        : AppColors.accent,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              SizedBox(
+                height: 52,
+                width: 52,
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: AppColors.lineStrong),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    padding: EdgeInsets.zero,
+                  ),
                   onPressed: _save,
                   child: Icon(Icons.bookmark_add_outlined, size: 19, color: AppColors.accent),
                 ),

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../data/move_art.dart';
@@ -118,7 +119,17 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
       ),
       child: Row(
         children: [
-          Icon(Icons.bookmark_rounded, size: 17, color: AppColors.accent),
+          if (store.customPlanImage == null)
+            Icon(Icons.bookmark_rounded, size: 17, color: AppColors.accent)
+          else
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: SizedBox(
+                width: 34,
+                height: 34,
+                child: Image.file(File(store.customPlanImage!), fit: BoxFit.cover),
+              ),
+            ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
