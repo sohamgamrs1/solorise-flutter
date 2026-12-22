@@ -329,20 +329,28 @@ class _TodayScreenState extends State<TodayScreen> {
                 const SizedBox(height: 22),
                 Reveal(delay: const Duration(milliseconds: 240), child: _questsHeader(store)),
                 const SizedBox(height: 12),
-                ..._sorted(store.quests).map(
-                  (quest) => QuestRow(
-                    key: ValueKey(quest.id),
-                    quest: quest,
-                    onToggle: () async {
-                      await store.toggle(quest.id);
-                      if (store.cleared == store.total && store.total > 0) {
-                        await Notify.dayKept(store.streak, store.cleared);
-                      }
-                    },
-                    onRemove: () => store.removeQuest(quest.id),
-                    onEdit: () => _editQuest(store, quest),
-                    showImage: SettingsScope.of(context).questPictures,
-                  ),
+                ..._sorted(store.quests).asMap().entries.map(
+                  (entry) {
+                    final quest = entry.value;
+                    final step = 300 + entry.key * 40;
+                    return Reveal(
+                      key: ValueKey('reveal-${quest.id}'),
+                      delay: Duration(milliseconds: step > 640 ? 640 : step),
+                      child: QuestRow(
+                        key: ValueKey(quest.id),
+                        quest: quest,
+                        onToggle: () async {
+                          await store.toggle(quest.id);
+                          if (store.cleared == store.total && store.total > 0) {
+                            await Notify.dayKept(store.streak, store.cleared);
+                          }
+                        },
+                        onRemove: () => store.removeQuest(quest.id),
+                        onEdit: () => _editQuest(store, quest),
+                        showImage: SettingsScope.of(context).questPictures,
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 6),
                 _addButton(store),
