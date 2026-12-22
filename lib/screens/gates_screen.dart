@@ -494,6 +494,61 @@ class _GatesScreenState extends State<GatesScreen> {
                   'Name the thing, give it a length, and it becomes a road you can walk.',
                   style: AppType.body.copyWith(fontSize: 12.5, color: AppColors.inkSoft),
                 ),
+                const SizedBox(height: 14),
+                GestureDetector(
+                  onTap: () async {
+                    final picked = await ImagePicker().pickImage(
+                      source: ImageSource.gallery,
+                      maxWidth: 1200,
+                      imageQuality: 72,
+                    );
+                    if (picked == null) return;
+                    setSheet(() => image = picked.path);
+                  },
+                  child: Container(
+                    height: 96,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: AppColors.panel2,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: image == null ? AppColors.line : AppColors.accent),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: image == null
+                        ? Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.image_outlined, size: 17, color: AppColors.accent),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Add a background picture',
+                                style: AppType.body.copyWith(fontSize: 12.5),
+                              ),
+                            ],
+                          )
+                        : Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Image.file(File(image!), fit: BoxFit.cover),
+                              Positioned(
+                                right: 8,
+                                top: 8,
+                                child: GestureDetector(
+                                  onTap: () => setSheet(() => image = null),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(5),
+                                    decoration: BoxDecoration(
+                                      color: Colors.black54,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Icon(Icons.close_rounded, size: 13, color: Colors.white),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
+                ),
                 const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -794,18 +849,51 @@ class _GatesScreenState extends State<GatesScreen> {
       ),
     );
 
-    if (saved == true && title.text.trim().isNotEmpty) {
-      await store.addGate(
-        title.text.trim(),
-        days,
-        line: line.text.trim(),
-        rank: weight,
-        image: image,
-        tasks: quests,
-      );
-      for (final task in quests) {
-        await store.addQuest(task, weight, 1);
+    if (saved != true) return;
+
+    // a dungeon without a name or without a single task is a dead road:
+    // it would show 0/0 and never put anything on Today
+    if (title.text.trim().isEmpty) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Give the dungeon a name first.',
+              style: AppType.body.copyWith(fontSize: 13, color: Colors.white),
+            ),
+            backgroundColor: AppColors.ink,
+          ),
+        );
       }
+      return;
+    }
+    if (quests.isEmpty) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Add at least one task, or the road has nothing to walk.',
+              style: AppType.body.copyWith(fontSize: 13, color: Colors.white),
+            ),
+            backgroundColor: AppColors.ink,
+          ),
+        );
+      }
+      return;
+    }
+
+    final length = days < 1 ? 21 : days;
+
+    await store.addGate(
+      title.text.trim(),
+      length,
+      line: line.text.trim().isEmpty ? 'A road of my own' : line.text.trim(),
+      rank: weight,
+      image: image,
+      tasks: quests,
+    );
+    for (final task in quests) {
+      await store.addQuest(task, weight, 1);
     }
   }
 
