@@ -189,6 +189,7 @@ class _GatesScreenState extends State<GatesScreen> {
                 gate: gate,
                 running: true,
                 onTap: () => _openGate(context, store, gate),
+                onLongPress: () => _editDungeon(context, store, gate),
               );
             },
           ),
@@ -302,6 +303,7 @@ class _GatesScreenState extends State<GatesScreen> {
                 gate: gate,
                 running: false,
                 onTap: () => _openGate(context, store, gate),
+                onLongPress: () => _editDungeon(context, store, gate),
               );
             },
           ),
@@ -980,16 +982,18 @@ class _GatesScreenState extends State<GatesScreen> {
 
 /// The card the reference uses: picture on top, cream panel underneath.
 class _DungeonCard extends StatelessWidget {
-  const _DungeonCard({required this.gate, required this.running, required this.onTap});
+  const _DungeonCard({required this.gate, required this.running, required this.onTap, this.onLongPress});
 
   final Gate gate;
   final bool running;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Container(
         width: 264,
         decoration: BoxDecoration(
@@ -1109,4 +1113,174 @@ class _DungeonCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Editing a road: name, line, length, picture. Everything else is kept.
+Future<void> _editDungeon(BuildContext context, Store store, Gate gate) async {
+  final title = TextEditingController(text: gate.title);
+  final line = TextEditingController(text: gate.line);
+  var days = gate.days;
+  String? image = gate.image;
+
+  InputDecoration field(String hint) => InputDecoration(
+        hintText: hint,
+        hintStyle: AppType.body.copyWith(fontSize: 13, color: AppColors.inkFaint),
+        filled: true,
+        fillColor: AppColors.panel2,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.line),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.line),
+        ),
+      );
+
+  Widget step(IconData icon, VoidCallback onTap) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 30,
+          height: 30,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(9),
+            border: Border.all(color: AppColors.line),
+          ),
+          child: Icon(icon, size: 14, color: AppColors.inkSoft),
+        ),
+      );
+
+  final saved = await showModalBottomSheet<bool>(
+    context: context,
+    backgroundColor: AppColors.canvas,
+    isScrollControlled: true,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setSheet) => Padding(
+        padding: EdgeInsets.fromLTRB(20, 14, 20, MediaQuery.of(context).viewInsets.bottom + 18),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text('Edit dungeon', style: AppType.display.copyWith(fontSize: 24)),
+                  ),
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Icon(Icons.close_rounded, size: 20, color: AppColors.inkSoft),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              TextField(controller: title, style: AppType.body.copyWith(fontSize: 14), decoration: field('Name')),
+              const SizedBox(height: 10),
+              TextField(controller: line, style: AppType.body.copyWith(fontSize: 13), decoration: field('One line')),
+              const SizedBox(height: 14),
+              Text(
+                'LENGTH · $days DAYS',
+                style: AppType.small.copyWith(fontSize: 9.5, letterSpacing: 1.2, color: AppColors.inkFaint),
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  step(Icons.remove_rounded, () => setSheet(() => days = (days - 7).clamp(7, 90))),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: Text('$days', style: AppType.display.copyWith(fontSize: 18)),
+                  ),
+                  step(Icons.add_rounded, () => setSheet(() => days = (days + 7).clamp(7, 90))),
+                ],
+              ),
+              const SizedBox(height: 14),
+              GestureDetector(
+                onTap: () async {
+                  if (image != null) {
+                    setSheet(() => image = null);
+                    return;
+                  }
+                  final picked = await ImagePicker().pickImage(
+                    source: ImageSource.gallery,
+                    maxWidth: 1200,
+                    imageQuality: 72,
+                  );
+                  if (picked == null) return;
+                  setSheet(() => image = picked.path);
+                },
+                child: Container(
+                  height: 84,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: AppColors.panel2,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: image == null ? AppColors.line : AppColors.accent),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: image == null
+                      ? Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.image_outlined, size: 16, color: AppColors.accent),
+                            const SizedBox(width: 8),
+                            Text('Add a picture', style: AppType.body.copyWith(fontSize: 12.5)),
+                          ],
+                        )
+                      : Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.file(File(image!), fit: BoxFit.cover),
+                            Positioned(
+                              right: 8,
+                              top: 8,
+                              child: Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  color: Colors.black54,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Icon(Icons.close_rounded, size: 12, color: Colors.white),
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.accent,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  onPressed: () => Navigator.pop(context, true),
+                  child: Text(
+                    'Save changes',
+                    style: AppType.body.copyWith(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  if (saved != true) return;
+  await store.updateGate(
+    gate.id,
+    title: title.text,
+    line: line.text,
+    days: days,
+    image: image,
+    clearImage: image == null,
+  );
 }
