@@ -404,23 +404,26 @@ class _TodayScreenState extends State<TodayScreen> {
         children: [
           Row(
             children: [
-              Container(
-                width: 54,
-                height: 54,
-                decoration: BoxDecoration(
-                  color: AppColors.panel3,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.line),
-                ),
-                clipBehavior: Clip.antiAlias,
-                alignment: Alignment.center,
-                child: Image.asset(
-                  'assets/avatars/${store.avatar}.webp',
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stack) => Center(
-                    child: Text(
-                      store.name.isEmpty ? '?' : store.name.characters.first.toUpperCase(),
-                      style: AppType.display.copyWith(fontSize: 22),
+              GestureDetector(
+                onTap: () => _pickAvatar(store),
+                child: Container(
+                  width: 54,
+                  height: 54,
+                  decoration: BoxDecoration(
+                    color: AppColors.panel3,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.line),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  alignment: Alignment.center,
+                  child: Image.asset(
+                    'assets/avatars/${store.avatar}.webp',
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stack) => Center(
+                      child: Text(
+                        store.name.isEmpty ? '?' : store.name.characters.first.toUpperCase(),
+                        style: AppType.display.copyWith(fontSize: 22),
+                      ),
                     ),
                   ),
                 ),
@@ -430,11 +433,22 @@ class _TodayScreenState extends State<TodayScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      store.name.isEmpty ? 'Unnamed' : store.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppType.display.copyWith(fontSize: 26),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            store.name.isEmpty ? 'Unnamed' : store.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppType.display.copyWith(fontSize: 26),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        GestureDetector(
+                          onTap: () => _editName(store),
+                          child: Icon(Icons.edit_rounded, size: 15, color: AppColors.inkFaint),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 6),
                     Container(

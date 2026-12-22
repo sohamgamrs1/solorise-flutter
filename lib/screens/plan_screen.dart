@@ -495,7 +495,7 @@ class _PlanScreenState extends State<PlanScreen> {
                   );
                 },
                 child: Text(
-                  'Add to Plan in Workout',
+                  'Generate with AI · Add to Workout',
                   style: AppType.body.copyWith(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
