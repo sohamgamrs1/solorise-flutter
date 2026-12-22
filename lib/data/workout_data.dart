@@ -560,3 +560,70 @@ String dayCover(Plan plan, int index) {
   if (index == 0 && plan.image != null) return plan.image!;
   return extras[(index + plan.id.length) % extras.length];
 }
+
+/// Which of the six focuses a plan belongs to. Kept here, next to the plans,
+/// so every screen reads the same answer and a plan never borrows another
+/// plan's focus.
+const planFocus = <String, String>{
+  'easy-starter': 'full-body',
+  'build-muscle': 'full-body',
+  'hard-beast': 'full-body',
+  'butt-beginner': 'butt-leg',
+  'butt-intermediate': 'butt-leg',
+  'butt-advanced': 'butt-leg',
+  'chest-advanced': 'chest',
+  'leg-advanced': 'butt-leg',
+  'shoulder-back': 'shoulder',
+  'hiit-burner': 'full-body',
+  'bodyweight-burner': 'full-body',
+  'mobility-neck': 'shoulder',
+  'core-crusher': 'abs',
+  'arms-chest': 'arm',
+  'back-builder': 'shoulder',
+  'cardio-blast': 'full-body',
+  'morning-mobility': 'full-body',
+  'full-strength': 'full-body',
+  'belly-burner': 'abs',
+  'desk-reset': 'shoulder',
+  'ai-plan': 'full-body',
+};
+
+/// The focus id for a plan: one of full-body, abs, arm, butt-leg, chest,
+/// shoulder.
+String focusOf(Plan plan) => planFocus[plan.id] ?? 'full-body';
+
+/// The name a person reads for a focus id.
+String focusLabel(String id) {
+  switch (id) {
+    case 'abs':
+      return 'Abs';
+    case 'arm':
+      return 'Arm';
+    case 'butt-leg':
+      return 'Butt & Leg';
+    case 'chest':
+      return 'Chest';
+    case 'shoulder':
+      return 'Shoulder';
+    default:
+      return 'Full Body';
+  }
+}
+
+/// The cover picture for a focus, used when a plan has no cover of its own.
+String focusCover(String id) {
+  switch (id) {
+    case 'abs':
+      return 'assets/plans/abs-advanced.webp';
+    case 'arm':
+      return 'assets/plans/arms-chest.webp';
+    case 'butt-leg':
+      return 'assets/plans/leg-advanced.webp';
+    case 'chest':
+      return 'assets/plans/chest-advanced.webp';
+    case 'shoulder':
+      return 'assets/plans/shoulder-back.webp';
+    default:
+      return 'assets/plans/full-strength.webp';
+  }
+}
