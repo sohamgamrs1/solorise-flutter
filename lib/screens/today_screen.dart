@@ -9,6 +9,7 @@ import '../data/settings_store.dart';
 import '../data/store.dart';
 import '../models/quest.dart';
 import '../theme/app_theme.dart';
+import '../widgets/reveal.dart';
 import '../widgets/section_label.dart';
 import '../widgets/mark.dart';
 import '../widgets/quest_history_sheet.dart';
@@ -512,8 +513,8 @@ class _TodayScreenState extends State<TodayScreen> {
           const SizedBox(height: 14),
           Row(
             children: [
-              Text(
-                '${store.xp} / 1000 xp',
+              CountUp(
+                value: store.xp,
                 style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkFaint),
               ),
               const Spacer(),

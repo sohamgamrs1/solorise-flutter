@@ -8,6 +8,7 @@ import '../data/workout_store.dart';
 import '../models/workout.dart';
 import '../theme/app_theme.dart';
 import '../widgets/body_focus.dart';
+import '../widgets/reveal.dart';
 import '../widgets/section_label.dart';
 import 'add_exercises_sheet.dart';
 import 'custom_workout_screen.dart';
