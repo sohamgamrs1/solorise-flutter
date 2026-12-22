@@ -298,7 +298,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
                       children: [
                         _round(Icons.ondemand_video_rounded, _showAnatomy),
                         const SizedBox(width: 8),
-                        _round(Icons.music_note_rounded, () {}),
+                        _round(Icons.music_note_rounded, _toggleMusic),
                         const SizedBox(width: 8),
                         _round(Icons.settings_rounded, () {}),
                       ],
@@ -428,7 +428,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
                             children: [
                               _round(Icons.ondemand_video_rounded, _showAnatomy),
                               const SizedBox(width: 8),
-                              _round(Icons.music_note_rounded, () {}),
+                              _round(Icons.music_note_rounded, _toggleMusic),
                               const SizedBox(width: 8),
                               _round(Icons.settings_rounded, () {}),
                             ],
