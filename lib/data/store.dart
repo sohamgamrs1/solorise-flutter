@@ -588,7 +588,11 @@ class Store extends ChangeNotifier {
   }
 
   Future<void> saveWeeklyGoal({int? days, String? firstDay}) async {
-    if (days != null) weeklyGoal = days.clamp(1, 7);
+    if (days != null) {
+      weeklyGoal = days.clamp(1, 7);
+      // one number, one truth: the plan reads the same value
+      daysPerWeek = weeklyGoal;
+    }
     if (firstDay != null) firstDayOfWeek = firstDay;
     notifyListeners();
     await _persist();
