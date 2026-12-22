@@ -4,6 +4,7 @@ import '../data/kitchen_store.dart';
 import '../data/plan_math.dart';
 import '../data/ai.dart';
 import '../data/suggest.dart';
+import '../widgets/reveal.dart';
 import '../models/ai_plan.dart';
 import '../data/store.dart';
 import '../models/food.dart';
@@ -415,6 +416,31 @@ class _PlanScreenState extends State<PlanScreen> {
         style: AppType.small.copyWith(fontSize: 11, height: 1.5, color: AppColors.inkFaint),
       ),
       const SizedBox(height: 18),
+      GestureDetector(
+        onTap: () => _editDetails(context, store),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: AppColors.panel2,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.line),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.straighten_rounded, size: 16, color: AppColors.accent),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Your details · ${store.heightCm} cm · ${store.weightKg} kg · ${store.age} yrs',
+                  style: AppType.body.copyWith(fontSize: 12.5),
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, size: 17, color: AppColors.inkFaint),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 16),
       const SectionLabel('Suggested workout'),
       const SizedBox(height: 10),
       Container(
@@ -517,6 +543,106 @@ class _PlanScreenState extends State<PlanScreen> {
       const SizedBox(height: 16),
       const SizedBox(height: 24),
     ];
+  }
+
+  Future<void> _editDetails(BuildContext context, Store store) async {
+    var height = store.heightCm;
+    var weight = store.weightKg;
+    var age = store.age;
+
+    Widget stepper(String label, int value, VoidCallback down, VoidCallback up) {
+      return Row(
+        children: [
+          Expanded(
+            child: Text(label, style: AppType.body.copyWith(fontSize: 13)),
+          ),
+          _tiny(Icons.remove_rounded, down),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text('$value', style: AppType.display.copyWith(fontSize: 16)),
+          ),
+          _tiny(Icons.add_rounded, up),
+        ],
+      );
+    }
+
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: AppColors.canvas,
+      isScrollControlled: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheet) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Your details', style: AppType.display.copyWith(fontSize: 22)),
+              const SizedBox(height: 4),
+              Text(
+                'The plan and its numbers follow these.',
+                style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkFaint),
+              ),
+              const SizedBox(height: 16),
+              stepper('Height (cm)', height, () => setSheet(() => height = (height - 1).clamp(120, 220)),
+                  () => setSheet(() => height = (height + 1).clamp(120, 220))),
+              const SizedBox(height: 12),
+              stepper('Weight (kg)', weight, () => setSheet(() => weight = (weight - 1).clamp(30, 160)),
+                  () => setSheet(() => weight = (weight + 1).clamp(30, 160))),
+              const SizedBox(height: 12),
+              stepper('Age', age, () => setSheet(() => age = (age - 1).clamp(13, 90)),
+                  () => setSheet(() => age = (age + 1).clamp(13, 90))),
+              const SizedBox(height: 18),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.accent,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  onPressed: () => Navigator.pop(context, true),
+                  child: Text(
+                    'Save',
+                    style: AppType.body.copyWith(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (saved != true) return;
+    await store.saveBody(
+      age: age,
+      heightCm: height,
+      weightKg: weight,
+      experience: store.experience,
+      daysPerWeek: store.daysPerWeek,
+      focus: store.focus,
+    );
+  }
+
+  Widget _tiny(IconData icon, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 30,
+        height: 30,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(color: AppColors.line),
+        ),
+        child: Icon(icon, size: 14, color: AppColors.inkSoft),
+      ),
+    );
   }
 
   Widget _card({required Widget child}) {
