@@ -78,7 +78,14 @@ class _MusicScreenState extends State<MusicScreen> {
       }
       await _player.stop();
       await _player.setVolume(0.6);
-      await _player.play(DeviceFileSource(path));
+      await _player.setReleaseMode(ReleaseMode.stop);
+      // the file may have been copied, so check it is still there
+      if (!await File(path).exists()) {
+        if (mounted) setState(() => _note = 'That file is gone from this phone.');
+        return;
+      }
+      await _player.setSource(DeviceFileSource(path));
+      await _player.resume();
       if (mounted) setState(() => _playing = path);
     } catch (error) {
       if (mounted) setState(() => _note = 'This file will not play: $error');

@@ -191,40 +191,41 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _switch(String title, String line, bool value, ValueChanged<bool> onChanged) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: AppType.title.copyWith(fontSize: 14)),
-                const SizedBox(height: 2),
-                Text(line, style: AppType.body.copyWith(fontSize: 11.5, color: AppColors.inkSoft)),
-              ],
+    // the same box the other rows use, so the button lines up with them
+    return InkWell(
+      onTap: () => onChanged(!value),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: AppType.body.copyWith(fontSize: 14)),
+                  const SizedBox(height: 2),
+                  Text(line, style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkFaint)),
+                ],
+              ),
             ),
-          ),
-          GestureDetector(
-            onTap: () => onChanged(!value),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
               decoration: BoxDecoration(
                 color: value ? AppColors.accent : Colors.transparent,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: value ? AppColors.accent : AppColors.lineStrong),
               ),
               child: Text(
                 value ? 'On' : 'Allow',
-                style: AppType.body.copyWith(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
+                style: AppType.small.copyWith(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
                   color: value ? Colors.white : AppColors.inkSoft,
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
