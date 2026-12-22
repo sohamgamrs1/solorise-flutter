@@ -53,6 +53,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
   @override
   void dispose() {
     _second?.cancel();
+    _music.dispose();
     Voice.stop();
     _ticker.dispose();
     super.dispose();
