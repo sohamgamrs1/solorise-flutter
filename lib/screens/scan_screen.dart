@@ -83,30 +83,30 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
-  /// One door for every "add to the plate" tap: an error is shown, never
-  /// swallowed, and the page keeps answering afterwards.
-  Future<void> _addSafe(dynamic kitchen, dynamic food, {int portions = 1}) async {
-    try {
-      await kitchen.add(food, portions: portions);
-      if (!mounted) return;
-      setState(() => _note = 'Added to today.');
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _note = 'Could not add that: $error');
-    }
-  }
-
   String _group = 'All';
   String _query = '';
+  int _limit = 12;
+
+  /// A new room always starts small: twelve, then twenty four, then the rest.
+  void _pickGroup(String group) {
+    setState(() {
+      _group = group;
+      _limit = 12;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final kitchen = KitchenScope.of(context);
-    final shown = foods
+    final matching = foods
         .where((food) => _group == 'All' ? true : food.group == _group)
         .where((food) => _query.isEmpty ? true : food.name.toLowerCase().contains(_query.toLowerCase()))
-        .take(24)
         .toList(growable: false);
+    // a search stays flat at twenty four; a section grows twelve, twenty four, all
+    final ceiling = _query.isEmpty ? _limit : 24;
+    final shown = matching.length > ceiling ? matching.sublist(0, ceiling) : matching;
+    final remaining = matching.length - shown.length;
+    final groups = <String>['All', ...foodGroups];
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
@@ -285,7 +285,7 @@ class _ScanScreenState extends State<ScanScreen> {
                         ),
                       ),
                       GestureDetector(
-                        onTap: () => _addSafe(kitchen, (
+                        onTap: () => kitchen.add(
                           Food(
                             name: item.name,
                             serving: '1 serving',
@@ -295,7 +295,7 @@ class _ScanScreenState extends State<ScanScreen> {
                             fat: item.fat,
                             group: 'Scanned',
                           ),
-                        )),
+                        ),
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
@@ -321,7 +321,10 @@ class _ScanScreenState extends State<ScanScreen> {
           const SectionLabel('Food library'),
           const SizedBox(height: 10),
           TextField(
-            onChanged: (value) => setState(() => _query = value),
+            onChanged: (value) => setState(() {
+              _query = value;
+              _limit = 12;
+            }),
             style: AppType.body.copyWith(fontSize: 13.5),
             decoration: InputDecoration(
               hintText: 'Roti, dal, paneer, chai…',
@@ -345,13 +348,13 @@ class _ScanScreenState extends State<ScanScreen> {
             height: 34,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              itemCount: foodGroups.length,
+              itemCount: groups.length,
               separatorBuilder: (_, __) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
-                final group = foodGroups[index];
+                final group = groups[index];
                 final active = _group == group;
                 return GestureDetector(
-                  onTap: () => setState(() => _group = group),
+                  onTap: () => _pickGroup(group),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
@@ -376,8 +379,47 @@ class _ScanScreenState extends State<ScanScreen> {
           ...shown.map((food) => _FoodRow(
                 key: ValueKey(food.name),
                 food: food,
-                onAdd: (portions) => _addSafe(kitchen, food, portions: portions),
+                onAdd: (portions) => kitchen.add(food, portions: portions),
               )),
+          if (remaining > 0 && _query.isEmpty)
+            GestureDetector(
+              onTap: () => setState(() {
+                _limit = _limit <= 12 ? 24 : matching.length;
+              }),
+              child: Container(
+                height: 46,
+                margin: const EdgeInsets.only(top: 2),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.line),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      _limit <= 12 ? Icons.expand_more_rounded : Icons.unfold_more_rounded,
+                      size: 17,
+                      color: AppColors.accent,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      _limit <= 12 ? 'Show more' : 'Show even more',
+                      style: AppType.body.copyWith(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.accent,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '$remaining left',
+                      style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkFaint),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );
