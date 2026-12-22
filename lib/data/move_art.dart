@@ -1,8 +1,29 @@
+import 'workout_library.dart';
+
 /// Which picture belongs to a movement. The plan data uses plain names, so the
-/// picture is chosen by what the name says.
+/// picture is chosen by what the name says: first the 112-movement library,
+/// then a small hand-drawn set, then a plain standing figure.
 String moveArt(String name) {
   final key = name.toLowerCase();
 
+  // 1. the library: "push up" finds 001_Chest_01_PushUp.webp
+  final flat = key.replaceAll(RegExp(r'[^a-z]'), '');
+  for (final item in workoutLibrary) {
+    final libraryName = item.name.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
+    if (libraryName.length < 4) continue;
+    if (flat.contains(libraryName)) return item.image;
+  }
+
+  // 2. a looser pass: the first word that is long enough to mean something
+  for (final word in key.split(RegExp(r'[^a-z]+'))) {
+    if (word.length < 4) continue;
+    for (final item in workoutLibrary) {
+      final libraryName = item.name.toLowerCase();
+      if (libraryName.contains(word)) return item.image;
+    }
+  }
+
+  // 3. the hand-drawn set for the odd ones
   if (key.contains('arm raise')) return 'assets/moves/arm-raises.webp';
   if (key.contains('arm scissor')) return 'assets/moves/arm-scissors.webp';
   if (key.contains('torso twist')) return 'assets/moves/torso-twist.webp';
@@ -22,6 +43,5 @@ String moveArt(String name) {
   if (key.contains('circle')) return 'assets/moves/arm-circles.webp';
   if (key.contains('nod')) return 'assets/moves/up-down-nods.webp';
 
-  // everything else falls back to the plain standing figure
   return 'assets/moves/arm-raises.webp';
 }
