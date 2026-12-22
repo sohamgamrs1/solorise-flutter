@@ -397,8 +397,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
             onPick: (value) => setState(() => _focus = value),
           ),
           const SizedBox(height: 18),
-          if (store.customPlan.isNotEmpty) _customSavedCard(context, store),
-          if (store.aiPlan.isNotEmpty) _aiCard(context, store),
+          if (store.customPlan.isNotEmpty) Reveal(child: _customSavedCard(context, store)),
+          if (store.aiPlan.isNotEmpty) Reveal(delay: const Duration(milliseconds: 80), child: _aiCard(context, store)),
           const SizedBox(height: 12),
           _CustomCard(
             onTap: () => Navigator.of(context).push(

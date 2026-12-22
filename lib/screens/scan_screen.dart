@@ -210,7 +210,15 @@ class _ScanScreenState extends State<ScanScreen> {
             ),
             clipBehavior: Clip.antiAlias,
             child: _photo != null
-                ? Image.file(_photo!, fit: BoxFit.cover)
+                ? Image.file(
+                    _photo!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stack) => Container(
+                      color: AppColors.panel3,
+                      alignment: Alignment.center,
+                      child: Icon(Icons.broken_image_outlined, size: 26, color: AppColors.inkFaint),
+                    ),
+                  )
                 : Center(
                     child: Icon(Icons.qr_code_scanner_rounded, size: 40, color: AppColors.inkFaint),
                   ),
