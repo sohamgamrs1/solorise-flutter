@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../data/store.dart';
 import '../data/workout_library.dart';
@@ -407,6 +408,17 @@ class _CustomWorkoutScreenState extends State<CustomWorkoutScreen> {
     if (replacement != null && mounted) {
       setState(() => _picked[index] = replacement);
     }
+  }
+
+  Future<void> _pickPicture() async {
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1200,
+      imageQuality: 72,
+    );
+    if (picked == null) return;
+    await StoreScope.of(context).saveCustomPlanImage(picked.path);
+    if (mounted) setState(() {});
   }
 
   Future<void> _save() async {
