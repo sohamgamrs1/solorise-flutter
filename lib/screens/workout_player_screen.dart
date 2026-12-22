@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 
 import '../data/move_art.dart';
@@ -292,7 +294,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
                     width: double.infinity,
                     color: AppColors.panel2,
                     child: Center(
-                      child: Image.asset(moveArt(_move.name), fit: BoxFit.contain),
+                      child: _art(),
                     ),
                   ),
                   Positioned(
@@ -404,6 +406,17 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
 
   // ── the rest ────────────────────────────────────────────────────────────────
 
+  /// What fills the top of the page. Your own workout shows your own picture;
+  /// if you never picked one, it stays empty on purpose.
+  Widget _art() {
+    if (widget.plan.id == 'ai-plan') {
+      final mine = StoreScope.of(context).customPlanImage;
+      if (mine == null) return const SizedBox.shrink();
+      return Image.file(File(mine), fit: BoxFit.cover);
+    }
+    return Image.asset(moveArt(_move.name), fit: BoxFit.contain);
+  }
+
   Widget _readyScreen() {
     return Scaffold(
       backgroundColor: AppColors.canvas,
@@ -417,7 +430,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
                   Positioned.fill(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
-                      child: Image.asset(moveArt(_move.name), fit: BoxFit.contain),
+                      child: _art(),
                     ),
                   ),
                   Positioned(
