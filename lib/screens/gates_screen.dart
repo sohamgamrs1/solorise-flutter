@@ -7,6 +7,7 @@ import '../data/dungeons.dart';
 import '../data/store.dart';
 import '../models/gate.dart';
 import '../theme/app_theme.dart';
+import '../widgets/reveal.dart';
 import 'boss_screen.dart';
 
 /// The gates: a goal with an end, a weight, a reward, and its own quests.
@@ -185,11 +186,16 @@ class _GatesScreenState extends State<GatesScreen> {
             separatorBuilder: (_, __) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
               final gate = accepted[index];
-              return _DungeonCard(
-                gate: gate,
-                running: true,
-                onTap: () => _openGate(context, store, gate),
-                onLongPress: () => _editDungeon(context, store, gate),
+              final step = 80 + index * 70;
+              return Reveal(
+                key: ValueKey('gate-${gate.id}'),
+                delay: Duration(milliseconds: step > 520 ? 520 : step),
+                child: _DungeonCard(
+                  gate: gate,
+                  running: true,
+                  onTap: () => _openGate(context, store, gate),
+                  onLongPress: () => _editDungeon(context, store, gate),
+                ),
               );
             },
           ),
@@ -299,11 +305,16 @@ class _GatesScreenState extends State<GatesScreen> {
             separatorBuilder: (_, __) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
               final gate = explore[index];
-              return _DungeonCard(
-                gate: gate,
-                running: false,
-                onTap: () => _openGate(context, store, gate),
-                onLongPress: () => _editDungeon(context, store, gate),
+              final step = 80 + index * 70;
+              return Reveal(
+                key: ValueKey('gate-${gate.id}'),
+                delay: Duration(milliseconds: step > 520 ? 520 : step),
+                child: _DungeonCard(
+                  gate: gate,
+                  running: false,
+                  onTap: () => _openGate(context, store, gate),
+                  onLongPress: () => _editDungeon(context, store, gate),
+                ),
               );
             },
           ),
