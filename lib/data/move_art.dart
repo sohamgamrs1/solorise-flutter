@@ -6,21 +6,35 @@ import 'workout_library.dart';
 String moveArt(String name) {
   final key = name.toLowerCase();
 
-  // 1. the library: "push up" finds 001_Chest_01_PushUp.webp
+  // 1. the library: "push up" finds 001_Chest_01_PushUp.webp. The longest
+  //    name wins, so "Diamond Push Up" is not answered with a plain push-up.
   final flat = key.replaceAll(RegExp(r'[^a-z]'), '');
+  String? best;
+  var bestLength = 0;
   for (final item in workoutLibrary) {
     final libraryName = item.name.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
     if (libraryName.length < 4) continue;
-    if (flat.contains(libraryName)) return item.image;
+    if (libraryName == flat) return item.image;
+    if (flat.contains(libraryName) && libraryName.length > bestLength) {
+      best = item.image;
+      bestLength = libraryName.length;
+    }
   }
+  if (best != null) return best;
 
-  // 2. a looser pass: the first word that is long enough to mean something
+  // 2. a looser pass: the longest word of the name that means something
   for (final word in key.split(RegExp(r'[^a-z]+'))) {
     if (word.length < 4) continue;
+    String? loose;
+    var looseLength = 0;
     for (final item in workoutLibrary) {
       final libraryName = item.name.toLowerCase();
-      if (libraryName.contains(word)) return item.image;
+      if (libraryName.contains(word) && libraryName.length > looseLength) {
+        loose = item.image;
+        looseLength = libraryName.length;
+      }
     }
+    if (loose != null) return loose;
   }
 
   // 3. the hand-drawn set for the odd ones
