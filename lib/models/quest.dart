@@ -10,6 +10,7 @@ class Quest {
     this.description = '',
     this.category = 'Mind',
     this.frequency = 'Every day',
+    this.gateId = '',
   });
 
   final String id;
@@ -25,6 +26,9 @@ class Quest {
 
   /// Every day, or a set number of times a week.
   final String frequency;
+
+  /// The road this quest came from, when it was added from a dungeon.
+  final String gateId;
 
   int get xp {
     switch (difficulty) {
@@ -48,6 +52,7 @@ class Quest {
     int? target,
     String? image,
     String? frequency,
+    String? gateId,
   }) =>
       Quest(
         id: id,
@@ -59,6 +64,7 @@ class Quest {
         description: description ?? this.description,
         category: category ?? this.category,
         frequency: frequency ?? this.frequency,
+        gateId: gateId ?? this.gateId,
       );
 
   Map<String, dynamic> toJson() => {
@@ -71,6 +77,7 @@ class Quest {
         'description': description,
         'category': category,
         'frequency': frequency,
+        'gateId': gateId,
       };
 
   factory Quest.fromJson(Map<String, dynamic> json) => Quest(
@@ -83,6 +90,7 @@ class Quest {
         description: json['description'] as String? ?? '',
         category: json['category'] as String? ?? 'Mind',
         frequency: json['frequency'] as String? ?? 'Every day',
+        gateId: json['gateId'] as String? ?? '',
       );
 }
 
