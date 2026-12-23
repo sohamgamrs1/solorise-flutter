@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 
+import '../data/exercise_guide.dart';
 import '../data/move_art.dart';
 import '../data/notify.dart';
 import '../data/settings_store.dart';
@@ -932,44 +933,71 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
     }
   }
 
+  /// The guide for the movement in front of you: what it works, how to do it,
+  /// and the mistakes worth avoiding.
   Future<void> _showAnatomy() async {
+    final guide = guideFor(_move.name);
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.canvas,
       isScrollControlled: true,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (sheetContext) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.86,
+        maxChildSize: 0.95,
+        minChildSize: 0.5,
+        builder: (context, controller) => ListView(
+          controller: controller,
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
           children: [
             Text(_move.name.toUpperCase(), style: AppType.display.copyWith(fontSize: 20)),
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
             Row(
               children: [
-                Expanded(
-                  child: Image.asset('assets/anatomy/front.webp', fit: BoxFit.contain, height: 210),
-                ),
-                Expanded(
-                  child: Image.asset('assets/anatomy/back.webp', fit: BoxFit.contain, height: 210),
+                Icon(Icons.schedule_rounded, size: 14, color: AppColors.accent),
+                const SizedBox(width: 5),
+                Text(
+                  '${_move.seconds} seconds · ${_move.reps}',
+                  style: AppType.small.copyWith(fontSize: 11, color: AppColors.inkSoft),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            Text(
-              'FOCUS AREA',
-              style: AppType.small.copyWith(fontSize: 10, letterSpacing: 1.2, color: AppColors.accent),
+            Row(
+              children: [
+                Expanded(
+                  child: Image.asset(
+                    'assets/anatomy/front.webp',
+                    fit: BoxFit.contain,
+                    height: 190,
+                    errorBuilder: (context, error, stack) => const SizedBox(height: 190),
+                  ),
+                ),
+                Expanded(
+                  child: Image.asset(
+                    'assets/anatomy/back.webp',
+                    fit: BoxFit.contain,
+                    height: 190,
+                    errorBuilder: (context, error, stack) => const SizedBox(height: 190),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
+            _guideLabel('FOCUS AREA'),
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: ['Core', 'Shoulders', 'Legs'].map((area) {
+              children: guide.focus.map((area) {
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
                     color: AppColors.panel2,
                     borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.line),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -986,8 +1014,126 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
                 );
               }).toList(),
             ),
+            _guideLabel('HOW TO DO IT'),
+            ...guide.howTo.asMap().entries.map((entry) {
+              return _guideStep('${entry.key + 1}', entry.value);
+            }),
+            _guideLabel('COMMON MISTAKES'),
+            ...guide.mistakes.map((mistake) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.error_outline_rounded, size: 14, color: AppColors.warn),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            mistake.title,
+                            style: AppType.body.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 20),
+                      child: Text(
+                        mistake.body,
+                        style: AppType.small.copyWith(fontSize: 11.5, height: 1.45, color: AppColors.inkSoft),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+            _guideLabel('BREATHING'),
+            ...guide.breathing.map((line) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 5),
+                      child: Container(
+                        width: 5,
+                        height: 5,
+                        decoration: BoxDecoration(color: AppColors.inkFaint, shape: BoxShape.circle),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        line,
+                        style: AppType.body.copyWith(fontSize: 12, height: 1.45, color: AppColors.inkSoft),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 48,
+              width: double.infinity,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.accent,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+                onPressed: () => Navigator.pop(sheetContext),
+                child: Text(
+                  'Close',
+                  style: AppType.body.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
+                ),
+              ),
+            ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _guideLabel(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 16, bottom: 8),
+      child: Text(
+        text,
+        style: AppType.small.copyWith(fontSize: 10, letterSpacing: 1.4, color: AppColors.accent),
+      ),
+    );
+  }
+
+  Widget _guideStep(String number, String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 20,
+            height: 20,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.accent.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(7),
+            ),
+            child: Text(
+              number,
+              style: AppType.small.copyWith(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.accent),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: AppType.body.copyWith(fontSize: 12, height: 1.45, color: AppColors.inkSoft),
+            ),
+          ),
+        ],
       ),
     );
   }
