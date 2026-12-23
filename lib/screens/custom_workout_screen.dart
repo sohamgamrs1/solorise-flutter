@@ -250,52 +250,81 @@ class _CustomWorkoutScreenState extends State<CustomWorkoutScreen> {
           ),
         ),
         Expanded(
-          child: ReorderableListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            itemCount: _picked.length,
-            onReorder: (oldIndex, newIndex) {
-              setState(() {
-                if (newIndex > oldIndex) newIndex -= 1;
-                final item = _picked.removeAt(oldIndex);
-                _picked.insert(newIndex, item);
-              });
-            },
-            itemBuilder: (context, index) {
-              final item = _picked[index];
-              return Container(
-                key: ValueKey('${item.name}-$index'),
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.line),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.drag_indicator_rounded, size: 18, color: AppColors.inkFaint),
-                    const SizedBox(width: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: SizedBox(
-                        width: 44,
-                        height: 44,
-                        child: Image.asset(item.image, fit: BoxFit.cover),
-                      ),
+          child: Builder(
+            builder: (context) {
+              // three push-ups are one line that says x3, not three lines
+              final grouped = _grouped();
+              return ReorderableListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                itemCount: grouped.length,
+                onReorder: (oldIndex, newIndex) {
+                  setState(() {
+                    if (newIndex > oldIndex) newIndex -= 1;
+                    final moved = grouped.removeAt(oldIndex);
+                    grouped.insert(newIndex, moved);
+                    final flat = <({String area, String name, String image})>[];
+                    for (final group in grouped) {
+                      for (var i = 0; i < group.count; i++) {
+                        flat.add((area: group.area, name: group.name, image: group.image));
+                      }
+                    }
+                    _picked
+                      ..clear()
+                      ..addAll(flat);
+                  });
+                },
+                itemBuilder: (context, index) {
+                  final group = grouped[index];
+                  return Container(
+                    key: ValueKey('${group.name}-${group.image}'),
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.line),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(item.name, style: AppType.body.copyWith(fontSize: 13)),
+                    child: Row(
+                      children: [
+                        Icon(Icons.drag_indicator_rounded, size: 18, color: AppColors.inkFaint),
+                        const SizedBox(width: 8),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: SizedBox(
+                            width: 44,
+                            height: 44,
+                            child: Image.asset(group.image, fit: BoxFit.cover),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(group.name, style: AppType.body.copyWith(fontSize: 13)),
+                        ),
+                        if (group.count > 1)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: AppColors.accent,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              'x${group.count}',
+                              style: AppType.small.copyWith(fontSize: 10, color: Colors.white),
+                            ),
+                          ),
+                        IconButton(
+                          onPressed: () => _replaceFirst(group.name, group.image),
+                          icon: Icon(Icons.swap_horiz_rounded, size: 18, color: AppColors.accent),
+                        ),
+                        IconButton(
+                          onPressed: () => setState(() {
+                            _picked.removeWhere((item) => item.name == group.name && item.image == group.image);
+                          }),
+                          icon: Icon(Icons.close_rounded, size: 16, color: AppColors.inkFaint),
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      onPressed: () => _replace(index),
-                      icon: Icon(Icons.swap_horiz_rounded, size: 18, color: AppColors.accent),
-                    ),
-                    IconButton(
-                      onPressed: () => setState(() => _picked.removeAt(index)),
-                      icon: Icon(Icons.close_rounded, size: 16, color: AppColors.inkFaint),
-                    ),
-                  ],
-                ),
+                  );
+                },
               );
             },
           ),
@@ -378,6 +407,25 @@ class _CustomWorkoutScreenState extends State<CustomWorkoutScreen> {
         ),
       ],
     );
+  }
+
+  List<({String area, String name, String image, int count})> _grouped() {
+    final out = <({String area, String name, String image, int count})>[];
+    for (final item in _picked) {
+      final at = out.indexWhere((group) => group.name == item.name && group.image == item.image);
+      if (at < 0) {
+        out.add((area: item.area, name: item.name, image: item.image, count: 1));
+      } else {
+        final old = out[at];
+        out[at] = (area: old.area, name: old.name, image: old.image, count: old.count + 1);
+      }
+    }
+    return out;
+  }
+
+  Future<void> _replaceFirst(String name, String image) async {
+    final at = _picked.indexWhere((item) => item.name == name && item.image == image);
+    if (at >= 0) await _replace(at);
   }
 
   Future<void> _replace(int index) async {

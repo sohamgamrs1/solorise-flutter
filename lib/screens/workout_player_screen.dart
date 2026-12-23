@@ -48,6 +48,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
 
   int _ready = 5;
   Timer? _readyTimer;
+  bool _greeted = false;
 
   final AudioPlayer _music = AudioPlayer();
   String _musicPath = '';
@@ -63,6 +64,15 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
         _startStep(0, resting: false);
       }
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // the countdown gets a voice too, once, and only when the coach is on
+    if (_greeted) return;
+    _greeted = true;
+    if (SettingsScope.of(context).voiceCoach) Voice.ready();
   }
 
   @override

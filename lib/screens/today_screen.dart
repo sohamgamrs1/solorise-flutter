@@ -977,7 +977,10 @@ class _TodayScreenState extends State<TodayScreen> {
               transitionDuration: pageDuration,
               pageBuilder: (_, animation, __) => FadeTransition(
                 opacity: animation,
-                child: const GatesScreen(),
+                child: Scaffold(
+                  backgroundColor: AppColors.canvas,
+                  body: const GatesScreen(),
+                ),
               ),
             ),
           ),

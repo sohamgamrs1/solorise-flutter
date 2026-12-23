@@ -83,6 +83,19 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
+  Widget _macro(String label, double value, double goal) {
+    return Column(
+      children: [
+        Text(
+          '${value.toStringAsFixed(0)}/${goal.toStringAsFixed(0)}',
+          style: AppType.small.copyWith(fontSize: 12.5, color: AppColors.ink),
+        ),
+        const SizedBox(height: 2),
+        Text(label, style: AppType.small.copyWith(fontSize: 9, color: AppColors.inkFaint)),
+      ],
+    );
+  }
+
   String _group = 'All';
   String _query = '';
   int _limit = 12;
@@ -98,6 +111,7 @@ class _ScanScreenState extends State<ScanScreen> {
   @override
   Widget build(BuildContext context) {
     final kitchen = KitchenScope.of(context);
+    final totals = kitchen.totals;
     final matching = foods
         .where((food) => _group == 'All' ? true : food.group == _group)
         .where((food) => _query.isEmpty ? true : food.name.toLowerCase().contains(_query.toLowerCase()))
@@ -144,52 +158,6 @@ class _ScanScreenState extends State<ScanScreen> {
                         Icon(Icons.restaurant_rounded, size: 13, color: AppColors.accent),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(
-                            meal.name,
-                            style: AppType.body.copyWith(fontSize: 12.5),
-                          ),
-                        ),
-                        Text(
-                          '${meal.kcal} kcal',
-                          style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkSoft),
-                        ),
-                      ],
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '${kitchen.today.fold<int>(0, (sum, meal) => sum + meal.kcal)} kcal today',
-              style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkFaint),
-            ),
-          ],
-          const SizedBox(height: 18),
-          const SectionLabel('What you ate today'),
-          const SizedBox(height: 8),
-          if (kitchen.today.isEmpty)
-            Text(
-              'Nothing logged yet. Scan a plate or pick from the library below.',
-              style: AppType.body.copyWith(fontSize: 12.5, color: AppColors.inkSoft),
-            )
-          else ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppColors.panel2,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.line),
-              ),
-              child: Column(
-                children: kitchen.today.map((meal) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Row(
-                      children: [
-                        Icon(Icons.restaurant_rounded, size: 13, color: AppColors.accent),
-                        const SizedBox(width: 10),
-                        Expanded(
                           child: Text(meal.name, style: AppType.body.copyWith(fontSize: 12.5)),
                         ),
                         Text(
@@ -208,6 +176,23 @@ class _ScanScreenState extends State<ScanScreen> {
               style: AppType.small.copyWith(fontSize: 10.5, color: AppColors.inkFaint),
             ),
           ],
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppColors.panel2,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.line),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _macro('Protein', totals.protein, 173),
+                _macro('Carbs', totals.carbs, 296),
+                _macro('Fat', totals.fat, 74),
+              ],
+            ),
+          ),
           const SizedBox(height: 18),
 
           const SectionLabel('The plate'),
@@ -377,7 +362,7 @@ class _ScanScreenState extends State<ScanScreen> {
           ),
           const SizedBox(height: 10),
           ...shown.map((food) => _FoodRow(
-                key: ValueKey(food.name),
+                key: ValueKey('${food.name}-${food.serving}-${food.kcal}'),
                 food: food,
                 onAdd: (portions) => kitchen.add(food, portions: portions),
               )),
