@@ -22,6 +22,8 @@ class Voice {
     await _tts.speak(line);
   }
 
+  static Future<void> ready() => say('Ready. Let us go.');
+
   static Future<void> rest() => say('Rest. Breathe.');
 
   static Future<void> move(String name) => say('Now. $name.');
