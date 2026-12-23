@@ -316,6 +316,7 @@ class Store extends ChangeNotifier {
     String description = '',
     String category = 'Mind',
     String frequency = 'Every day',
+    String gateId = '',
   }) async {
     final trimmed = title.trim();
     if (trimmed.isEmpty) return;
@@ -329,6 +330,7 @@ class Store extends ChangeNotifier {
         frequency: frequency,
         difficulty: difficulty,
         target: target,
+        gateId: gateId,
       ),
     ];
     notifyListeners();
@@ -466,20 +468,22 @@ class Store extends ChangeNotifier {
     }
   }
 
-  Future<void> addGate(
+  Future<String> addGate(
     String title,
     int days, {
     String line = '',
     String rank = 'D',
     String? image,
     List<String> tasks = const [],
+    int xp = 0,
   }) async {
     final trimmed = title.trim();
-    if (trimmed.isEmpty) return;
+    if (trimmed.isEmpty) return '';
+    final id = 'g-${DateTime.now().microsecondsSinceEpoch}';
     gatesList = [
       ...gatesList,
       Gate(
-        id: 'g-${DateTime.now().microsecondsSinceEpoch}',
+        id: id,
         title: trimmed,
         line: line,
         days: days,
@@ -487,11 +491,13 @@ class Store extends ChangeNotifier {
         rank: rank,
         image: image,
         tasks: tasks,
+        xp: xp,
         accepted: true,
       ),
     ];
     notifyListeners();
     await _persist();
+    return id;
   }
 
   Future<void> tickGate(String id) async {
