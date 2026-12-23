@@ -8,4 +8,5 @@
     android:initialLayout="@layout/widget_solorise"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
+    android:previewLayout="@layout/widget_solorise"
     android:description="@string/widget_description" />
