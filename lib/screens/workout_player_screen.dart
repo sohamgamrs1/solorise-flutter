@@ -328,7 +328,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
                         const SizedBox(width: 8),
                         _round(Icons.music_note_rounded, _musicSheet),
                         const SizedBox(width: 8),
-                        _round(Icons.settings_rounded, () {}),
+                        _round(Icons.settings_rounded, _sessionSheet),
                       ],
                     ),
                   ),
@@ -579,7 +579,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
                               const SizedBox(width: 8),
                               _round(Icons.music_note_rounded, _musicSheet),
                               const SizedBox(width: 8),
-                              _round(Icons.settings_rounded, () {}),
+                              _round(Icons.settings_rounded, _sessionSheet),
                             ],
                           ),
                         ),
@@ -823,6 +823,102 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
     final minutes = value ~/ 60;
     final rest = (value % 60).toString().padLeft(2, '0');
     return '$minutes:$rest';
+  }
+
+  /// The gear: the coach's voice, the music, and the rest this session needs.
+  void _sessionSheet() {
+    final settings = SettingsScope.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.panel2,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (sheet) => StatefulBuilder(
+        builder: (context, setSheet) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('This session', style: AppType.display.copyWith(fontSize: 17)),
+                const SizedBox(height: 12),
+                GestureDetector(
+                  onTap: () async {
+                    final next = !settings.voiceCoach;
+                    await settings.set(voiceCoach: next);
+                    setSheet(() {});
+                    if (next) Voice.ready();
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.panel3,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.line),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.record_voice_over_rounded, size: 17, color: AppColors.accent),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Coach voice',
+                            style: AppType.body.copyWith(fontSize: 13, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        Text(
+                          settings.voiceCoach ? 'ON' : 'OFF',
+                          style: AppType.small.copyWith(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: settings.voiceCoach ? AppColors.accent : AppColors.inkFaint,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pop(sheet);
+                    _musicSheet();
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.panel3,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.line),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.music_note_rounded, size: 17, color: AppColors.accent),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Music',
+                            style: AppType.body.copyWith(fontSize: 13, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        Icon(Icons.chevron_right_rounded, size: 17, color: AppColors.inkFaint),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'The voice reads each movement and each rest. The music keeps playing under it.',
+                  style: AppType.small.copyWith(fontSize: 10.5, height: 1.4, color: AppColors.inkFaint),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// The music a person brought: pick a track, or stop the one playing.
