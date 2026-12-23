@@ -69,7 +69,7 @@ class QuestRow extends StatelessWidget {
                   height: 42,
                   child: quest.image!.startsWith('assets/')
                       ? Image.asset(quest.image!, fit: BoxFit.cover)
-                      : Image.file(File(quest.image!), fit: BoxFit.cover),
+                      : Image.file(File(quest.image!), fit: BoxFit.cover, errorBuilder: (context, error, stack) => Container(color: AppColors.panel3)),
                 ),
               ),
               const SizedBox(width: 10),
@@ -78,16 +78,26 @@ class QuestRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    quest.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppType.body.copyWith(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      decoration: done ? TextDecoration.lineThrough : null,
-                      color: done ? AppColors.inkFaint : AppColors.ink,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          quest.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppType.body.copyWith(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            decoration: done ? TextDecoration.lineThrough : null,
+                            color: done ? AppColors.inkFaint : AppColors.ink,
+                          ),
+                        ),
+                      ),
+                      if (quest.gateId.isNotEmpty) ...[
+                        const SizedBox(width: 6),
+                        Icon(Icons.route_rounded, size: 13, color: AppColors.accent),
+                      ],
+                    ],
                   ),
                   const SizedBox(height: 5),
                   Container(
