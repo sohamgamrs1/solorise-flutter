@@ -542,7 +542,7 @@ class _GatesScreenState extends State<GatesScreen> {
                         : Stack(
                             fit: StackFit.expand,
                             children: [
-                              Image.file(File(image!), fit: BoxFit.cover),
+                              Image.file(File(image!), fit: BoxFit.cover, errorBuilder: (context, error, stack) => Container(color: AppColors.panel3)),
                               Positioned(
                                 right: 8,
                                 top: 8,
@@ -675,7 +675,7 @@ class _GatesScreenState extends State<GatesScreen> {
                 const SizedBox(height: 16),
                 _label('WEIGHT'),
                 Row(
-                  children: ['E', 'D', 'C', 'B', 'A', 'S'].map((value) {
+                  children: _allowedRanks(store).map((value) {
                     final active = weight == value;
                     return Padding(
                       padding: const EdgeInsets.only(right: 8),
@@ -831,7 +831,7 @@ class _GatesScreenState extends State<GatesScreen> {
                     child: SizedBox(
                       height: 70,
                       width: double.infinity,
-                      child: Image.file(File(image!), fit: BoxFit.cover),
+                      child: Image.file(File(image!), fit: BoxFit.cover, errorBuilder: (context, error, stack) => Container(color: AppColors.panel3)),
                     ),
                   ),
                 ],
@@ -897,17 +897,37 @@ class _GatesScreenState extends State<GatesScreen> {
 
     final length = days < 1 ? 21 : days;
 
-    await store.addGate(
+    final gateId = await store.addGate(
       title.text.trim(),
       length,
       line: line.text.trim().isEmpty ? 'A road of my own' : line.text.trim(),
       rank: weight,
       image: image,
       tasks: quests,
+      xp: _xpFor(weight, length),
     );
     for (final task in quests) {
-      await store.addQuest(task, weight, 1);
+      await store.addQuest(task, weight, 1, gateId: gateId);
     }
+  }
+
+  static const _rankOrder = ['E', 'D', 'C', 'B', 'A', 'S'];
+
+  static String _rankOf(int level) {
+    if (level >= 55) return 'S';
+    if (level >= 40) return 'A';
+    if (level >= 28) return 'B';
+    if (level >= 18) return 'C';
+    if (level >= 8) return 'D';
+    return 'E';
+  }
+
+  /// A road may be forged two weights above your own and no higher, so an E
+  /// rank walks E, D and C, and a D rank walks E up to B.
+  static List<String> _allowedRanks(Store store) {
+    final mine = _rankOrder.indexOf(_rankOf(store.level));
+    final top = (mine + 2).clamp(0, _rankOrder.length - 1);
+    return _rankOrder.sublist(0, top + 1);
   }
 
   static int _xpFor(String weight, int days) {
@@ -1024,7 +1044,7 @@ class _DungeonCard extends StatelessWidget {
                   if (gate.image != null)
                     gate.image!.startsWith('assets/')
                         ? Image.asset(gate.image!, fit: BoxFit.cover)
-                        : Image.file(File(gate.image!), fit: BoxFit.cover)
+                        : Image.file(File(gate.image!), fit: BoxFit.cover, errorBuilder: (context, error, stack) => Container(color: AppColors.panel3))
                   else
                     Container(color: AppColors.panel3),
                   Positioned(
@@ -1104,6 +1124,15 @@ class _DungeonCard extends StatelessWidget {
                           style: AppType.display.copyWith(fontSize: 12.5, color: AppColors.warn),
                         ),
                         const Spacer(),
+                        if (gate.tasks.isNotEmpty) ...[
+                          Icon(Icons.route_rounded, size: 11, color: AppColors.accent),
+                          const SizedBox(width: 3),
+                          Text(
+                            '${gate.tasks.length} quests',
+                            style: AppType.small.copyWith(fontSize: 9.5, color: AppColors.inkSoft),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
                         Container(
                           width: 34,
                           height: 34,
@@ -1241,7 +1270,7 @@ Future<void> _editDungeon(BuildContext context, Store store, Gate gate) async {
                       : Stack(
                           fit: StackFit.expand,
                           children: [
-                            Image.file(File(image!), fit: BoxFit.cover),
+                            Image.file(File(image!), fit: BoxFit.cover, errorBuilder: (context, error, stack) => Container(color: AppColors.panel3)),
                             Positioned(
                               right: 8,
                               top: 8,

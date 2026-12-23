@@ -128,7 +128,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
               child: SizedBox(
                 width: 34,
                 height: 34,
-                child: Image.file(File(store.customPlanImage!), fit: BoxFit.cover),
+                child: Image.file(File(store.customPlanImage!), fit: BoxFit.cover, errorBuilder: (context, error, stack) => Container(color: AppColors.panel3)),
               ),
             ),
           const SizedBox(width: 10),

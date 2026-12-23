@@ -617,11 +617,6 @@ class _TodayScreenState extends State<TodayScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'LEVEL ${store.level}',
-                    style: AppType.small.copyWith(fontSize: 9.5, color: AppColors.inkFaint),
-                  ),
                 ],
               ),
             ],
@@ -629,9 +624,17 @@ class _TodayScreenState extends State<TodayScreen> {
           const SizedBox(height: 14),
           Row(
             children: [
-              CountUp(
-                value: store.xp,
-                style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkFaint),
+              Row(
+                children: [
+                  CountUp(
+                    value: store.xp,
+                    style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkFaint),
+                  ),
+                  Text(
+                    '/1000',
+                    style: AppType.small.copyWith(fontSize: 10, color: AppColors.inkFaint),
+                  ),
+                ],
               ),
               const Spacer(),
               Text(
@@ -1346,7 +1349,7 @@ class _TodayScreenState extends State<TodayScreen> {
                           height: 34,
                           child: picture!.startsWith('assets/')
                               ? Image.asset(picture!, fit: BoxFit.cover)
-                              : Image.file(File(picture!), fit: BoxFit.cover),
+                              : Image.file(File(picture!), fit: BoxFit.cover, errorBuilder: (context, error, stack) => Container(color: AppColors.panel3)),
                         ),
                       ),
                   ],

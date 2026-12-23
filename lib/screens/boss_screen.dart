@@ -64,7 +64,7 @@ class BossScreen extends StatelessWidget {
                   ? Container(color: AppColors.panel3)
                   : (gate.image!.startsWith('assets/')
                       ? Image.asset(gate.image!, fit: BoxFit.cover)
-                      : Image.file(File(gate.image!), fit: BoxFit.cover)),
+                      : Image.file(File(gate.image!), fit: BoxFit.cover, errorBuilder: (context, error, stack) => Container(color: AppColors.panel3))),
             ),
           ),
           const SizedBox(height: 16),

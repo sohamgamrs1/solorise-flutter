@@ -426,7 +426,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
     if (widget.plan.id == 'ai-plan') {
       final mine = StoreScope.of(context).customPlanImage;
       if (mine == null) return const SizedBox.shrink();
-      return Image.file(File(mine), fit: BoxFit.cover);
+      return Image.file(File(mine), fit: BoxFit.cover, errorBuilder: (context, error, stack) => Image.asset(moveArt(_move.name), fit: BoxFit.contain));
     }
     return Image.asset(moveArt(_move.name), fit: BoxFit.contain);
   }
